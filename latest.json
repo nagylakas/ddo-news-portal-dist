@@ -1,0 +1,14 @@
+{
+  "version": "0.7.24",
+  "source_commit": "d26b6a6",
+  "build_time_utc": "2026-11-01T14:19:31Z",
+  "linux_archive": "linux.tar.gz",
+  "artifacts": [
+    {
+      "name": "linux-amd64",
+      "url": "linux.tar.gz",
+      "sha256": "f3a48336a9321a220745608161445978470f3a5aae08261325d6e0653fb3769c"
+    }
+  ],
+  "signature": "JcnQRaID2oBuY9mKAkCX13PAIS5W4NTXCwOinJakUMeyQLtXWwFiSOyrOJlxPnZS7PUdrVFqqCeUJkjMnkBHBw=="
+}
