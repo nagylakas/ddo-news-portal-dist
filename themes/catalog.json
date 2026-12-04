@@ -1,448 +1,382 @@
 {
-    "schema_version":  1,
-    "packages":  [
-                     {
-                         "id":  "aurora",
-                         "version":  "1.0.1",
-                         "name":  "Aurora",
-                         "description":  "Reference theme: soft rounded cards, airy spacing and a translucent navbar. It reuses the colours and logo of the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.9",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-aurora-1.0.1.zip",
-                         "sha256":  "2de89def5a3db93d475d89a948591736a8e78c544808c020103deabb5d83b046"
-                     },
-                     {
-                         "id":  "aurora",
-                         "version":  "1.1.0",
-                         "name":  "Aurora",
-                         "description":  "Reference theme: soft rounded cards, airy spacing and a translucent navbar, in a light and a deep-slate dark scheme the reader can switch between. Corner radius, shadow strength, page tint and navbar colour are adjustable in the customizer. It reuses the colours and logo of the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-aurora-1.1.0.zip",
-                         "sha256":  "b34a1f2668461e35acaa2b1a98c5dea44fb6dbe6d487ef3b71209021f0e744e8"
-                     },
-                     {
-                         "id":  "boxutca",
-                         "version":  "1.0.0",
-                         "name":  "Boxutca",
-                         "description":  "Motorsport look for F1, WEC, rally and MotoGP news: bold condensed, slanted uppercase headlines, a racing-livery band along the navbar and across the top of every card, chequered-flag accents on the section headers and the footer, red-and-white kerb dividers, and timing-tower lists where the most-read stories line up like a live timing screen with position blocks and purple, green and yellow sector marks. A carbon-fibre \"night race\" dark scheme and a white-and-asphalt \"paddock\" light scheme; livery colour, chequered accents, heading slant, carbon texture strength and kerb dividers are adjustable. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-boxutca-1.0.0.zip",
-                         "sha256":  "00d41579f41c08414ef25ddce4bc2081803d685c1fff651cca44179d35079a6f"
-                     },
-                     {
-                         "id":  "framerate",
-                         "version":  "1.0.0",
-                         "name":  "Framerate",
-                         "description":  "PC gaming and hardware theme built like a windowed gaming rig: graphite tempered-glass panels with brushed-metal hairlines and corner thumbscrews, an RGB light strip that glows along the navbar, the cards and the footer and sweeps through the spectrum, and an in-game overlay feel: HUD corner brackets on the hero pictures, a FRAPS-style yellow counter for the reading time, benchmark bars under the most-read list, spec-sheet styled article tables, keyboard-keycap tags and pagination, and a faint motherboard trace pattern on the listing headers. A dark graphite build and a white build (silver case, soft RGB); RGB mode (sweep, static rainbow, icon pack colour or off), RGB brightness, panel material (glass, matte, carbon), keycap tags and HUD elements are adjustable, and every animation stops under reduced motion. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-framerate-1.0.0.zip",
-                         "sha256":  "3b705dd2a86b1b9a82fa3d5b78838340ddae376e41102e5d6bf3b7611459c477"
-                     },
-                     {
-                         "id":  "hutokor",
-                         "version":  "1.0.0",
-                         "name":  "Hűtőkör",
-                         "description":  "PC modding theme built like a custom water-cooling loop: a hot-pink to magenta-violet coolant flows slowly through glossy hard-line tubes that run under the navbar, along every section header and across the top of the footer, with tiny bubbles riding the flow, and glossy liquid drips hang from the navbar edge like a freshly poured paint job. Section headers start with chrome compression fittings, the home hero looks into a reservoir with coolant and rising bubbles at the bottom, the most-read list is a row of reservoir tubes with falling fill levels, the table of contents is a distribution plate with ports, list bullets are droplets, category labels drip, and the footer is a radiator with an AIO pump-head clock. Dark tinted-acrylic panels for the default \"lights off, RGB on\" build and a white build with silver surfaces, the navbar and footer staying dark in both so a white wordmark always reads. Coolant colour (pink-violet, icon pack colour, UV green or cyan), drips, flow speed, tube style (hard-line, soft tubing or sleeved cable) and panel material (tempered glass, acrylic or brushed aluminium) are adjustable, and every animation stops under reduced motion. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-hutokor-1.0.0.zip",
-                         "sha256":  "d0aeaed27fbeba351a28697fe1dab3382bf26daf15b10884edf05f562fcd6050"
-                     },
-                     {
-                         "id":  "kepes",
-                         "version":  "1.0.0",
-                         "name":  "Képes",
-                         "description":  "Photo-first look for image and video-heavy portals: a large inset hero, a masonry-like mosaic of big image cards with the headline set on a gradient, minimal chrome, generous whitespace and rounded corners. Stories without a picture become typographic cards on a tint of their category colour. A calm light scheme and a dramatic near-black dark scheme. Accent colour, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-kepes-1.0.0.zip",
-                         "sha256":  "a6640030ee0b45fd04fcea2612e0903ec3a71bfd5224292461436b93b62be26c"
-                     },
-                     {
-                         "id":  "kepes",
-                         "version":  "1.1.0",
-                         "name":  "Képes",
-                         "description":  "Photo-first look for image and video-heavy portals: a large inset hero, a masonry-like mosaic of big image cards with the headline set on a gradient, minimal chrome, generous whitespace and rounded corners. Stories without a picture become typographic cards on a tint of their category colour. A calm light scheme and a dramatic near-black dark scheme. Accent colour, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-kepes-1.1.0.zip",
-                         "sha256":  "638c49e988f20fe281d3927ed9083647151918b1e8a4646848064e7063e3c90c"
-                     },
-                     {
-                         "id":  "kontraszt",
-                         "version":  "1.0.0",
-                         "name":  "Kontraszt",
-                         "description":  "Accessibility theme aiming at WCAG AAA: at least 7:1 text contrast, underlined links everywhere, thick 3 px focus rings, larger type, 44 px tap targets, clear card borders and no motion at all. Titles never sit directly on images, they get a solid band. The icon pack colour is used only for decorative borders and stripes. Black-on-white and white-on-black schemes.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-kontraszt-1.0.0.zip",
-                         "sha256":  "1202ca0132ad987c72388f3444fcdac535b1786afbc3b7b5a05dd9bd7e95039c"
-                     },
-                     {
-                         "id":  "kontraszt",
-                         "version":  "1.1.0",
-                         "name":  "Kontraszt",
-                         "description":  "Accessibility theme aiming at WCAG AAA: at least 7:1 text contrast, underlined links everywhere, thick 3 px focus rings, larger type, 44 px tap targets, clear card borders and no motion at all. Titles never sit directly on images, they get a solid band. The icon pack colour is used only for decorative borders and stripes. Black-on-white and white-on-black schemes.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-kontraszt-1.1.0.zip",
-                         "sha256":  "41021502c5f2be434f51ee84d4c264d924f63a3f5708d2aae7af7b9e3e39fdaf"
-                     },
-                     {
-                         "id":  "kozmosz",
-                         "version":  "1.0.0",
-                         "name":  "Kozmosz",
-                         "description":  "Deep-space look for space exploration and astronomy portals: a near-black indigo sky with a softly twinkling starfield and faint nebula glows behind translucent observation-panel cards with viewfinder corner brackets, plus a pale star-atlas light scheme printed on paper with fine coordinate-grid lines and ink constellations. Mission-control details everywhere: monospace telemetry labels (numbered observation and sector tags, coordinate-style datelines, UTC timestamps), thin orbital rings with a planet around the section headings, crisp hairline borders, a planet-limb glow over the footer and a glowing accent taken from the icon pack. Starfield density, nebula hue, panel corners, telemetry labels and the star-chart grid strength are adjustable; the twinkle stops under reduced motion. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-kozmosz-1.0.0.zip",
-                         "sha256":  "7ceec520285e3d322fbacadb63d8190dd19b14f596400e39db0ff6c206a39476"
-                     },
-                     {
-                         "id":  "meridian",
-                         "version":  "1.0.0",
-                         "name":  "Meridian",
-                         "description":  "Editorial print-magazine look: warm paper background, serif headlines, hairline rules, drop caps and an ink-black frame. Accent colour, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.9",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-meridian-1.0.0.zip",
-                         "sha256":  "46b3851ea5b2912dbfbc2dac3e39a98c5f9c70e81f4611957f675b93ac46fc89"
-                     },
-                     {
-                         "id":  "meridian",
-                         "version":  "1.1.0",
-                         "name":  "Meridian",
-                         "description":  "Editorial print-magazine look: warm paper background, serif headlines, hairline rules, drop caps and an ink-black frame, plus a \"night print\" dark scheme (deep warm charcoal paper, cream ink) the reader can switch to. Headline typeface, drop cap and rule strength are adjustable in the customizer. Accent colour, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-meridian-1.1.0.zip",
-                         "sha256":  "22ea036c0829caa4792e1c29fbd770f2f0e56bf5f278b13fd517d824f5e6a91b"
-                     },
-                     {
-                         "id":  "muhely",
-                         "version":  "1.0.0",
-                         "name":  "Műhely",
-                         "description":  "PC specialist shop and service-centre theme: a bright, trustworthy computer store mixed with a repair bench. Candy pink leads (made for a pink logo), with graphite ink and electric cyan, lime and amber as the workshop\u0027s status colours. A scrolling deals-style ticker of the newest headlines runs under the navbar, category labels are price tags with a punched hole and a shine sweep and carry a service-ticket LED that cycles received, diagnosing, repairing and ready, listing rows are perforated service tickets with mono ticket numbers, cards lift and glow like products on a shelf, section headers start with a Torx screw head and a run of ribbon cable, the reading progress is a four-colour status bar along the navbar, article tables are spec sheets, the table of contents is a technician\u0027s checklist, blockquotes are amber workshop notes and the footer is an anti-static workbench mat with rulers and an LCD clock. The listing headers carry PCB traces with travelling signal pulses. With the webshop module enabled the shop is restyled too: shelf-style product cards with price tags and pulsing in-stock LEDs, a spec-sheet product page, a receipt-like cart and service-ticket orders. A bright shop (light) and a night workshop (dark) scheme; accent colour (DW pink, icon pack colour, cyan, lime or amber), animation level, background pattern (PCB traces, anti-static grid or none), card style, corner radius, price-tag style, the ticker and density are adjustable, and every animation stops under reduced motion. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-                                         "webshop"
-                                     ],
-                         "asset":  "theme-muhely-1.0.0.zip",
-                         "sha256":  "1ae7ac5c2df854270771433197bc714b5d6447bf112409b9bcdce3c1607c43d5"
-                     },
-                     {
-                         "id":  "napilap",
-                         "version":  "1.0.0",
-                         "name":  "Napilap",
-                         "description":  "Broadsheet daily-newspaper front page: a serif nameplate with a date line, a dense multi-column grid separated by thin column rules, a two-column lead story, text-first secondary stories with small thumbnails and a headlines-only briefs column. Off-white newsprint by day, a dark night edition by night. Accent colour, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-napilap-1.0.0.zip",
-                         "sha256":  "bb399c37f7386b41f18b871554e7bd4e4dd59480fe40ca007ff95ca492c454ca"
-                     },
-                     {
-                         "id":  "napilap",
-                         "version":  "1.1.0",
-                         "name":  "Napilap",
-                         "description":  "Broadsheet daily-newspaper front page: a serif nameplate with a date line, a dense multi-column grid separated by thin column rules, a two-column lead story, text-first secondary stories with small thumbnails and a headlines-only briefs column. Off-white newsprint by day, a dark night edition by night. Accent colour, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-napilap-1.1.0.zip",
-                         "sha256":  "204c7012f15ba46d75c64e121c046df1856e0242c2fd06c30c117a322948a887"
-                     },
-                     {
-                         "id":  "nexus",
-                         "version":  "1.0.0",
-                         "name":  "Nexus",
-                         "description":  "Modern gaming-media look: near-black navy surfaces, rounded bento cards with hairline borders, eyebrow labels, a scrolling live ticker, a numbered top-5 list and an accent taken from your icon pack. Ships its own home page layout.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.9",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-nexus-1.0.0.zip",
-                         "sha256":  "04980224f9c07a6b673f10ae3a7f51443481747eda92e1df240549c9203fb4fd"
-                     },
-                     {
-                         "id":  "nexus",
-                         "version":  "1.0.1",
-                         "name":  "Nexus",
-                         "description":  "Modern gaming-media look: near-black navy surfaces, rounded bento cards with hairline borders, eyebrow labels, a scrolling live ticker, a numbered top-5 list and an accent taken from your icon pack. Ships its own home page layout, including the reader\u0027s personal \"For you\" block. Dark colour scheme.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-nexus-1.0.1.zip",
-                         "sha256":  "7438163e6630d9094c933601464d5d8ed22fce879c1f086ca01627a2367eb638"
-                     },
-                     {
-                         "id":  "nexus",
-                         "version":  "1.1.0",
-                         "name":  "Nexus",
-                         "description":  "Modern gaming-media look: near-black navy surfaces, rounded bento cards with hairline borders, eyebrow labels, a scrolling live ticker, a numbered top-5 list and an accent taken from your icon pack. Ships its own home page layout, including the reader\u0027s personal \"For you\" block. Dark colour scheme. Card corners, ticker speed and the ambient accent glow are adjustable.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-nexus-1.1.0.zip",
-                         "sha256":  "3d5f32c7f13ee51d6b232aee906e82786792063607b185f6ee91095c80532233"
-                     },
-                     {
-                         "id":  "nexus",
-                         "version":  "1.1.1",
-                         "name":  "Nexus",
-                         "description":  "Modern gaming-media look: near-black navy surfaces, rounded bento cards with hairline borders, eyebrow labels, a scrolling live ticker, a numbered top-5 list and an accent taken from your icon pack. Ships its own home page layout, including the reader\u0027s personal \"For you\" block. Dark colour scheme. Card corners, ticker speed and the ambient accent glow are adjustable.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-nexus-1.1.1.zip",
-                         "sha256":  "e50ff6d016b2c688ab0a399dac442aba33280969f8edb5686813de7569399dd3"
-                     },
-                     {
-                         "id":  "nexus-light",
-                         "version":  "1.0.0",
-                         "name":  "Nexus Light",
-                         "description":  "The Nexus bento layout in daylight: cool off-white canvas, white cards with soft shadows instead of glows, a light live ticker and a deep navy frame that keeps every logo readable. Inherits the Nexus home page and card templates; readers can switch to the original dark Nexus palette.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-nexus-light-1.0.0.zip",
-                         "sha256":  "948cc7ab36fb291a40fc5da03b31586f9e0e3919fe8b4d500e09677abd7ad1b5",
-                         "extends":  "nexus"
-                     },
-                     {
-                         "id":  "overdrive",
-                         "version":  "1.0.0",
-                         "name":  "Overdrive",
-                         "description":  "Modern dark gaming theme: deep navy surfaces, a glowing accent taken from your icon pack, angled corners, a flowing gradient rail and subtle motion (staggered reveals, hover glow, shimmer buttons, reading progress bar). All animation respects reduced-motion.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.9",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-overdrive-1.0.0.zip",
-                         "sha256":  "fa338294e4f8fddc3bd5db3597c4a23a0d2ceabf0e2ae12acde615a8ec91477a"
-                     },
-                     {
-                         "id":  "overdrive",
-                         "version":  "1.1.0",
-                         "name":  "Overdrive",
-                         "description":  "Modern dark gaming theme: deep navy surfaces, a glowing accent taken from your icon pack, angled corners, a flowing gradient rail and subtle motion (staggered reveals, hover glow, shimmer buttons, reading progress bar). All animation respects reduced-motion. Glow strength, the angled corner cut and the background grid are adjustable.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-overdrive-1.1.0.zip",
-                         "sha256":  "00f92fafb1d2336ec7fb6627f3acb8399a5c4ed3b2d720ca8d4e09931fbc3582"
-                     },
-                     {
-                         "id":  "papir",
-                         "version":  "1.0.0",
-                         "name":  "Papír",
-                         "description":  "Text-first, lightweight reading theme: listings drop their thumbnails and become calm text rows, the article page is a single comfortable column with large type and generous line height. No shadows, no animations, ideal on slow mobile connections. Warm paper-white and warm dark grey schemes.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-papir-1.0.0.zip",
-                         "sha256":  "bdc484639c707ce59a03dda9c168a7b2d216a885ec2a986fd0edcf15bbb86058"
-                     },
-                     {
-                         "id":  "papir",
-                         "version":  "1.1.0",
-                         "name":  "Papír",
-                         "description":  "Quiet newspaper theme on warm paper: a full-width, multi-column front page whose column count grows with the screen (a two-column lead story, hairline column rules, serif small-caps section heads, a most-read column) with small, lazy-loaded black-and-white pictures between the stories. Listings flow in ruled newspaper columns, the article page spans the screen with the text in the main column beside the sidebar. Serif type, no shadows, no animations, light on slow connections. Warm paper-white and warm dark grey schemes.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-papir-1.1.0.zip",
-                         "sha256":  "c42804f765c258412744255cb92b45b8a5968f49c0f2a6cca4705bad05342256"
-                     },
-                     {
-                         "id":  "szenzor",
-                         "version":  "1.0.0",
-                         "name":  "Szenzor",
-                         "description":  "Product-launch look for smartphone, tablet and wearable news: a frosted-glass navbar with a slim phone-style status bar on top and the logo sitting in a black Dynamic-Island pill, squircle cards with soft layered shadows, hero pictures framed like a device screen (thin dark bezel with a camera cut-out), app-icon category chips, spec-sheet pills for the date and reading time, iOS-style grouped lists for the listings and the search filters, widget-like sidebar boxes, message-bubble comments and a dock-shaped footer. Neutral greys in a crisp light scheme and a true OLED-black dark scheme; corner roundness, glass blur, device frame (phone, tablet or none), accent glow and density are adjustable. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-szenzor-1.0.0.zip",
-                         "sha256":  "ebc473ba44857019c0636f73197d5db6524f6f068fb46288ba7ca81965f7bcc4"
-                     },
-                     {
-                         "id":  "szenzor",
-                         "version":  "1.1.0",
-                         "name":  "Szenzor",
-                         "description":  "Product-launch look for smartphone, tablet and wearable news, in two platform styles. iOS (default): a frosted-glass navbar with a slim phone-style status bar on top and the logo sitting in a black Dynamic-Island pill, squircle cards with soft layered shadows, hero pictures framed like a device screen (thin dark bezel with a camera island), app-icon category chips, spec-sheet capsules for the date and reading time and iOS-style grouped lists. Android (Material You): tonal, accent-tinted surfaces instead of glass, 12-28px corners, a punch-hole camera, Android status-bar icons, the logo in a tonal container, outlined 8px Material chips with flat leading dots, circular icons, pill-shaped list indicators and a Google Sans / Roboto font stack. Both have widget-like sidebar boxes, message-bubble comments and a dock-shaped footer, in a crisp light scheme and a true OLED-black dark scheme; corner roundness, glass blur, device frame (phone, tablet or none), accent glow and density are adjustable, and the status bar clock shows the reader\u0027s live local time (or the classic 9:41, or nothing). Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-szenzor-1.1.0.zip",
-                         "sha256":  "06d6c0574a8958504a8aa2e77321a017a8c9c2bd13716d2384a84cef5cd49f48"
-                     },
-                     {
-                         "id":  "szenzor",
-                         "version":  "1.2.0",
-                         "name":  "Szenzor",
-                         "description":  "Product-launch look for smartphone, tablet and wearable news, in two platform styles. iOS (default): a frosted-glass navbar with a slim phone-style status bar on top and the logo sitting in a black Dynamic-Island pill, squircle cards with soft layered shadows, hero pictures framed like a device screen (thin dark bezel with a camera island), app-icon category chips, spec-sheet capsules for the date and reading time and iOS-style grouped lists. Android (Material You): tonal, accent-tinted surfaces instead of glass, 12-28px corners, a punch-hole camera, Android status-bar icons, the logo in a tonal container, outlined 8px Material chips with flat leading dots, circular icons, pill-shaped list indicators and a Google Sans / Roboto font stack. Both have widget-like sidebar boxes, message-bubble comments and a dock-shaped footer, in a crisp light scheme and a true OLED-black dark scheme; corner roundness, glass blur, device frame (phone, tablet or none), accent glow and density are adjustable, and the status bar clock shows the reader\u0027s live local time (or the classic 9:41, or nothing), optionally with Swatch Internet Time (@000–@999) in the middle. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-szenzor-1.2.0.zip",
-                         "sha256":  "11c82b4c4a1d146f08708806ba693994ec5cd8b12efa7839ea7e6d72f436f76b"
-                     },
-                     {
-                         "id":  "sztori",
-                         "version":  "1.0.0",
-                         "name":  "Sztori",
-                         "description":  "Bright, playful creator-app look for influencer, YouTuber, TikToker, streamer and creator-economy news: a clean white feed on a soft candy gradient mesh, the logo in a dark capsule with a story ring, and a front page that opens with a horizontal stories strip (every new article as a round bubble in a gradient ring, the newest with a pulsing LIVE badge), rounded pill tabs, the lead story as a big social post next to a Trending list, vertical 9:16 reel cards, a grid of post cards with author rows, verified-style checks and @handles, and the sections as story highlights. Author pages become creator profiles with a big ringed avatar, @handle and honest profile chips; listings are post rows, hashtag chips, emoji sticker section labels, a gradient-ringed article hero with a caption-style meta row and comment bubbles. Rounded friendly headings fill the screen on every page. The light scheme is a sunny white feed; the dark scheme is the night mode of a social app with glowing gradients. Gradient palette (Candy, Sunset, Ocean, Lime, icon pack colour), story rings, post card shape, corner roundness and sticker labels are adjustable. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-sztori-1.0.0.zip",
-                         "sha256":  "e02149c7316f8da77c7c04718c26120d527427a3d09e7379f75ee6b8ddeaad64"
-                     },
-                     {
-                         "id":  "terminal",
-                         "version":  "1.0.0",
-                         "name":  "Terminál",
-                         "description":  "Monospace, high-contrast theme for IT audiences: ASCII-flavoured dashed and double rules, prompt glyphs before section titles, [ BRACKETED ] category labels and square corners. The icon pack colour works as the terminal highlight. Classic dark terminal and green-bar paper light schemes.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-terminal-1.0.0.zip",
-                         "sha256":  "f891f498360acaab5bdf633170afa59a1c84d564bcee21b88a9a39ce55344664"
-                     },
-                     {
-                         "id":  "terminal",
-                         "version":  "1.1.0",
-                         "name":  "Terminál",
-                         "description":  "Monospace, high-contrast theme for IT audiences: ASCII-flavoured dashed and double rules, prompt glyphs before section titles, [ BRACKETED ] category labels and square corners. The icon pack colour works as the terminal highlight. Classic dark terminal and green-bar paper light schemes.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-terminal-1.1.0.zip",
-                         "sha256":  "cd57aec345e167c20a261e915b729ee7145b51243fdf8401481fb5894d56b188"
-                     },
-                     {
-                         "id":  "tuesday",
-                         "version":  "1.0.0",
-                         "name":  "Tuesday",
-                         "description":  "Hand-painted look: soft watercolour washes bleeding through the cards on grainy cold-press paper, and thick wax-crayon / dry-brush strokes with ragged, speckled edges as the decoration: painted section labels, brush-stroke category chips, crayon rules and underlines, deckled picture edges, a torn edge under the navbar and a big sweeping stroke on the listing headers and in the footer. A near-black dark scheme with lavender paint and a warm watercolour-paper light scheme; paint colour, texture strength, stroke style (brush or crayon), card corners and picture edges are adjustable. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-tuesday-1.0.0.zip",
-                         "sha256":  "278ea27277117b290c7eb94bcc3f361506a442fed6c514064f8b85f7fbad539d"
-                     },
-                     {
-                         "id":  "uriember",
-                         "version":  "1.0.0",
-                         "name":  "Úriember",
-                         "description":  "Glossy men\u0027s lifestyle magazine for style, watches, cars, grooming, whisky, travel and culture: a full-screen cover story with the headline set over the picture in a high-contrast didone face, a magazine masthead, a thin brass frame and numbered cover lines (\"In this issue\"), then numbered issue-style sections (N° 01, N° 02 ...) with feature spreads, refined cards with letter-spaced small-caps kickers, a ranked most-read column with large numerals and an index of departments. Articles get elegant drop caps, pull-quotes under a metal rule, thin double rules and generous whitespace. A dark espresso-and-charcoal scheme with a subtle leather grain and a warm ivory-paper light scheme in ink black; the metal accent (brass, gold, silver, copper or the icon pack colour), the texture (none, leather or tweed), the headline face (didone, slab or geometric sans), the drop caps and the cover height are adjustable. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-uriember-1.0.0.zip",
-                         "sha256":  "373bed3735f727c4d6e17c0d8b12259cd91b0e66ccfd052b46011249b5656a34"
-                     },
-                     {
-                         "id":  "vandor",
-                         "version":  "1.0.0",
-                         "name":  "Vándor",
-                         "description":  "Sunny, photo-first travel magazine look on warm sand and sea-foam: a big destination mosaic on the front page whose lead story is pinned under a boarding pass (destination, traveller, departure and a dashed tear-off stub), the latest stories as postcards on paper with perforated stamp edges and postmarks, the most-read list as an airport departure board and the sections as round passport stamps. Elegant humanist serif headings, boarding-pass category chips with punched notches, ticket-shaped listing rows, dotted flight-path dividers with a little plane, an itinerary-style table of contents and a wavy coastline above the footer. Generous rounded imagery fills the screen on every page. The light scheme is a bright Mediterranean afternoon; the dark scheme is a night flight over a deep ocean navy with warm reading-lamp accents and a faint starfield. Palette (Mediterranean, Nordic, Desert, Tropical), picture corner radius, card style (postcard or clean), stamp decorations and hero height are adjustable. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-vandor-1.0.0.zip",
-                         "sha256":  "5d728e8ce6d2fe942d6845445fdd813617d7ada03d09f811e86e1051d163d499"
-                     },
-                     {
-                         "id":  "vetites",
-                         "version":  "1.0.0",
-                         "name":  "Vetítés",
-                         "description":  "Cinematic look for film, TV series and streaming news and reviews: a near-black screening room lit by a soft projector beam and a vignette, a big letterboxed (2.39:1, black bars) hero still with the headline set over it like an opening title, streaming-catalogue shelves of 2:3 poster cards that fill even a 4K screen, a Top 5 row with huge outlined numerals, film-strip perforations as section dividers, ticket-stub category chips with notched edges, marquee-bulb labels used sparingly and tall condensed poster headings. A dark screening-room scheme and a warm light premiere-poster scheme; accent colour (marquee gold, popcorn red or the icon pack colour), card shape (poster or widescreen), projector glow, film-strip dividers and the letterbox bars are adjustable. Links, buttons, logo and icons come from the active icon pack.",
-                         "author":  "DDO",
-                         "min_app_version":  "0.7.23",
-                         "modules":  [
-
-                                     ],
-                         "asset":  "theme-vetites-1.0.0.zip",
-                         "sha256":  "c20ea6ad397ca318ab2be30d9ab70245a59ce79177cf5e89bfa827bb362aa253"
-                     }
-                 ]
+  "schema_version": 1,
+  "packages": [
+    {
+      "id": "aurora",
+      "version": "1.0.1",
+      "name": "Aurora",
+      "description": "Reference theme: soft rounded cards, airy spacing and a translucent navbar. It reuses the colours and logo of the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.9",
+      "modules": [],
+      "asset": "theme-aurora-1.0.1.zip",
+      "sha256": "2de89def5a3db93d475d89a948591736a8e78c544808c020103deabb5d83b046"
+    },
+    {
+      "id": "aurora",
+      "version": "1.1.0",
+      "name": "Aurora",
+      "description": "Reference theme: soft rounded cards, airy spacing and a translucent navbar, in a light and a deep-slate dark scheme the reader can switch between. Corner radius, shadow strength, page tint and navbar colour are adjustable in the customizer. It reuses the colours and logo of the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-aurora-1.1.0.zip",
+      "sha256": "b34a1f2668461e35acaa2b1a98c5dea44fb6dbe6d487ef3b71209021f0e744e8"
+    },
+    {
+      "id": "boxutca",
+      "version": "1.0.0",
+      "name": "Boxutca",
+      "description": "Motorsport look for F1, WEC, rally and MotoGP news: bold condensed, slanted uppercase headlines, a racing-livery band along the navbar and across the top of every card, chequered-flag accents on the section headers and the footer, red-and-white kerb dividers, and timing-tower lists where the most-read stories line up like a live timing screen with position blocks and purple, green and yellow sector marks. A carbon-fibre \"night race\" dark scheme and a white-and-asphalt \"paddock\" light scheme; livery colour, chequered accents, heading slant, carbon texture strength and kerb dividers are adjustable. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-boxutca-1.0.0.zip",
+      "sha256": "00d41579f41c08414ef25ddce4bc2081803d685c1fff651cca44179d35079a6f"
+    },
+    {
+      "id": "framerate",
+      "version": "1.0.0",
+      "name": "Framerate",
+      "description": "PC gaming and hardware theme built like a windowed gaming rig: graphite tempered-glass panels with brushed-metal hairlines and corner thumbscrews, an RGB light strip that glows along the navbar, the cards and the footer and sweeps through the spectrum, and an in-game overlay feel: HUD corner brackets on the hero pictures, a FRAPS-style yellow counter for the reading time, benchmark bars under the most-read list, spec-sheet styled article tables, keyboard-keycap tags and pagination, and a faint motherboard trace pattern on the listing headers. A dark graphite build and a white build (silver case, soft RGB); RGB mode (sweep, static rainbow, icon pack colour or off), RGB brightness, panel material (glass, matte, carbon), keycap tags and HUD elements are adjustable, and every animation stops under reduced motion. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-framerate-1.0.0.zip",
+      "sha256": "3b705dd2a86b1b9a82fa3d5b78838340ddae376e41102e5d6bf3b7611459c477"
+    },
+    {
+      "id": "hutokor",
+      "version": "1.0.0",
+      "name": "Hűtőkör",
+      "description": "PC modding theme built like a custom water-cooling loop: a hot-pink to magenta-violet coolant flows slowly through glossy hard-line tubes that run under the navbar, along every section header and across the top of the footer, with tiny bubbles riding the flow, and glossy liquid drips hang from the navbar edge like a freshly poured paint job. Section headers start with chrome compression fittings, the home hero looks into a reservoir with coolant and rising bubbles at the bottom, the most-read list is a row of reservoir tubes with falling fill levels, the table of contents is a distribution plate with ports, list bullets are droplets, category labels drip, and the footer is a radiator with an AIO pump-head clock. Dark tinted-acrylic panels for the default \"lights off, RGB on\" build and a white build with silver surfaces, the navbar and footer staying dark in both so a white wordmark always reads. Coolant colour (pink-violet, icon pack colour, UV green or cyan), drips, flow speed, tube style (hard-line, soft tubing or sleeved cable) and panel material (tempered glass, acrylic or brushed aluminium) are adjustable, and every animation stops under reduced motion. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-hutokor-1.0.0.zip",
+      "sha256": "d0aeaed27fbeba351a28697fe1dab3382bf26daf15b10884edf05f562fcd6050"
+    },
+    {
+      "id": "kepes",
+      "version": "1.0.0",
+      "name": "Képes",
+      "description": "Photo-first look for image and video-heavy portals: a large inset hero, a masonry-like mosaic of big image cards with the headline set on a gradient, minimal chrome, generous whitespace and rounded corners. Stories without a picture become typographic cards on a tint of their category colour. A calm light scheme and a dramatic near-black dark scheme. Accent colour, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-kepes-1.0.0.zip",
+      "sha256": "a6640030ee0b45fd04fcea2612e0903ec3a71bfd5224292461436b93b62be26c"
+    },
+    {
+      "id": "kepes",
+      "version": "1.1.0",
+      "name": "Képes",
+      "description": "Photo-first look for image and video-heavy portals: a large inset hero, a masonry-like mosaic of big image cards with the headline set on a gradient, minimal chrome, generous whitespace and rounded corners. Stories without a picture become typographic cards on a tint of their category colour. A calm light scheme and a dramatic near-black dark scheme. Accent colour, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-kepes-1.1.0.zip",
+      "sha256": "638c49e988f20fe281d3927ed9083647151918b1e8a4646848064e7063e3c90c"
+    },
+    {
+      "id": "kontraszt",
+      "version": "1.0.0",
+      "name": "Kontraszt",
+      "description": "Accessibility theme aiming at WCAG AAA: at least 7:1 text contrast, underlined links everywhere, thick 3 px focus rings, larger type, 44 px tap targets, clear card borders and no motion at all. Titles never sit directly on images, they get a solid band. The icon pack colour is used only for decorative borders and stripes. Black-on-white and white-on-black schemes.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-kontraszt-1.0.0.zip",
+      "sha256": "1202ca0132ad987c72388f3444fcdac535b1786afbc3b7b5a05dd9bd7e95039c"
+    },
+    {
+      "id": "kontraszt",
+      "version": "1.1.0",
+      "name": "Kontraszt",
+      "description": "Accessibility theme aiming at WCAG AAA: at least 7:1 text contrast, underlined links everywhere, thick 3 px focus rings, larger type, 44 px tap targets, clear card borders and no motion at all. Titles never sit directly on images, they get a solid band. The icon pack colour is used only for decorative borders and stripes. Black-on-white and white-on-black schemes.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-kontraszt-1.1.0.zip",
+      "sha256": "41021502c5f2be434f51ee84d4c264d924f63a3f5708d2aae7af7b9e3e39fdaf"
+    },
+    {
+      "id": "kozmosz",
+      "version": "1.0.0",
+      "name": "Kozmosz",
+      "description": "Deep-space look for space exploration and astronomy portals: a near-black indigo sky with a softly twinkling starfield and faint nebula glows behind translucent observation-panel cards with viewfinder corner brackets, plus a pale star-atlas light scheme printed on paper with fine coordinate-grid lines and ink constellations. Mission-control details everywhere: monospace telemetry labels (numbered observation and sector tags, coordinate-style datelines, UTC timestamps), thin orbital rings with a planet around the section headings, crisp hairline borders, a planet-limb glow over the footer and a glowing accent taken from the icon pack. Starfield density, nebula hue, panel corners, telemetry labels and the star-chart grid strength are adjustable; the twinkle stops under reduced motion. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-kozmosz-1.0.0.zip",
+      "sha256": "7ceec520285e3d322fbacadb63d8190dd19b14f596400e39db0ff6c206a39476"
+    },
+    {
+      "id": "meridian",
+      "version": "1.0.0",
+      "name": "Meridian",
+      "description": "Editorial print-magazine look: warm paper background, serif headlines, hairline rules, drop caps and an ink-black frame. Accent colour, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.9",
+      "modules": [],
+      "asset": "theme-meridian-1.0.0.zip",
+      "sha256": "46b3851ea5b2912dbfbc2dac3e39a98c5f9c70e81f4611957f675b93ac46fc89"
+    },
+    {
+      "id": "meridian",
+      "version": "1.1.0",
+      "name": "Meridian",
+      "description": "Editorial print-magazine look: warm paper background, serif headlines, hairline rules, drop caps and an ink-black frame, plus a \"night print\" dark scheme (deep warm charcoal paper, cream ink) the reader can switch to. Headline typeface, drop cap and rule strength are adjustable in the customizer. Accent colour, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-meridian-1.1.0.zip",
+      "sha256": "22ea036c0829caa4792e1c29fbd770f2f0e56bf5f278b13fd517d824f5e6a91b"
+    },
+    {
+      "id": "muhely",
+      "version": "1.0.0",
+      "name": "Műhely",
+      "description": "PC specialist shop and service-centre theme: a bright, trustworthy computer store mixed with a repair bench. Candy pink leads (made for a pink logo), with graphite ink and electric cyan, lime and amber as the workshop's status colours. A scrolling deals-style ticker of the newest headlines runs under the navbar, category labels are price tags with a punched hole and a shine sweep and carry a service-ticket LED that cycles received, diagnosing, repairing and ready, listing rows are perforated service tickets with mono ticket numbers, cards lift and glow like products on a shelf, section headers start with a Torx screw head and a run of ribbon cable, the reading progress is a four-colour status bar along the navbar, article tables are spec sheets, the table of contents is a technician's checklist, blockquotes are amber workshop notes and the footer is an anti-static workbench mat with rulers and an LCD clock. The listing headers carry PCB traces with travelling signal pulses. With the webshop module enabled the shop is restyled too: shelf-style product cards with price tags and pulsing in-stock LEDs, a spec-sheet product page, a receipt-like cart and service-ticket orders. A bright shop (light) and a night workshop (dark) scheme; accent colour (DW pink, icon pack colour, cyan, lime or amber), animation level, background pattern (PCB traces, anti-static grid or none), card style, corner radius, price-tag style, the ticker and density are adjustable, and every animation stops under reduced motion. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "webshop"
+      ],
+      "asset": "theme-muhely-1.0.0.zip",
+      "sha256": "1ae7ac5c2df854270771433197bc714b5d6447bf112409b9bcdce3c1607c43d5"
+    },
+    {
+      "id": "napilap",
+      "version": "1.0.0",
+      "name": "Napilap",
+      "description": "Broadsheet daily-newspaper front page: a serif nameplate with a date line, a dense multi-column grid separated by thin column rules, a two-column lead story, text-first secondary stories with small thumbnails and a headlines-only briefs column. Off-white newsprint by day, a dark night edition by night. Accent colour, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-napilap-1.0.0.zip",
+      "sha256": "bb399c37f7386b41f18b871554e7bd4e4dd59480fe40ca007ff95ca492c454ca"
+    },
+    {
+      "id": "napilap",
+      "version": "1.1.0",
+      "name": "Napilap",
+      "description": "Broadsheet daily-newspaper front page: a serif nameplate with a date line, a dense multi-column grid separated by thin column rules, a two-column lead story, text-first secondary stories with small thumbnails and a headlines-only briefs column. Off-white newsprint by day, a dark night edition by night. Accent colour, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-napilap-1.1.0.zip",
+      "sha256": "204c7012f15ba46d75c64e121c046df1856e0242c2fd06c30c117a322948a887"
+    },
+    {
+      "id": "nexus",
+      "version": "1.0.0",
+      "name": "Nexus",
+      "description": "Modern gaming-media look: near-black navy surfaces, rounded bento cards with hairline borders, eyebrow labels, a scrolling live ticker, a numbered top-5 list and an accent taken from your icon pack. Ships its own home page layout.",
+      "author": "DDO",
+      "min_app_version": "0.7.9",
+      "modules": [],
+      "asset": "theme-nexus-1.0.0.zip",
+      "sha256": "04980224f9c07a6b673f10ae3a7f51443481747eda92e1df240549c9203fb4fd"
+    },
+    {
+      "id": "nexus",
+      "version": "1.0.1",
+      "name": "Nexus",
+      "description": "Modern gaming-media look: near-black navy surfaces, rounded bento cards with hairline borders, eyebrow labels, a scrolling live ticker, a numbered top-5 list and an accent taken from your icon pack. Ships its own home page layout, including the reader's personal \"For you\" block. Dark colour scheme.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-nexus-1.0.1.zip",
+      "sha256": "7438163e6630d9094c933601464d5d8ed22fce879c1f086ca01627a2367eb638"
+    },
+    {
+      "id": "nexus",
+      "version": "1.1.0",
+      "name": "Nexus",
+      "description": "Modern gaming-media look: near-black navy surfaces, rounded bento cards with hairline borders, eyebrow labels, a scrolling live ticker, a numbered top-5 list and an accent taken from your icon pack. Ships its own home page layout, including the reader's personal \"For you\" block. Dark colour scheme. Card corners, ticker speed and the ambient accent glow are adjustable.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-nexus-1.1.0.zip",
+      "sha256": "3d5f32c7f13ee51d6b232aee906e82786792063607b185f6ee91095c80532233"
+    },
+    {
+      "id": "nexus",
+      "version": "1.1.1",
+      "name": "Nexus",
+      "description": "Modern gaming-media look: near-black navy surfaces, rounded bento cards with hairline borders, eyebrow labels, a scrolling live ticker, a numbered top-5 list and an accent taken from your icon pack. Ships its own home page layout, including the reader's personal \"For you\" block. Dark colour scheme. Card corners, ticker speed and the ambient accent glow are adjustable.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-nexus-1.1.1.zip",
+      "sha256": "e50ff6d016b2c688ab0a399dac442aba33280969f8edb5686813de7569399dd3"
+    },
+    {
+      "id": "nexus-light",
+      "version": "1.0.0",
+      "name": "Nexus Light",
+      "description": "The Nexus bento layout in daylight: cool off-white canvas, white cards with soft shadows instead of glows, a light live ticker and a deep navy frame that keeps every logo readable. Inherits the Nexus home page and card templates; readers can switch to the original dark Nexus palette.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-nexus-light-1.0.0.zip",
+      "sha256": "948cc7ab36fb291a40fc5da03b31586f9e0e3919fe8b4d500e09677abd7ad1b5",
+      "extends": "nexus"
+    },
+    {
+      "id": "overdrive",
+      "version": "1.0.0",
+      "name": "Overdrive",
+      "description": "Modern dark gaming theme: deep navy surfaces, a glowing accent taken from your icon pack, angled corners, a flowing gradient rail and subtle motion (staggered reveals, hover glow, shimmer buttons, reading progress bar). All animation respects reduced-motion.",
+      "author": "DDO",
+      "min_app_version": "0.7.9",
+      "modules": [],
+      "asset": "theme-overdrive-1.0.0.zip",
+      "sha256": "fa338294e4f8fddc3bd5db3597c4a23a0d2ceabf0e2ae12acde615a8ec91477a"
+    },
+    {
+      "id": "overdrive",
+      "version": "1.1.0",
+      "name": "Overdrive",
+      "description": "Modern dark gaming theme: deep navy surfaces, a glowing accent taken from your icon pack, angled corners, a flowing gradient rail and subtle motion (staggered reveals, hover glow, shimmer buttons, reading progress bar). All animation respects reduced-motion. Glow strength, the angled corner cut and the background grid are adjustable.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-overdrive-1.1.0.zip",
+      "sha256": "00f92fafb1d2336ec7fb6627f3acb8399a5c4ed3b2d720ca8d4e09931fbc3582"
+    },
+    {
+      "id": "papir",
+      "version": "1.0.0",
+      "name": "Papír",
+      "description": "Text-first, lightweight reading theme: listings drop their thumbnails and become calm text rows, the article page is a single comfortable column with large type and generous line height. No shadows, no animations, ideal on slow mobile connections. Warm paper-white and warm dark grey schemes.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-papir-1.0.0.zip",
+      "sha256": "bdc484639c707ce59a03dda9c168a7b2d216a885ec2a986fd0edcf15bbb86058"
+    },
+    {
+      "id": "papir",
+      "version": "1.1.0",
+      "name": "Papír",
+      "description": "Quiet newspaper theme on warm paper: a full-width, multi-column front page whose column count grows with the screen (a two-column lead story, hairline column rules, serif small-caps section heads, a most-read column) with small, lazy-loaded black-and-white pictures between the stories. Listings flow in ruled newspaper columns, the article page spans the screen with the text in the main column beside the sidebar. Serif type, no shadows, no animations, light on slow connections. Warm paper-white and warm dark grey schemes.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-papir-1.1.0.zip",
+      "sha256": "c42804f765c258412744255cb92b45b8a5968f49c0f2a6cca4705bad05342256"
+    },
+    {
+      "id": "szenzor",
+      "version": "1.0.0",
+      "name": "Szenzor",
+      "description": "Product-launch look for smartphone, tablet and wearable news: a frosted-glass navbar with a slim phone-style status bar on top and the logo sitting in a black Dynamic-Island pill, squircle cards with soft layered shadows, hero pictures framed like a device screen (thin dark bezel with a camera cut-out), app-icon category chips, spec-sheet pills for the date and reading time, iOS-style grouped lists for the listings and the search filters, widget-like sidebar boxes, message-bubble comments and a dock-shaped footer. Neutral greys in a crisp light scheme and a true OLED-black dark scheme; corner roundness, glass blur, device frame (phone, tablet or none), accent glow and density are adjustable. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-szenzor-1.0.0.zip",
+      "sha256": "ebc473ba44857019c0636f73197d5db6524f6f068fb46288ba7ca81965f7bcc4"
+    },
+    {
+      "id": "szenzor",
+      "version": "1.1.0",
+      "name": "Szenzor",
+      "description": "Product-launch look for smartphone, tablet and wearable news, in two platform styles. iOS (default): a frosted-glass navbar with a slim phone-style status bar on top and the logo sitting in a black Dynamic-Island pill, squircle cards with soft layered shadows, hero pictures framed like a device screen (thin dark bezel with a camera island), app-icon category chips, spec-sheet capsules for the date and reading time and iOS-style grouped lists. Android (Material You): tonal, accent-tinted surfaces instead of glass, 12-28px corners, a punch-hole camera, Android status-bar icons, the logo in a tonal container, outlined 8px Material chips with flat leading dots, circular icons, pill-shaped list indicators and a Google Sans / Roboto font stack. Both have widget-like sidebar boxes, message-bubble comments and a dock-shaped footer, in a crisp light scheme and a true OLED-black dark scheme; corner roundness, glass blur, device frame (phone, tablet or none), accent glow and density are adjustable, and the status bar clock shows the reader's live local time (or the classic 9:41, or nothing). Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-szenzor-1.1.0.zip",
+      "sha256": "06d6c0574a8958504a8aa2e77321a017a8c9c2bd13716d2384a84cef5cd49f48"
+    },
+    {
+      "id": "szenzor",
+      "version": "1.2.0",
+      "name": "Szenzor",
+      "description": "Product-launch look for smartphone, tablet and wearable news, in two platform styles. iOS (default): a frosted-glass navbar with a slim phone-style status bar on top and the logo sitting in a black Dynamic-Island pill, squircle cards with soft layered shadows, hero pictures framed like a device screen (thin dark bezel with a camera island), app-icon category chips, spec-sheet capsules for the date and reading time and iOS-style grouped lists. Android (Material You): tonal, accent-tinted surfaces instead of glass, 12-28px corners, a punch-hole camera, Android status-bar icons, the logo in a tonal container, outlined 8px Material chips with flat leading dots, circular icons, pill-shaped list indicators and a Google Sans / Roboto font stack. Both have widget-like sidebar boxes, message-bubble comments and a dock-shaped footer, in a crisp light scheme and a true OLED-black dark scheme; corner roundness, glass blur, device frame (phone, tablet or none), accent glow and density are adjustable, and the status bar clock shows the reader's live local time (or the classic 9:41, or nothing), optionally with Swatch Internet Time (@000–@999) in the middle. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-szenzor-1.2.0.zip",
+      "sha256": "11c82b4c4a1d146f08708806ba693994ec5cd8b12efa7839ea7e6d72f436f76b"
+    },
+    {
+      "id": "sztori",
+      "version": "1.0.0",
+      "name": "Sztori",
+      "description": "Bright, playful creator-app look for influencer, YouTuber, TikToker, streamer and creator-economy news: a clean white feed on a soft candy gradient mesh, the logo in a dark capsule with a story ring, and a front page that opens with a horizontal stories strip (every new article as a round bubble in a gradient ring, the newest with a pulsing LIVE badge), rounded pill tabs, the lead story as a big social post next to a Trending list, vertical 9:16 reel cards, a grid of post cards with author rows, verified-style checks and @handles, and the sections as story highlights. Author pages become creator profiles with a big ringed avatar, @handle and honest profile chips; listings are post rows, hashtag chips, emoji sticker section labels, a gradient-ringed article hero with a caption-style meta row and comment bubbles. Rounded friendly headings fill the screen on every page. The light scheme is a sunny white feed; the dark scheme is the night mode of a social app with glowing gradients. Gradient palette (Candy, Sunset, Ocean, Lime, icon pack colour), story rings, post card shape, corner roundness and sticker labels are adjustable. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-sztori-1.0.0.zip",
+      "sha256": "e02149c7316f8da77c7c04718c26120d527427a3d09e7379f75ee6b8ddeaad64"
+    },
+    {
+      "id": "terminal",
+      "version": "1.0.0",
+      "name": "Terminál",
+      "description": "Monospace, high-contrast theme for IT audiences: ASCII-flavoured dashed and double rules, prompt glyphs before section titles, [ BRACKETED ] category labels and square corners. The icon pack colour works as the terminal highlight. Classic dark terminal and green-bar paper light schemes.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-terminal-1.0.0.zip",
+      "sha256": "f891f498360acaab5bdf633170afa59a1c84d564bcee21b88a9a39ce55344664"
+    },
+    {
+      "id": "terminal",
+      "version": "1.1.0",
+      "name": "Terminál",
+      "description": "Monospace, high-contrast theme for IT audiences: ASCII-flavoured dashed and double rules, prompt glyphs before section titles, [ BRACKETED ] category labels and square corners. The icon pack colour works as the terminal highlight. Classic dark terminal and green-bar paper light schemes.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-terminal-1.1.0.zip",
+      "sha256": "cd57aec345e167c20a261e915b729ee7145b51243fdf8401481fb5894d56b188"
+    },
+    {
+      "id": "tuesday",
+      "version": "1.0.0",
+      "name": "Tuesday",
+      "description": "Hand-painted look: soft watercolour washes bleeding through the cards on grainy cold-press paper, and thick wax-crayon / dry-brush strokes with ragged, speckled edges as the decoration: painted section labels, brush-stroke category chips, crayon rules and underlines, deckled picture edges, a torn edge under the navbar and a big sweeping stroke on the listing headers and in the footer. A near-black dark scheme with lavender paint and a warm watercolour-paper light scheme; paint colour, texture strength, stroke style (brush or crayon), card corners and picture edges are adjustable. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-tuesday-1.0.0.zip",
+      "sha256": "278ea27277117b290c7eb94bcc3f361506a442fed6c514064f8b85f7fbad539d"
+    },
+    {
+      "id": "uriember",
+      "version": "1.0.0",
+      "name": "Úriember",
+      "description": "Glossy men's lifestyle magazine for style, watches, cars, grooming, whisky, travel and culture: a full-screen cover story with the headline set over the picture in a high-contrast didone face, a magazine masthead, a thin brass frame and numbered cover lines (\"In this issue\"), then numbered issue-style sections (N° 01, N° 02 ...) with feature spreads, refined cards with letter-spaced small-caps kickers, a ranked most-read column with large numerals and an index of departments. Articles get elegant drop caps, pull-quotes under a metal rule, thin double rules and generous whitespace. A dark espresso-and-charcoal scheme with a subtle leather grain and a warm ivory-paper light scheme in ink black; the metal accent (brass, gold, silver, copper or the icon pack colour), the texture (none, leather or tweed), the headline face (didone, slab or geometric sans), the drop caps and the cover height are adjustable. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-uriember-1.0.0.zip",
+      "sha256": "373bed3735f727c4d6e17c0d8b12259cd91b0e66ccfd052b46011249b5656a34"
+    },
+    {
+      "id": "vandor",
+      "version": "1.0.0",
+      "name": "Vándor",
+      "description": "Sunny, photo-first travel magazine look on warm sand and sea-foam: a big destination mosaic on the front page whose lead story is pinned under a boarding pass (destination, traveller, departure and a dashed tear-off stub), the latest stories as postcards on paper with perforated stamp edges and postmarks, the most-read list as an airport departure board and the sections as round passport stamps. Elegant humanist serif headings, boarding-pass category chips with punched notches, ticket-shaped listing rows, dotted flight-path dividers with a little plane, an itinerary-style table of contents and a wavy coastline above the footer. Generous rounded imagery fills the screen on every page. The light scheme is a bright Mediterranean afternoon; the dark scheme is a night flight over a deep ocean navy with warm reading-lamp accents and a faint starfield. Palette (Mediterranean, Nordic, Desert, Tropical), picture corner radius, card style (postcard or clean), stamp decorations and hero height are adjustable. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-vandor-1.0.0.zip",
+      "sha256": "5d728e8ce6d2fe942d6845445fdd813617d7ada03d09f811e86e1051d163d499"
+    },
+    {
+      "id": "vetites",
+      "version": "1.0.0",
+      "name": "Vetítés",
+      "description": "Cinematic look for film, TV series and streaming news and reviews: a near-black screening room lit by a soft projector beam and a vignette, a big letterboxed (2.39:1, black bars) hero still with the headline set over it like an opening title, streaming-catalogue shelves of 2:3 poster cards that fill even a 4K screen, a Top 5 row with huge outlined numerals, film-strip perforations as section dividers, ticket-stub category chips with notched edges, marquee-bulb labels used sparingly and tall condensed poster headings. A dark screening-room scheme and a warm light premiere-poster scheme; accent colour (marquee gold, popcorn red or the icon pack colour), card shape (poster or widescreen), projector glow, film-strip dividers and the letterbox bars are adjustable. Links, buttons, logo and icons come from the active icon pack.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [],
+      "asset": "theme-vetites-1.0.0.zip",
+      "sha256": "c20ea6ad397ca318ab2be30d9ab70245a59ce79177cf5e89bfa827bb362aa253"
+    }
+  ]
 }

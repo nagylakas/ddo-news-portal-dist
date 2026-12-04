@@ -12,6 +12,19 @@
     </div>
     {{end}}
 
+    <div class="alert {{if .TLS.QuantumSafe}}alert-success{{else if .TLS.Classical}}alert-warning{{else}}alert-secondary{{end}} d-flex align-items-start" role="status" data-tls-state="{{.TLS.State}}">
+        <i class="bi {{if .TLS.QuantumSafe}}bi-shield-check{{else if .TLS.Classical}}bi-shield-exclamation{{else}}bi-shield{{end}} me-2 fs-4"></i>
+        <div>
+            <div class="fw-semibold">
+                {{if .TLS.QuantumSafe}}{{t .Lang "account.tls_quantum_safe"}}{{else if .TLS.Classical}}{{t .Lang "account.tls_classical"}}{{else}}{{t .Lang "account.tls_unknown"}}{{end}}
+                {{if .TLS.Group}}<code class="ms-1">{{.TLS.Group}}</code>{{end}}
+            </div>
+            <div class="small">
+                {{if .TLS.QuantumSafe}}{{t .Lang "account.tls_quantum_safe_text"}}{{else if .TLS.Classical}}{{t .Lang "account.tls_classical_text"}}{{else}}{{t .Lang "account.tls_unknown_text"}} <code>proxy_set_header X-TLS-Group $ssl_curve;</code>{{end}}
+            </div>
+        </div>
+    </div>
+
     {{if .LoadFailed}}
     <div class="alert alert-warning"><i class="bi bi-arrow-clockwise me-2"></i>{{t .Lang "account.passkeys_load_failed"}}</div>
     {{else if not .Available}}
