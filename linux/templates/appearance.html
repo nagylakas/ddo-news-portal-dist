@@ -63,3 +63,60 @@
     <i class="bi bi-type" aria-hidden="true"></i><i class="bi bi-circle-half reader-toggle-scheme" aria-hidden="true"></i>
 </button>
 {{end}}
+
+{{/* appearance/pqc-badge: second footer line shown only when the reader's
+     own connection used a post-quantum (ML-KEM) key exchange. The server
+     marks such a response with "Server-Timing: pqc;desc=<group>"
+     (handlers.MarkQuantumSafeConnection); the script reveals the badge from
+     the navigation timing entry, so the same cached HTML stays correct for
+     every reader. Nothing is shown otherwise. */}}
+{{define "appearance/pqc-badge"}}
+<div class="footer-pqc" data-pqc-badge hidden>
+    <span class="footer-pqc-label"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i>Posztkvantum-titkosított kapcsolat <abbr title="post-quantum cryptography">PQC</abbr></span>
+    <button type="button" class="footer-pqc-info" data-bs-toggle="modal" data-bs-target="#pqcInfoModal" aria-label="Mit jelent a posztkvantum-titkosított kapcsolat?" title="Mit jelent ez?">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+    </button>
+</div>
+<div class="modal fade pqc-info-modal" id="pqcInfoModal" tabindex="-1" aria-labelledby="pqcInfoTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="pqcInfoTitle"><i class="bi bi-shield-lock-fill me-2" aria-hidden="true"></i>Posztkvantum-titkosított kapcsolat</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Bezárás"></button>
+            </div>
+            <div class="modal-body">
+                <p>A böngésződ és a szerverünk a titkosítás kulcsát <strong>posztkvantum-kriptográfiával</strong> (angolul post-quantum cryptography, röviden PQC) egyezte meg. Ezt az oldal minden látogatónál a saját kapcsolata alapján ellenőrzi.</p>
+                <h3 class="h6">Mit jelent?</h3>
+                <p>A kulcscsere az <strong>ML-KEM</strong> eljárással történt, amelyet az amerikai szabványügyi intézet (NIST) 2024-ben szabványosított (FIPS 203). Hibrid módon, a bevált klasszikus eljárással együtt működik, így a kapcsolat legalább olyan erős, mint egy hagyományos HTTPS-kapcsolat, és akkor is biztonságos marad, ha a két eljárás közül az egyikről később gyengeség derülne ki.<span data-pqc-group-line hidden> A kapcsolatod kulcscseréje: <code data-pqc-group></code>.</span></p>
+                <h3 class="h6">Mi ellen véd?</h3>
+                <p>A „most gyűjtsd, később fejtsd vissza” típusú támadás ellen: valaki ma rögzíti a titkosított adatforgalmat, és évek múlva egy kellően erős kvantumszámítógéppel próbálja visszafejteni. A mai klasszikus kulcscsere egy ilyen gép ellen nem nyújt védelmet, a posztkvantum kulcscsere igen. Amit most olvasol, keresel vagy beküldesz, az ilyen módon sem lesz utólag olvasható.</p>
+                <h3 class="h6">Mire nem vonatkozik?</h3>
+                <p>A védelem a böngésződ és a szerverünk közötti kapcsolatra szól. A szerver azonosítása (a tanúsítvány aláírása) egyelőre klasszikus algoritmussal történik, ez azonban utólag rögzített forgalomból nem jelent kockázatot. A saját eszközöd védelmét nem helyettesíti.</p>
+                <h3 class="h6">Kell valamit tenned?</h3>
+                <p class="mb-0">Nem. A modern böngészők (Chrome, Edge, Firefox és a Safari friss kiadásai) maguktól választják ezt a kulcscserét. Ha egy másik eszközön nem látod ezt a jelzést, a kapcsolat ott is titkosított HTTPS, csak hagyományos kulcscserével jött létre.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var badge = document.querySelector('[data-pqc-badge]');
+    if (!badge || !window.performance || !performance.getEntriesByType) return;
+    var nav = performance.getEntriesByType('navigation')[0];
+    var timings = (nav && nav.serverTiming) || [];
+    for (var i = 0; i < timings.length; i++) {
+        if (timings[i].name !== 'pqc') continue;
+        var group = timings[i].description || '';
+        if (/^[A-Za-z0-9_-]{1,64}$/.test(group)) {
+            var code = document.querySelector('[data-pqc-group]');
+            if (code) { code.textContent = group; code.parentNode.hidden = false; }
+        }
+        badge.hidden = false;
+        // Bootstrap modals belong to <body>; inside a theme's footer they could sit under a stacking context.
+        var modal = document.getElementById('pqcInfoModal');
+        if (modal && modal.parentNode !== document.body) document.body.appendChild(modal);
+        return;
+    }
+})();
+</script>
+{{end}}

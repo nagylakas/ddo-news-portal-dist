@@ -269,6 +269,9 @@
                     <img src="/static/img/diffusi/diffusi_white_footer.png" alt="Diffusi" width="128" height="30" style="height:20px; width:auto; vertical-align:middle; margin-left:8px;">
                 </span>
             </div>
+            <div class="footer-inner footer-pqc-row">
+                {{template "appearance/pqc-badge"}}
+            </div>
         </div>
     </footer>
     {{if or (metaPixelEnabled) (googleAnalyticsEnabled) (vemetricEnabled)}}

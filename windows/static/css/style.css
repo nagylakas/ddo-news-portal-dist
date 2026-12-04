@@ -468,6 +468,85 @@ main {
     }
 }
 
+/* Post-quantum connection badge (appearance/pqc-badge): a second line under
+   the copyright, revealed by script only for a PQC connection. */
+.footer-bottom .footer-inner.footer-pqc-row {
+    display: flex;
+    justify-content: flex-start;
+    min-height: 0;
+}
+
+.footer-pqc {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.15rem;
+    font-size: 0.72rem;
+    color: #6b7280;
+}
+
+.footer-pqc[hidden] {
+    display: none;
+}
+
+.footer-pqc-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.footer-pqc-label .bi {
+    color: #22c55e;
+    font-size: 0.85rem;
+}
+
+.footer-pqc abbr {
+    text-decoration: none;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.footer-pqc-info {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.2rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.footer-pqc-info:hover,
+.footer-pqc-info:focus-visible {
+    color: #22c55e;
+}
+
+.pqc-info-modal .modal-title .bi {
+    color: #22c55e;
+}
+
+.pqc-info-modal .modal-body h3 {
+    margin-top: 1rem;
+    font-weight: 700;
+}
+
+/* The copyright row is as tall as the contact pill; sit right under its text. */
+@media (min-width: 992px) {
+    .footer-pqc {
+        margin-top: -0.3rem;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .footer-bottom .footer-inner.footer-pqc-row {
+        justify-content: center;
+    }
+}
+
 @media (max-width: 575.98px) {
     .footer-contact {
         width: 100%;
