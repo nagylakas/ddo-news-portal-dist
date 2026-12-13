@@ -1,14 +1,14 @@
 {
-  "version": "0.7.45",
-  "source_commit": "48e5d6a",
-  "build_time_utc": "2026-12-13T12:56:33Z",
+  "version": "0.7.46",
+  "source_commit": "f17a80f",
+  "build_time_utc": "2026-12-13T15:03:45Z",
   "linux_archive": "linux.tar.gz",
   "artifacts": [
     {
       "name": "linux-amd64",
       "url": "linux.tar.gz",
-      "sha256": "73f0ef4adde35b076db34d85245a5dfd492b37399cde4ae551ba306ab13c2993"
+      "sha256": "d51ac03168e041d6c99b589682f4bc72f5a47532ac3b5614e2eb86ed69aaff69"
     }
   ],
-  "signature": "nPhexQP6Kwx5Lh5NssPOEEKqqbZL1r3vsnHmNg0tWLChF2lOzfpdT/hUNQb7IhGi3XWEQu8gN7aKjL+fjf1yCQ=="
+  "signature": "6fG+TKgj468epwz7eznHwtiQ6pCC6DdmxOaiDajGqEHYlITy8VQsSgWAtjIC23Q3PQrxJP5lR6ZhIaGSKHDmCA=="
 }

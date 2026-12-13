@@ -382,6 +382,15 @@ main {
     min-width: 0;
 }
 
+/* The copyright and, under it, the PQC badge share one grid cell, so the
+   badge sits right under the text however many lines the text wraps to. */
+.footer-copy-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
 .footer-utility {
     display: inline-flex;
     align-items: center;
@@ -456,9 +465,10 @@ main {
         max-width: 100%;
     }
 
-    .footer-copy {
+    .footer-copy-block {
         order: 1;
         width: 100%;
+        align-items: center;
     }
 
     .footer-built {
@@ -468,19 +478,14 @@ main {
     }
 }
 
-/* Post-quantum connection badge (appearance/pqc-badge): a second line under
-   the copyright, revealed by script only for a PQC connection. */
-.footer-bottom .footer-inner.footer-pqc-row {
-    display: flex;
-    justify-content: flex-start;
-    min-height: 0;
-}
-
+/* Post-quantum connection badge (appearance/pqc-badge): a line right under
+   the copyright text (.footer-copy-block), revealed by script only for a PQC
+   connection. */
 .footer-pqc {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    margin-top: 0.15rem;
+    margin-top: 0.3rem;
     font-size: 0.72rem;
     color: #6b7280;
 }
@@ -532,19 +537,6 @@ main {
 .pqc-info-modal .modal-body h3 {
     margin-top: 1rem;
     font-weight: 700;
-}
-
-/* The copyright row is as tall as the contact pill; sit right under its text. */
-@media (min-width: 992px) {
-    .footer-pqc {
-        margin-top: -0.3rem;
-    }
-}
-
-@media (max-width: 991.98px) {
-    .footer-bottom .footer-inner.footer-pqc-row {
-        justify-content: center;
-    }
 }
 
 @media (max-width: 575.98px) {
