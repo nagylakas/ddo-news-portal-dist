@@ -244,7 +244,10 @@
         <!-- Bottom bar: copyright + tagline -->
         <div class="footer-bottom">
             <div class="footer-inner">
-                <span class="footer-copy">&copy; 2025{{if gt (currentYear) 2025}}-{{currentYear}}{{end}} {{.SiteNameLong}} &mdash; A megbízható hírforrás.</span>
+                <div class="footer-copy-block">
+                    <span class="footer-copy">&copy; 2025{{if gt (currentYear) 2025}}-{{currentYear}}{{end}} {{.SiteNameLong}} &mdash; A megbízható hírforrás.</span>
+                    {{template "appearance/pqc-badge"}}
+                </div>
                 <span class="footer-utility">
                 <a class="footer-contact" href="/szerkesztoseg"><i class="bi bi-people"></i><span>Szerkesztőség</span></a>
                 {{if publisherAboutURL}}<a class="footer-contact" href="{{publisherAboutURL}}" target="_blank" rel="noopener"><span>Kiadói adatok</span></a>{{end}}
@@ -268,9 +271,6 @@
                     A Diffusi csoport tagja.
                     <img src="/static/img/diffusi/diffusi_white_footer.png" alt="Diffusi" width="128" height="30" style="height:20px; width:auto; vertical-align:middle; margin-left:8px;">
                 </span>
-            </div>
-            <div class="footer-inner footer-pqc-row">
-                {{template "appearance/pqc-badge"}}
             </div>
         </div>
     </footer>
