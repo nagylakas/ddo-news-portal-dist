@@ -43,7 +43,9 @@ document.addEventListener('DOMContentLoaded', function() {
             if (address) {
                 address.textContent = email;
             }
-            link.href = 'mailto:' + email;
+            // RFC 6068 allows a literal "+" in mailto, but some clients (e.g. Mailbird) decode it as a
+            // space and drop the part before it (team+x@ → x@). %2B is decoded correctly by all of them.
+            link.href = 'mailto:' + email.replace(/\+/g, '%2B');
         } catch (_) {
             link.removeAttribute('href');
         }
