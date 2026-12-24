@@ -100,3 +100,96 @@
     </div>
 </aside>
 {{end}}
+
+{{/* One text input of an address form. Form = the dict of webshop/address-fields. */}}
+{{define "webshop/address-input"}}
+{{$name := printf "%s%s" .Form.Prefix .Field}}{{$error := index .Form.Errors $name}}
+<div class="{{.Col}}"{{if .Company}} data-company-only{{end}}>
+    <label class="form-label" for="{{$name}}"{{if eq .Field "name"}} data-name-label{{end}}>{{.Label}}</label>
+    <input type="{{if eq .Field "phone"}}tel{{else}}text{{end}}" class="form-control{{if $error}} is-invalid{{end}}" id="{{$name}}" name="{{$name}}" data-address-field="{{.Field}}" value="{{.Value}}" maxlength="{{.Max}}"{{if .Placeholder}} placeholder="{{.Placeholder}}"{{end}} autocomplete="{{if .Form.Purpose}}{{.Form.Purpose}} {{end}}{{.Auto}}"{{if $error}} aria-describedby="{{$name}}-error"{{end}}>
+    {{if $error}}<div class="invalid-feedback" id="{{$name}}-error">{{$error}}</div>{{end}}
+</div>
+{{end}}
+
+{{/*
+    Address fields shared by the address book and the checkout.
+    Prefix: form field prefix; Purpose: "shipping", "billing" or "" (both);
+    Address: PostalAddress; Errors: messages by full field name; Countries.
+    Everything works without JavaScript; static/js/webshop-address.js hides the
+    company fields of a person and marks the required ones.
+*/}}
+{{define "webshop/address-fields"}}
+{{$form := .}}{{$type := printf "%scustomer_type" .Prefix}}{{$country := printf "%scountry" .Prefix}}{{$countryError := index .Errors $country}}
+<div class="row g-3" data-address-fields="{{.Prefix}}" data-purpose="{{.Purpose}}">
+    <fieldset class="col-12">
+        <legend class="form-label fs-6 mb-2">Vásárló típusa</legend>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="{{$type}}" id="{{$type}}_person" value="person" data-customer-type {{if not .Address.IsCompany}}checked{{end}}>
+            <label class="form-check-label" for="{{$type}}_person">Magánszemély</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="{{$type}}" id="{{$type}}_company" value="company" data-customer-type {{if .Address.IsCompany}}checked{{end}}>
+            <label class="form-check-label" for="{{$type}}_company">Cég</label>
+        </div>
+    </fieldset>
+    {{template "webshop/address-input" dict "Form" $form "Field" "company_name" "Label" "Cégnév" "Value" .Address.CompanyName "Auto" "organization" "Col" "col-12" "Max" 150 "Company" true "Placeholder" ""}}
+    {{template "webshop/address-input" dict "Form" $form "Field" "tax_number" "Label" "Adószám" "Value" .Address.TaxNumber "Auto" "off" "Col" "col-md-6" "Max" 30 "Company" true "Placeholder" "12345678-1-42"}}
+    {{template "webshop/address-input" dict "Form" $form "Field" "eu_tax_number" "Label" "Közösségi adószám" "Value" .Address.EUTaxNumber "Auto" "off" "Col" "col-md-6" "Max" 20 "Company" true "Placeholder" "HU12345678"}}
+    {{template "webshop/address-input" dict "Form" $form "Field" "name" "Label" "Név (cégnél a kapcsolattartó)" "Value" .Address.Name "Auto" "name" "Col" (or (and (eq .Purpose "billing") "col-12") "col-md-6") "Max" 100 "Company" false "Placeholder" ""}}
+    {{if ne .Purpose "billing"}}
+    {{template "webshop/address-input" dict "Form" $form "Field" "phone" "Label" "Telefonszám" "Value" .Address.Phone "Auto" "tel" "Col" "col-md-6" "Max" 30 "Company" false "Placeholder" "+36 30 123 4567"}}
+    {{end}}
+    <div class="col-md-5">
+        <label class="form-label" for="{{$country}}">Ország</label>
+        <select class="form-select{{if $countryError}} is-invalid{{end}}" id="{{$country}}" name="{{$country}}" data-address-field="country" autocomplete="{{if .Purpose}}{{.Purpose}} {{end}}country">
+            {{range .Countries}}<option value="{{.Code}}"{{if .EU}} data-eu="1"{{end}}{{if eq .Code $form.Address.Country}} selected{{end}}>{{.Name}}</option>{{end}}
+        </select>
+        {{if $countryError}}<div class="invalid-feedback">{{$countryError}}</div>{{end}}
+    </div>
+    {{template "webshop/address-input" dict "Form" $form "Field" "postal_code" "Label" "Irányítószám" "Value" .Address.PostalCode "Auto" "postal-code" "Col" "col-5 col-md-2" "Max" 12 "Company" false "Placeholder" ""}}
+    {{template "webshop/address-input" dict "Form" $form "Field" "city" "Label" "Település" "Value" .Address.City "Auto" "address-level2" "Col" "col-7 col-md-5" "Max" 80 "Company" false "Placeholder" ""}}
+    {{template "webshop/address-input" dict "Form" $form "Field" "street" "Label" "Utca, házszám" "Value" .Address.Street "Auto" "address-line1" "Col" "col-md-7" "Max" 150 "Company" false "Placeholder" ""}}
+    {{template "webshop/address-input" dict "Form" $form "Field" "street2" "Label" "Emelet, ajtó, épület (nem kötelező)" "Value" .Address.Street2 "Auto" "address-line2" "Col" "col-md-5" "Max" 100 "Company" false "Placeholder" ""}}
+    {{if ne .Purpose "billing"}}
+    {{template "webshop/address-input" dict "Form" $form "Field" "note" "Label" "Megjegyzés a futárnak (nem kötelező)" "Value" .Address.Note "Auto" "off" "Col" "col-12" "Max" 300 "Company" false "Placeholder" "Például: a kapucsengő nem működik"}}
+    {{end}}
+</div>
+{{end}}
+
+{{/* A finished address for reading: PostalAddress. */}}
+{{define "webshop/address-view"}}
+<address class="mb-0 small">
+    <strong>{{.Title}}</strong>{{if .IsCompany}} <span class="badge text-bg-secondary">Cég</span>{{end}}
+    {{range .Lines}}<br>{{.}}{{end}}
+</address>
+{{end}}
+
+{{/*
+    One address section of the checkout: saved address selector, new address
+    fields, copy button. Prefix, Purpose, Other, Choice, Saved, Address, Save,
+    Errors, Countries, CopyLabel.
+*/}}
+{{define "webshop/checkout-address"}}
+{{$select := printf "%saddress_id" .Prefix}}{{$choice := .Choice}}{{$error := index .Errors $select}}
+{{if .Saved}}
+<div class="mb-3">
+    <label class="form-label" for="{{$select}}">Mentett címeid</label>
+    <select class="form-select{{if $error}} is-invalid{{end}}" id="{{$select}}" name="{{$select}}" data-address-choice>
+        {{range .Saved}}<option value="{{.ID.Hex}}" data-address="{{.JSON}}"{{if eq .ID.Hex $choice}} selected{{end}}>{{.Summary}}</option>{{end}}
+        <option value="new"{{if or (eq $choice "new") (not $choice)}} selected{{end}}>Új cím megadása…</option>
+    </select>
+    {{if $error}}<div class="invalid-feedback">{{$error}}</div>{{end}}
+</div>
+{{else}}
+<input type="hidden" name="{{$select}}" value="new" data-address-choice>
+{{if $error}}<div class="alert alert-danger py-2">{{$error}}</div>{{end}}
+{{end}}
+<button type="button" class="btn btn-sm btn-outline-secondary mb-3 d-none" data-copy-from="{{.Other}}" data-copy-to="{{.Prefix}}"><i class="bi bi-copy me-1"></i>{{.CopyLabel}}</button>
+<div data-new-address>
+    {{template "webshop/address-fields" dict "Prefix" .Prefix "Purpose" .Purpose "Address" .Address "Errors" .Errors "Countries" .Countries}}
+    <div class="form-check mt-3">
+        <input class="form-check-input" type="checkbox" name="{{.Prefix}}save" id="{{.Prefix}}save" value="1" {{if .Save}}checked{{end}}>
+        <label class="form-check-label" for="{{.Prefix}}save">Mentsd el a címtáramba</label>
+    </div>
+</div>
+{{end}}

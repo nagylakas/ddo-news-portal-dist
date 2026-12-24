@@ -1,0 +1,95 @@
+{{define "webshop_addresses"}}
+{{template "header" .}}
+{{template "module/hero" dict "Title" "Címtáram" "Description" "Szállítási és számlázási címeid egy helyen." "Crumb" "WEBSHOP"}}
+<section class="module-page container-fluid px-4 px-lg-5 py-4">
+    <div class="row g-4">
+        {{template "webshop/sidebar" .}}
+        <main class="col-lg-9 col-xl-10">
+            {{if .FlashMessage}}<div class="alert alert-success" role="status">{{.FlashMessage}}</div>{{end}}
+            {{if .ErrorMessage}}<div class="alert alert-danger" role="alert">{{.ErrorMessage}}</div>{{end}}
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 mb-0">Mentett címek</h2>
+                <a href="/webshop/cart" class="btn btn-sm btn-primary"><i class="bi bi-cart3 me-1"></i>Kosár</a>
+            </div>
+            {{if .Addresses}}
+            <div class="row g-3 mb-4">
+                {{range .Addresses}}
+                <div class="col-12 col-md-6 col-xxl-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex flex-column">
+                            {{if .Label}}<h3 class="h6">{{.Label}}</h3>{{end}}
+                            <div class="mb-2">
+                                {{if .UseShipping}}<span class="badge {{if .DefaultShipping}}text-bg-primary{{else}}text-bg-light border{{end}}"><i class="bi bi-truck me-1"></i>{{if .DefaultShipping}}Alapértelmezett szállítási{{else}}Szállítási{{end}}</span>{{end}}
+                                {{if .UseBilling}}<span class="badge {{if .DefaultBilling}}text-bg-primary{{else}}text-bg-light border{{end}}"><i class="bi bi-receipt me-1"></i>{{if .DefaultBilling}}Alapértelmezett számlázási{{else}}Számlázási{{end}}</span>{{end}}
+                            </div>
+                            {{template "webshop/address-view" .Address}}
+                            <div class="d-flex flex-wrap gap-2 mt-auto pt-3">
+                                <a class="btn btn-sm btn-outline-primary" href="/webshop/addresses?edit={{.ID.Hex}}#cim-urlap"><i class="bi bi-pencil me-1"></i>Szerkesztés</a>
+                                <a class="btn btn-sm btn-outline-secondary" href="/webshop/addresses?copy={{.ID.Hex}}#cim-urlap"><i class="bi bi-copy me-1"></i>Másolat</a>
+                                {{if and .UseShipping (not .DefaultShipping)}}
+                                <form method="POST" action="/webshop/addresses/default/{{.ID.Hex}}">
+                                    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="purpose" value="shipping">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">Legyen alapértelmezett szállítási</button>
+                                </form>
+                                {{end}}
+                                {{if and .UseBilling (not .DefaultBilling)}}
+                                <form method="POST" action="/webshop/addresses/default/{{.ID.Hex}}">
+                                    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="purpose" value="billing">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">Legyen alapértelmezett számlázási</button>
+                                </form>
+                                {{end}}
+                                <form method="POST" action="/webshop/addresses/delete/{{.ID.Hex}}" data-confirm="Biztosan törlöd ezt a címet? A korábbi rendeléseiden megmarad.">
+                                    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash me-1"></i>Törlés</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{end}}
+            </div>
+            {{else}}
+            <div class="alert alert-info">Még nincs mentett címed. Vedd fel az elsőt, és a pénztárnál már csak ki kell választanod.</div>
+            {{end}}
+
+            {{with .AddressForm}}
+            <div class="card border-0 shadow-sm" id="cim-urlap">
+                <div class="card-body">
+                    <h2 class="h5">{{if .ID}}Cím szerkesztése{{else}}Új cím{{end}}</h2>
+                    <form method="POST" action="/webshop/addresses" data-address-book-form>
+                        <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                        <input type="hidden" name="id" value="{{.ID}}">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="address-label">Elnevezés (nem kötelező)</label>
+                                {{$labelError := index .Errors "label"}}
+                                <input type="text" class="form-control{{if $labelError}} is-invalid{{end}}" id="address-label" name="label" value="{{.Label}}" maxlength="40" placeholder="Például: Otthon, Iroda" autocomplete="off">
+                                {{if $labelError}}<div class="invalid-feedback">{{$labelError}}</div>{{end}}
+                            </div>
+                            <fieldset class="col-md-6">
+                                <legend class="form-label fs-6 mb-2">Mire használod?</legend>
+                                <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="use-shipping" name="use_shipping" value="1" {{if .UseShipping}}checked{{end}}><label class="form-check-label" for="use-shipping">Szállításra</label></div>
+                                <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="use-billing" name="use_billing" value="1" {{if .UseBilling}}checked{{end}}><label class="form-check-label" for="use-billing">Számlázásra</label></div>
+                                {{with index .Errors "use"}}<div class="text-danger small">{{.}}</div>{{end}}
+                            </fieldset>
+                        </div>
+                        {{template "webshop/address-fields" dict "Prefix" "address_" "Purpose" "" "Address" .Address "Errors" .Errors "Countries" $.Countries}}
+                        <div class="mt-3">
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="default-shipping" name="default_shipping" value="1" {{if .DefaultShipping}}checked{{end}}><label class="form-check-label" for="default-shipping">Ez legyen az alapértelmezett szállítási címem</label></div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" id="default-billing" name="default_billing" value="1" {{if .DefaultBilling}}checked{{end}}><label class="form-check-label" for="default-billing">Ez legyen az alapértelmezett számlázási címem</label></div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Cím mentése</button>
+                            {{if .ID}}<a class="btn btn-outline-secondary" href="/webshop/addresses">Mégse</a>{{end}}
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {{end}}
+        </main>
+    </div>
+</section>
+<script src="/static/js/webshop-address.js?v={{assetVersion}}" defer></script>
+{{template "footer" .}}
+{{end}}

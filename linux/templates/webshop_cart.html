@@ -46,14 +46,14 @@
                     <div>Nettó összesen: <strong>{{fmtMoney .CartNetCents .CartCurrency}}</strong></div>
                     <div>Bruttó összesen: <strong>{{fmtMoney .CartGrossCents .CartCurrency}}</strong></div>
                     <hr>
-                    <form method="POST" action="/webshop/checkout" class="row g-3">
+                    <form method="POST" action="/webshop/checkout" class="row g-3" data-checkout-form>
                         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                         <div class="col-md-6">
                             <label class="form-label">Szállítási mód</label>
                             <select name="shipping_method_id" class="form-select" required>
                                 <option value="">Válassz...</option>
                                 {{range .Shipping}}
-                                <option value="{{.ID.Hex}}">{{.Name}}{{if .IsPickup}} (személyes átvétel){{end}}</option>
+                                <option value="{{.ID.Hex}}"{{if .IsPickup}} data-pickup="1"{{end}}{{if eq .ID.Hex $.Checkout.ShippingMethodID}} selected{{end}}>{{.Name}}{{if .IsPickup}} (személyes átvétel){{end}}</option>
                                 {{end}}
                             </select>
                         </div>
@@ -62,12 +62,28 @@
                             <select name="payment_method_id" class="form-select" required>
                                 <option value="">Válassz...</option>
                                 {{range .Payments}}
-                                <option value="{{.ID.Hex}}">{{.Name}}</option>
+                                <option value="{{.ID.Hex}}"{{if eq .ID.Hex $.Checkout.PaymentMethodID}} selected{{end}}>{{.Name}}</option>
                                 {{end}}
                             </select>
                         </div>
-                        <div class="col-12">
+                        <div class="col-12" data-address-section="shipping_">
+                            <h3 class="h6 border-top pt-3"><i class="bi bi-truck me-2"></i>Szállítási cím</h3>
+                            <noscript><p class="small text-muted">Személyes átvételnél nem szükséges.</p></noscript>
+                            {{template "webshop/checkout-address" dict "Prefix" "shipping_" "Other" "billing_" "Purpose" "shipping" "Choice" .Checkout.ShippingAddressID "Saved" .ShippingAddresses "Address" .Checkout.Shipping "Save" .Checkout.SaveShipping "Errors" .Checkout.Errors "Countries" .Countries "CopyLabel" "Másolás a számlázási címből"}}
+                        </div>
+                        <div class="col-12" data-billing-same>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="billing_same" id="billing_same" value="1" {{if .Checkout.BillingSame}}checked{{end}}>
+                                <label class="form-check-label" for="billing_same">A számlázási cím megegyezik a szállítási címmel</label>
+                            </div>
+                        </div>
+                        <div class="col-12" data-address-section="billing_">
+                            <h3 class="h6 border-top pt-3"><i class="bi bi-receipt me-2"></i>Számlázási cím</h3>
+                            {{template "webshop/checkout-address" dict "Prefix" "billing_" "Other" "shipping_" "Purpose" "billing" "Choice" .Checkout.BillingAddressID "Saved" .BillingAddresses "Address" .Checkout.Billing "Save" .Checkout.SaveBilling "Errors" .Checkout.Errors "Countries" .Countries "CopyLabel" "Másolás a szállítási címből"}}
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-3 align-items-center">
                             <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Rendelés leadása</button>
+                            <a class="small" href="/webshop/addresses">Címtáram kezelése</a>
                         </div>
                     </form>
                 </div>
@@ -78,5 +94,6 @@
         </main>
     </div>
 </section>
+<script src="/static/js/webshop-address.js?v={{assetVersion}}" defer></script>
 {{template "footer" .}}
 {{end}}
