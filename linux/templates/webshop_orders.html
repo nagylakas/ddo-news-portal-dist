@@ -13,12 +13,19 @@
                 <div class="accordion-item">
                     <h2 class="accordion-header" id="h{{$i}}">
                         <button class="accordion-button {{if ne $i 0}}collapsed{{end}}" type="button" data-bs-toggle="collapse" data-bs-target="#c{{$i}}">
-                            Rendelés #{{$o.ID.Hex}} &middot; {{$o.Status}} &middot; {{fmtMoney $o.TotalGrossCents $o.Currency}}
+                            Rendelés #{{$o.ID.Hex}} &middot; {{$o.StatusLabel}} &middot; {{fmtMoney $o.TotalGrossCents $o.Currency}}
                         </button>
                     </h2>
                     <div id="c{{$i}}" class="accordion-collapse collapse {{if eq $i 0}}show{{end}}" data-bs-parent="#ordersAcc">
                         <div class="accordion-body">
                             <div class="small text-muted mb-2">Szállítás: {{$o.ShippingMethod}} / Fizetés: {{$o.PaymentMethod}}</div>
+                            {{if or $o.TrackingNumber $o.TrackingURL}}<div class="mb-3"><i class="bi bi-truck me-1"></i>Csomagszám: {{if $o.TrackingURL}}<a href="{{$o.TrackingURL}}" target="_blank" rel="noopener noreferrer">{{or $o.TrackingNumber "Nyomkövetés"}}</a>{{else}}{{$o.TrackingNumber}}{{end}}</div>{{end}}
+                            {{if or $o.ShippingAddress $o.BillingAddress}}
+                            <div class="row g-3 mb-3">
+                                {{with $o.ShippingAddress}}<div class="col-md-6"><div class="small text-uppercase text-muted">Szállítási cím</div>{{template "webshop/address-view" .}}</div>{{end}}
+                                {{with $o.BillingAddress}}<div class="col-md-6"><div class="small text-uppercase text-muted">Számlázási cím</div>{{template "webshop/address-view" .}}</div>{{end}}
+                            </div>
+                            {{end}}
                             <ul class="mb-0">
                                 {{range $o.Items}}
                                 <li>{{.ProductName}} &times; {{.Quantity}} — {{fmtMoney .TotalGrossPriceCents .Currency}}</li>

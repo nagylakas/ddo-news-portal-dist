@@ -1,0 +1,135 @@
+{{define "admin/webshop_methods"}}
+{{template "admin-header" .}}
+<div class="container-fluid px-4">
+    {{template "admin-flash" .}}
+    {{template "admin-page-header" dict "Title" (t .Lang "ws.met_title") "Subtitle" (t .Lang "ws.met_sub") "Icon" "truck" "Actions" (list (dict "URL" "/admin/webshop/shipping-methods/create" "Label" (t .Lang "ws.met_new_shipping") "Icon" "plus-lg") (dict "URL" "/admin/webshop/payment-methods/create" "Label" (t .Lang "ws.met_new_payment") "Icon" "plus-lg") (dict "URL" "/admin/webshop" "Label" (t .Lang "ws.back_dashboard") "Icon" "arrow-left" "Class" "btn-outline-secondary btn-sm"))}}
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <h2 class="h5">{{t .Lang "ws.met_shipping"}}</h2>
+            {{if .ShippingMethods}}
+            <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>{{t .Lang "common.name"}}</th><th>{{t .Lang "ws.met_limits"}}</th><th class="text-center">{{t .Lang "common.status"}}</th><th class="text-end">{{t .Lang "common.actions"}}</th></tr></thead>
+                <tbody>
+                    {{range .ShippingMethods}}
+                    <tr>
+                        <td><strong>{{.Name}}</strong>{{if .IsPickup}} <span class="badge text-bg-light">{{t $.Lang "ws.met_pickup_badge"}}</span>{{end}}<div class="small"><code>{{.Code}}</code></div></td>
+                        <td class="small">{{with .MaxWeightKG}}<div>max. {{.}} kg</div>{{end}}{{if or .MaxLength .MaxWidth .MaxHeight}}<div>max. {{or .MaxLength "–"}} × {{or .MaxWidth "–"}} × {{or .MaxHeight "–"}} cm</div>{{end}}{{if not (or .MaxWeightKG .MaxLength .MaxWidth .MaxHeight)}}<span class="text-muted">{{t $.Lang "ws.met_no_limit"}}</span>{{end}}</td>
+                        <td class="text-center">{{template "webshop-active-badge" dict "Lang" $.Lang "Active" .Active}}</td>
+                        <td class="text-end">{{template "webshop-method-actions" dict "Lang" $.Lang "CSRFToken" $.CSRFToken "Path" "/admin/webshop/shipping-methods" "ID" .ID.Hex}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table></div></div>
+            {{else}}<div class="alert alert-warning">{{t .Lang "ws.met_shipping_empty"}}</div>{{end}}
+        </div>
+        <div class="col-xl-6">
+            <h2 class="h5">{{t .Lang "ws.met_payment"}}</h2>
+            {{if .PaymentMethods}}
+            <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>{{t .Lang "common.name"}}</th><th>{{t .Lang "ws.met_limits"}}</th><th class="text-center">{{t .Lang "common.status"}}</th><th class="text-end">{{t .Lang "common.actions"}}</th></tr></thead>
+                <tbody>
+                    {{range .PaymentMethods}}
+                    <tr>
+                        <td><strong>{{.Name}}</strong><div class="small"><code>{{.Code}}</code></div></td>
+                        <td class="small">{{with .MinOrderAmount}}<div>min. {{.}}</div>{{end}}{{with .MaxOrderAmount}}<div>max. {{.}}</div>{{end}}{{if not (or .MinOrderAmount .MaxOrderAmount)}}<span class="text-muted">{{t $.Lang "ws.met_no_limit"}}</span>{{end}}</td>
+                        <td class="text-center">{{template "webshop-active-badge" dict "Lang" $.Lang "Active" .Active}}</td>
+                        <td class="text-end">{{template "webshop-method-actions" dict "Lang" $.Lang "CSRFToken" $.CSRFToken "Path" "/admin/webshop/payment-methods" "ID" .ID.Hex}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table></div></div>
+            {{else}}<div class="alert alert-warning">{{t .Lang "ws.met_payment_empty"}}</div>{{end}}
+        </div>
+    </div>
+</div>
+{{template "admin-footer" .}}
+{{end}}
+
+{{define "webshop-active-badge"}}{{if .Active}}<span class="badge text-bg-success">{{t .Lang "common.active"}}</span>{{else}}<span class="badge text-bg-secondary">{{t .Lang "common.inactive"}}</span>{{end}}{{end}}
+
+{{define "webshop-method-actions"}}
+<div class="d-inline-flex gap-1">
+    <a class="btn btn-sm btn-outline-secondary" href="{{.Path}}/edit/{{.ID}}" title="{{t .Lang "common.edit"}}" aria-label="{{t .Lang "common.edit"}}"><i class="bi bi-pencil"></i></a>
+    <form method="POST" action="{{.Path}}/delete/{{.ID}}" data-confirm="{{t .Lang "ws.met_confirm_delete"}}">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        <button class="btn btn-sm btn-outline-danger" type="submit" title="{{t .Lang "common.delete"}}" aria-label="{{t .Lang "common.delete"}}"><i class="bi bi-trash"></i></button>
+    </form>
+</div>
+{{end}}
+
+{{define "webshop-method-common"}}
+<div class="col-md-7">
+    <label class="form-label fw-semibold" for="name">{{t .Lang "common.name"}} <span class="text-danger">*</span></label>
+    <input class="form-control" id="name" name="name" required maxlength="100" value="{{.Method.Name}}">
+    <div class="form-text">{{t .Lang "ws.met_name_hint"}}</div>
+</div>
+<div class="col-md-5">
+    <label class="form-label fw-semibold" for="code">{{t .Lang "ws.met_code"}}</label>
+    <input class="form-control" id="code" name="code" maxlength="100" value="{{.Method.Code}}">
+    <div class="form-text">{{t .Lang "ws.met_code_hint"}}</div>
+</div>
+{{end}}
+
+{{define "webshop-method-footer"}}
+<div class="col-12">
+    <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="active" name="active" value="1" {{if .Method.Active}}checked{{end}}>
+        <label class="form-check-label fw-semibold" for="active">{{t .Lang "common.active"}}</label>
+    </div>
+</div>
+<div class="col-12 d-flex justify-content-end gap-2">
+    <a href="/admin/webshop/methods" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>{{t .Lang "common.save"}}</button>
+</div>
+{{end}}
+
+{{define "admin/webshop_shipping_method"}}
+{{template "admin-header" .}}
+<div class="container">
+    {{template "admin-flash" .}}
+    <div class="row justify-content-center"><div class="col-lg-8">
+        {{template "admin-page-header" dict "Title" (t .Lang (or (and .ShippingMethod.ID.IsZero "ws.met_new_shipping") "ws.met_edit_shipping")) "Icon" "truck" "Actions" (list (dict "URL" "/admin/webshop/methods" "Label" (t .Lang "common.back") "Icon" "arrow-left" "Class" "btn-outline-secondary btn-sm"))}}
+        <div class="card border-0 shadow-sm"><div class="card-body">
+            <form method="POST" action="/admin/webshop/shipping-methods/{{if .ShippingMethod.ID.IsZero}}create{{else}}edit/{{.ShippingMethod.ID.Hex}}{{end}}" class="row g-3">
+                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                {{template "webshop-method-common" dict "Lang" .Lang "Method" .ShippingMethod}}
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="is_pickup" name="is_pickup" value="1" {{if .ShippingMethod.IsPickup}}checked{{end}}>
+                        <label class="form-check-label fw-semibold" for="is_pickup">{{t .Lang "ws.met_pickup"}}</label>
+                        <div class="form-text">{{t .Lang "ws.met_pickup_hint"}}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-3"><label class="form-label" for="max_weight_kg">{{t .Lang "ws.met_max_weight"}}</label><input class="form-control" id="max_weight_kg" name="max_weight_kg" type="number" min="0" step="any" value="{{.ShippingMethod.MaxWeightKG}}"></div>
+                <div class="col-sm-6 col-md-3"><label class="form-label" for="max_length_cm">{{t .Lang "ws.met_max_length"}}</label><input class="form-control" id="max_length_cm" name="max_length_cm" type="number" min="0" step="any" value="{{.ShippingMethod.MaxLength}}"></div>
+                <div class="col-sm-6 col-md-3"><label class="form-label" for="max_width_cm">{{t .Lang "ws.met_max_width"}}</label><input class="form-control" id="max_width_cm" name="max_width_cm" type="number" min="0" step="any" value="{{.ShippingMethod.MaxWidth}}"></div>
+                <div class="col-sm-6 col-md-3"><label class="form-label" for="max_height_cm">{{t .Lang "ws.met_max_height"}}</label><input class="form-control" id="max_height_cm" name="max_height_cm" type="number" min="0" step="any" value="{{.ShippingMethod.MaxHeight}}"></div>
+                <div class="col-12 form-text mt-1">{{t .Lang "ws.met_limit_hint"}}</div>
+                {{template "webshop-method-footer" dict "Lang" .Lang "Method" .ShippingMethod}}
+            </form>
+        </div></div>
+    </div></div>
+</div>
+{{template "admin-footer" .}}
+{{end}}
+
+{{define "admin/webshop_payment_method"}}
+{{template "admin-header" .}}
+<div class="container">
+    {{template "admin-flash" .}}
+    <div class="row justify-content-center"><div class="col-lg-8">
+        {{template "admin-page-header" dict "Title" (t .Lang (or (and .PaymentMethod.ID.IsZero "ws.met_new_payment") "ws.met_edit_payment")) "Icon" "credit-card" "Actions" (list (dict "URL" "/admin/webshop/methods" "Label" (t .Lang "common.back") "Icon" "arrow-left" "Class" "btn-outline-secondary btn-sm"))}}
+        <div class="card border-0 shadow-sm"><div class="card-body">
+            <form method="POST" action="/admin/webshop/payment-methods/{{if .PaymentMethod.ID.IsZero}}create{{else}}edit/{{.PaymentMethod.ID.Hex}}{{end}}" class="row g-3">
+                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                {{template "webshop-method-common" dict "Lang" .Lang "Method" .PaymentMethod}}
+                <div class="col-sm-6"><label class="form-label" for="min_order_amount">{{t .Lang "ws.met_min_order"}}</label><input class="form-control" id="min_order_amount" name="min_order_amount" type="number" min="0" step="0.01" value="{{.PaymentMethod.MinOrderAmount}}"></div>
+                <div class="col-sm-6"><label class="form-label" for="max_order_amount">{{t .Lang "ws.met_max_order"}}</label><input class="form-control" id="max_order_amount" name="max_order_amount" type="number" min="0" step="0.01" value="{{.PaymentMethod.MaxOrderAmount}}"></div>
+                <div class="col-12 form-text mt-1">{{t .Lang "ws.met_amount_hint"}}</div>
+                {{template "webshop-method-footer" dict "Lang" .Lang "Method" .PaymentMethod}}
+            </form>
+        </div></div>
+    </div></div>
+</div>
+{{template "admin-footer" .}}
+{{end}}
