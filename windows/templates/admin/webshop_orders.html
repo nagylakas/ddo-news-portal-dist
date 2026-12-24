@@ -93,6 +93,7 @@
                             {{end}}
                         </tbody>
                         <tfoot>
+                            {{if $order.ShippingGrossCents}}<tr><td colspan="3" class="text-end">{{t .Lang "ws.ord_shipping_fee"}}</td><td class="text-end text-nowrap">{{fmtMoney $order.ShippingGrossCents $order.Currency}}</td></tr>{{end}}
                             <tr><td colspan="3" class="text-end text-muted">{{t .Lang "ws.ord_total_net"}}</td><td class="text-end text-nowrap text-muted">{{fmtMoney $order.TotalNetCents $order.Currency}}</td></tr>
                             <tr><th colspan="3" class="text-end">{{t .Lang "ws.ord_total_gross"}}</th><th class="text-end text-nowrap">{{fmtMoney $order.TotalGrossCents $order.Currency}}</th></tr>
                         </tfoot>
@@ -142,6 +143,12 @@
                     <input type="hidden" name="from" value="{{$order.Status}}">
                     <label class="form-label" for="move_note">{{t .Lang "ws.ord_move_note"}}</label>
                     <textarea class="form-control mb-2" id="move_note" name="note" rows="2"></textarea>
+                    {{if .CanMail}}
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="move_notify" name="notify_customer" value="1" checked>
+                        <label class="form-check-label" for="move_notify">{{t .Lang "ws.ord_notify"}}</label>
+                    </div>
+                    {{end}}
                     <div class="d-flex flex-wrap gap-2">
                         {{range $i, $next := $order.ForwardStatuses}}<button class="btn btn-sm {{if eq $i 0}}btn-primary{{else}}btn-outline-primary{{end}}" type="submit" name="status" value="{{$next}}">{{t $.Lang (print "ws.move_" $next)}}</button>{{end}}
                     </div>
@@ -158,6 +165,12 @@
                     <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" id="return_stock" name="return_stock" value="1" {{if or (eq $order.Status "pending") (eq $order.Status "paid")}}checked{{end}}>
                         <label class="form-check-label" for="return_stock">{{t .Lang "ws.ord_return_stock"}}</label>
+                    </div>
+                    {{end}}
+                    {{if .CanMail}}
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="cancel_notify" name="notify_customer" value="1" checked>
+                        <label class="form-check-label" for="cancel_notify">{{t .Lang "ws.ord_notify"}}</label>
                     </div>
                     {{end}}
                     <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-x-circle me-1"></i>{{t .Lang "ws.ord_cancel"}}</button>
@@ -186,6 +199,12 @@
                 {{if .Customer}}<div>{{.Customer.Name}}</div>{{with .Customer.Email}}<a href="mailto:{{.}}">{{.}}</a>{{end}}
                 {{else if .CustomerDeleted}}<span class="text-muted">{{t .Lang "ws.ord_account_deleted"}}</span>
                 {{else}}<span class="text-muted">{{t .Lang "ws.ord_account_unknown"}}</span>{{end}}
+                {{if $order.Mails}}
+                <h3 class="h6 mt-3">{{t .Lang "ws.ord_mails"}}</h3>
+                <ul class="list-unstyled small mb-0">
+                    {{range $order.Mails}}<li>{{adminDateTime .At}} &middot; {{if or (eq .Kind "confirmation") (eq .Kind "shop_notice")}}{{t $.Lang (print "ws.mail_" .Kind)}}{{else}}{{t $.Lang (print "ws.status_" .Kind)}}{{end}}: {{if .Sent}}<span class="text-success">{{t $.Lang "ws.mail_sent"}}</span>{{else}}<strong class="text-danger">{{t $.Lang "ws.mail_failed"}}</strong>{{end}}</li>{{end}}
+                </ul>
+                {{end}}
             </div></div>
         </div>
     </div>

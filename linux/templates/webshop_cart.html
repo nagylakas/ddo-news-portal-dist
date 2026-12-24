@@ -53,9 +53,11 @@
                             <select name="shipping_method_id" class="form-select" required>
                                 <option value="">Válassz...</option>
                                 {{range .Shipping}}
-                                <option value="{{.ID.Hex}}"{{if .IsPickup}} data-pickup="1"{{end}}{{if eq .ID.Hex $.Checkout.ShippingMethodID}} selected{{end}}>{{.Name}}{{if .IsPickup}} (személyes átvétel){{end}}</option>
+                                <option value="{{.ID.Hex}}"{{if .IsPickup}} data-pickup="1"{{end}}{{if eq .ID.Hex $.Checkout.ShippingMethodID}} selected{{end}} data-fee="{{if .FeeCents}}{{fmtMoney .FeeCents $.CartCurrency}}{{else}}ingyenes{{end}}" data-total="{{fmtMoney .TotalCents $.CartCurrency}}">{{.Name}}{{if .IsPickup}} (személyes átvétel){{end}} – {{if .FeeCents}}{{fmtMoney .FeeCents $.CartCurrency}}{{else}}ingyenes{{end}}</option>
                                 {{end}}
                             </select>
+                            {{range .Shipping}}<input type="hidden" name="quoted_total_{{.ID.Hex}}" value="{{.TotalCents}}">
+                            {{end}}
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Fizetési mód</label>
@@ -80,6 +82,11 @@
                         <div class="col-12" data-address-section="billing_">
                             <h3 class="h6 border-top pt-3"><i class="bi bi-receipt me-2"></i>Számlázási cím</h3>
                             {{template "webshop/checkout-address" dict "Prefix" "billing_" "Other" "shipping_" "Purpose" "billing" "Choice" .Checkout.BillingAddressID "Saved" .BillingAddresses "Address" .Checkout.Billing "Save" .Checkout.SaveBilling "Errors" .Checkout.Errors "Countries" .Countries "CopyLabel" "Másolás a szállítási címből"}}
+                        </div>
+                        <div class="col-12 border-top pt-3 d-none" data-order-total aria-live="polite">
+                            <div>Termékek: {{fmtMoney .CartGrossCents .CartCurrency}}</div>
+                            <div>Szállítás: <span data-order-fee></span></div>
+                            <div class="fs-5">Fizetendő: <strong data-order-sum></strong></div>
                         </div>
                         <div class="col-12 d-flex flex-wrap gap-3 align-items-center">
                             <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Rendelés leadása</button>
