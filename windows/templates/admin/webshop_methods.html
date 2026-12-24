@@ -8,11 +8,12 @@
             <h2 class="h5">{{t .Lang "ws.met_shipping"}}</h2>
             {{if .ShippingMethods}}
             <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
-                <thead class="table-light"><tr><th>{{t .Lang "common.name"}}</th><th>{{t .Lang "ws.met_limits"}}</th><th class="text-center">{{t .Lang "common.status"}}</th><th class="text-end">{{t .Lang "common.actions"}}</th></tr></thead>
+                <thead class="table-light"><tr><th>{{t .Lang "common.name"}}</th><th>{{t .Lang "ws.met_fee"}}</th><th>{{t .Lang "ws.met_limits"}}</th><th class="text-center">{{t .Lang "common.status"}}</th><th class="text-end">{{t .Lang "common.actions"}}</th></tr></thead>
                 <tbody>
                     {{range .ShippingMethods}}
                     <tr>
                         <td><strong>{{.Name}}</strong>{{if .IsPickup}} <span class="badge text-bg-light">{{t $.Lang "ws.met_pickup_badge"}}</span>{{end}}<div class="small"><code>{{.Code}}</code></div></td>
+                        <td class="small">{{if .FeeGrossCents}}<div class="text-nowrap">{{fmtMoney .FeeGrossCents .FeeCurrency}}</div>{{if .FreeFromGrossCents}}<div class="text-muted">{{t $.Lang "ws.met_free_from"}}: {{fmtMoney .FreeFromGrossCents .FeeCurrency}}</div>{{end}}{{else}}{{t $.Lang "ws.met_free"}}{{end}}</td>
                         <td class="small">{{with .MaxWeightKG}}<div>max. {{.}} kg</div>{{end}}{{if or .MaxLength .MaxWidth .MaxHeight}}<div>max. {{or .MaxLength "–"}} × {{or .MaxWidth "–"}} × {{or .MaxHeight "–"}} cm</div>{{end}}{{if not (or .MaxWeightKG .MaxLength .MaxWidth .MaxHeight)}}<span class="text-muted">{{t $.Lang "ws.met_no_limit"}}</span>{{end}}</td>
                         <td class="text-center">{{template "webshop-active-badge" dict "Lang" $.Lang "Active" .Active}}</td>
                         <td class="text-end">{{template "webshop-method-actions" dict "Lang" $.Lang "CSRFToken" $.CSRFToken "Path" "/admin/webshop/shipping-methods" "ID" .ID.Hex}}</td>
@@ -100,6 +101,11 @@
                         <div class="form-text">{{t .Lang "ws.met_pickup_hint"}}</div>
                     </div>
                 </div>
+                <div class="col-sm-6 col-md-3"><label class="form-label" for="fee_amount">{{t .Lang "ws.met_fee_gross"}}</label><input class="form-control" id="fee_amount" name="fee_amount" type="number" min="0" step="0.01" value="{{.ShippingMethod.FeeAmount}}"></div>
+                <div class="col-sm-6 col-md-3"><label class="form-label" for="fee_currency">{{t .Lang "ws.met_fee_currency"}}</label><select class="form-select" id="fee_currency" name="fee_currency">{{$currency := .ShippingMethod.FeeCurrency}}{{range list "HUF" "EUR" "USD" "GBP"}}<option{{if eq . $currency}} selected{{end}}>{{.}}</option>{{end}}</select></div>
+                <div class="col-sm-6 col-md-3"><label class="form-label" for="fee_vat_percent">{{t .Lang "ws.met_fee_vat"}}</label><input class="form-control" id="fee_vat_percent" name="fee_vat_percent" type="number" min="0" max="100" step="any" value="{{.ShippingMethod.FeeVATPercent}}"></div>
+                <div class="col-sm-6 col-md-3"><label class="form-label" for="free_from_amount">{{t .Lang "ws.met_free_from"}}</label><input class="form-control" id="free_from_amount" name="free_from_amount" type="number" min="0" step="0.01" value="{{.ShippingMethod.FreeFromAmount}}"></div>
+                <div class="col-12 form-text mt-1">{{t .Lang "ws.met_fee_hint"}}</div>
                 <div class="col-sm-6 col-md-3"><label class="form-label" for="max_weight_kg">{{t .Lang "ws.met_max_weight"}}</label><input class="form-control" id="max_weight_kg" name="max_weight_kg" type="number" min="0" step="any" value="{{.ShippingMethod.MaxWeightKG}}"></div>
                 <div class="col-sm-6 col-md-3"><label class="form-label" for="max_length_cm">{{t .Lang "ws.met_max_length"}}</label><input class="form-control" id="max_length_cm" name="max_length_cm" type="number" min="0" step="any" value="{{.ShippingMethod.MaxLength}}"></div>
                 <div class="col-sm-6 col-md-3"><label class="form-label" for="max_width_cm">{{t .Lang "ws.met_max_width"}}</label><input class="form-control" id="max_width_cm" name="max_width_cm" type="number" min="0" step="any" value="{{.ShippingMethod.MaxWidth}}"></div>

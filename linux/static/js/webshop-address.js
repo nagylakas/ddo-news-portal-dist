@@ -93,6 +93,10 @@
         function refresh() {
             var option = method.options[method.selectedIndex];
             var pickup = !!option && option.getAttribute('data-pickup') === '1';
+            var total = form.querySelector('[data-order-total]');
+            toggle(total, !!option && option.value !== '');
+            total.querySelector('[data-order-fee]').textContent = option ? option.getAttribute('data-fee') || '' : '';
+            total.querySelector('[data-order-sum]').textContent = option ? option.getAttribute('data-total') || '' : '';
             var separate = pickup || !same.checked;
             var newShipping = shipping.choice.value === 'new';
             var newBilling = billing.choice.value === 'new';

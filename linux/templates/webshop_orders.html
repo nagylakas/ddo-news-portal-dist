@@ -30,6 +30,7 @@
                                 {{range $o.Items}}
                                 <li>{{.ProductName}} &times; {{.Quantity}} — {{fmtMoney .TotalGrossPriceCents .Currency}}</li>
                                 {{end}}
+                                {{if $o.ShippingGrossCents}}<li>Szállítási díj — {{fmtMoney $o.ShippingGrossCents $o.Currency}}</li>{{end}}
                             </ul>
                         </div>
                     </div>
