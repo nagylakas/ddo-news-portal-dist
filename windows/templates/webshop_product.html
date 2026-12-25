@@ -1,5 +1,6 @@
 {{define "webshop_product"}}
 {{template "header" .}}
+{{with .StructuredData}}<script type="application/ld+json">{{.}}</script>{{end}}
 {{if .Product}}
 {{template "module/hero" dict "Title" .Product.Name "Description" "" "Crumb" "WEBSHOP"}}
 {{else}}
@@ -12,10 +13,21 @@
             {{if .FlashMessage}}<div class="alert alert-success">{{.FlashMessage}}</div>{{end}}
             {{if .ErrorMessage}}<div class="alert alert-danger">{{.ErrorMessage}}</div>{{end}}
             {{if .Product}}
+            <nav class="small mb-3" aria-label="Morzsamenü">
+                <a class="text-decoration-none" href="/webshop">Webshop</a>
+                {{with .Category}}<span class="text-muted mx-1" aria-hidden="true">/</span> <a class="text-decoration-none" href="/webshop/category/{{.Slug}}">{{.DisplayName "hu"}}</a>{{end}}
+            </nav>
             <div class="row g-4 mb-4">
-                <div class="col-lg-6">
+                <div class="col-lg-6" data-product-gallery>
                     {{if .Product.ImageURLs}}
-                    <img src="{{index .Product.ImageURLs 0}}" class="img-fluid rounded shadow-sm" alt="{{.Product.Name}}">
+                    <img src="{{index .Product.ImageURLs 0}}" class="img-fluid rounded shadow-sm" alt="{{.Product.Name}}" data-product-image>
+                    {{if gt (len .Product.ImageURLs) 1}}
+                    <div class="product-thumbs mt-3">
+                        {{range $i, $url := .Product.ImageURLs}}
+                        <a class="product-thumb" href="{{$url}}" target="_blank" rel="noopener" data-product-thumb{{if eq $i 0}} aria-current="true"{{end}}><img src="{{$url}}" alt="{{$.Product.Name}}, {{add $i 1}}. kép" loading="lazy"></a>
+                        {{end}}
+                    </div>
+                    {{end}}
                     {{end}}
                     {{range .Product.YouTubeLinks}}
                     {{with (youtubeEmbedURL .)}}
@@ -26,17 +38,19 @@
                 <div class="col-lg-6">
                     <h1 class="h3">{{.Product.Name}}</h1>
                     <p class="text-muted mb-2">SKU: {{.Product.SKU}}</p>
+                    {{if .Rating.Count}}<p class="mb-2"><a class="text-decoration-none" href="#velemenyek"><i class="bi bi-star-fill me-1" aria-hidden="true"></i>{{.Rating.Average}} / 5 ({{.Rating.Count}} vélemény)</a></p>{{end}}
                     {{if .Product.ManufacturerSlug}}
                     <p class="mb-2"><a class="text-decoration-none" href="/webshop/manufacturer/{{.Product.ManufacturerSlug}}"><i class="bi bi-building me-1"></i>{{.Product.ManufacturerName}}</a></p>
                     {{end}}
-                    <p>{{.Product.Description}}</p>
+                    <p class="product-description">{{.Product.Description}}</p>
                     <div class="mb-3">
                         <div><strong>Bruttó ár:</strong> {{fmtMoney .Product.GrossPriceCents .Product.CurrencyCode}}</div>
                         <div><strong>Nettó ár:</strong> {{fmtMoney .Product.NetPriceCents .Product.CurrencyCode}}</div>
                         <div><strong>ÁFA:</strong> {{.Product.VATPercent}}%</div>
                         <div><strong>Egység:</strong> {{.Product.UnitQuantity}} {{.Product.UnitName}} ({{fmtMoney .Product.UnitPriceGrossCents .Product.CurrencyCode}} / egység)</div>
-                        <div><strong>Súly:</strong> {{.Product.WeightGrams}} g</div>
-                        <div><strong>Méret:</strong> {{.Product.LengthCM}} × {{.Product.WidthCM}} × {{.Product.HeightCM}} cm</div>
+                        {{if .Product.WeightGrams}}<div><strong>Súly:</strong> {{.Product.WeightGrams}} g</div>{{end}}
+                        {{if and .Product.LengthCM .Product.WidthCM .Product.HeightCM}}<div><strong>Méret:</strong> {{.Product.LengthCM}} × {{.Product.WidthCM}} × {{.Product.HeightCM}} cm</div>{{end}}
+                        {{with .Product.ManufacturerURL}}<div><a href="{{.}}" target="_blank" rel="noopener nofollow">A termék a gyártó oldalán</a></div>{{end}}
                     </div>
                     {{if .VariantGroup}}
                     <div class="mb-3">
@@ -53,6 +67,7 @@
                         {{if .VariantGroup.PriceDiffers}}<div class="small text-muted mt-2">A változatok ára eltérhet.</div>{{end}}
                     </div>
                     {{end}}
+                    {{with .Product.NoWithdrawalReason}}<div class="alert alert-warning small">Ennél a terméknél nincs elállási jog. {{.}}</div>{{end}}
                     <form method="POST" action="/webshop/cart" class="card card-body border-0 shadow-sm">
                         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                         <input type="hidden" name="product_id" value="{{.Product.ID.Hex}}">
@@ -67,8 +82,18 @@
                 </div>
             </div>
 
+            {{if .Specs}}
+            <section class="mb-4">
+                <h2 class="h4">Műszaki adatok</h2>
+                <dl class="product-specs mb-0">
+                    {{range .Specs}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>
+                    {{end}}
+                </dl>
+            </section>
+            {{end}}
+
             <hr class="my-4">
-            <h2 class="h4">Vélemények</h2>
+            <h2 class="h4" id="velemenyek">Vélemények</h2>
             <div class="mb-4">
                 {{range .Reviews}}
                 <div class="card mb-2"><div class="card-body">
@@ -97,5 +122,6 @@
         </main>
     </div>
 </section>
+{{if .Product}}<script src="/static/js/webshop-product.js?v={{assetVersion}}" defer></script>{{end}}
 {{template "footer" .}}
 {{end}}

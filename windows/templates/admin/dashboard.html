@@ -1,28 +1,95 @@
 {{define "admin/dashboard"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-3 px-lg-4 admin-dashboard">
-{{template "admin-flash" .}}
-<header class="dashboard-page-header"><div class="d-flex align-items-center gap-3"><span class="dashboard-heading-icon"><i class="bi bi-speedometer2"></i></span><div><h1 class="h4 mb-0 fw-bold">{{t .Lang "dash.title"}}</h1><p class="dashboard-subtitle mb-0">Rendszeráttekintés és kulcsfontosságú mutatók</p></div></div><nav class="dashboard-actions" aria-label="Gyorsműveletek"><a href="/admin/analytics" class="btn btn-primary btn-sm"><i class="bi bi-graph-up-arrow me-1"></i>{{t .Lang "dash.open_analytics"}}</a><a href="/admin/articles" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-earmark-text me-1"></i>{{t .Lang "dash.manage_articles"}}</a><a href="/admin/categories" class="btn btn-outline-secondary btn-sm"><i class="bi bi-folder2-open me-1"></i>{{t .Lang "dash.categories"}}</a><a href="/admin/authors" class="btn btn-outline-secondary btn-sm"><i class="bi bi-people me-1"></i>{{t .Lang "dash.authors"}}</a></nav></header>
+{{template "admin-header" (adminPage . "dashboard")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.dashboard") "Subtitle" (t .Lang "dash.subtitle") "Actions" (list (dict "URL" "/admin/analytics" "Label" (t .Lang "dash.open_analytics") "Icon" "graph-up-arrow") (dict "URL" "/admin/create" "Label" (t .Lang "nav.new_article") "Icon" "plus-lg" "Primary" true))}}
+    {{template "admin-flash" .}}
 
-<section class="dashboard-runtime-card mb-3" aria-label="{{t .Lang "dash.system_info"}}">{{if appCodename}}<span class="dashboard-codename" aria-hidden="true">{{appCodename}}</span>{{end}}<span class="dashboard-icon dashboard-icon-blue"><i class="bi bi-info-circle"></i></span><span class="dashboard-runtime-title"><strong>{{t .Lang "dash.system_info"}}</strong><small>Minden modul működőképes</small></span><span class="dashboard-runtime-detail"><small>{{t .Lang "dash.portal_version"}}</small><code>v{{.AppVersion}}</code></span><span class="dashboard-runtime-detail"><small>{{t .Lang "dash.active_icon_pack"}}</small>{{if .IconPackVersion}}<strong><code>{{.IconPack}}</code> <small>v{{.IconPackVersion}}</small></strong>{{else}}<strong class="text-muted">{{t .Lang "dash.not_available"}}</strong>{{end}}</span></section>
+    <section class="admin-stats" aria-label="{{t .Lang "dash.figures"}}">
+        <a class="admin-stat" href="/admin/articles"><span>{{t .Lang "dash.total_articles"}}</span><strong>{{.TotalArticles}}</strong></a>
+        <a class="admin-stat" href="/admin/articles?status=published"><span>{{t .Lang "dash.published"}}</span><strong>{{.PublishedArticles}}</strong></a>
+        <a class="admin-stat" href="/admin/articles?status=draft"><span>{{t .Lang "dash.drafts"}}</span><strong>{{.DraftArticles}}</strong></a>
+        <a class="admin-stat" href="/admin/categories"><span>{{t .Lang "dash.categories"}}</span><strong>{{.TotalCategories}}</strong></a>
+        <a class="admin-stat" href="/admin/authors"><span>{{t .Lang "dash.authors"}}</span><strong>{{.TotalAuthors}}</strong></a>
+    </section>
 
-<section class="dashboard-stat-grid mb-3" aria-label="Tartalom áttekintése">
-<a class="dashboard-stat-card" href="/admin/articles"><span class="dashboard-icon dashboard-icon-blue"><i class="bi bi-file-earmark-text"></i></span><span><small>{{t .Lang "dash.total_articles"}}</small><strong>{{.TotalArticles}}</strong></span></a>
-<a class="dashboard-stat-card" href="/admin/articles"><span class="dashboard-icon dashboard-icon-green"><i class="bi bi-check-circle"></i></span><span><small>{{t .Lang "dash.published"}}</small><strong>{{.PublishedArticles}}</strong></span></a>
-<a class="dashboard-stat-card" href="/admin/articles"><span class="dashboard-icon dashboard-icon-amber"><i class="bi bi-pencil-square"></i></span><span><small>{{t .Lang "dash.drafts"}}</small><strong>{{.DraftArticles}}</strong></span></a>
-<a class="dashboard-stat-card" href="/admin/categories"><span class="dashboard-icon dashboard-icon-cyan"><i class="bi bi-folder2-open"></i></span><span><small>{{t .Lang "dash.categories"}}</small><strong>{{.TotalCategories}}</strong></span></a>
-<a class="dashboard-stat-card" href="/admin/authors"><span class="dashboard-icon dashboard-icon-purple"><i class="bi bi-people"></i></span><span><small>{{t .Lang "dash.authors"}}</small><strong>{{.TotalAuthors}}</strong></span></a></section>
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <section class="card mb-4">
+                <div class="card-header"><h2>{{t .Lang "dash.traffic"}}</h2></div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 admin-periods">
+                        <thead><tr><td></td><th scope="col">{{t .Lang "dash.views_today"}}</th><th scope="col">{{t .Lang "dash.views_7days"}}</th><th scope="col">{{t .Lang "dash.views_30days"}}</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">{{t .Lang "dash.views"}}</th><td><strong>{{.ViewsToday}}</strong></td><td><strong>{{.Views7Days}}</strong></td><td><strong>{{.Views30Days}}</strong></td></tr>
+                            <tr><th scope="row">{{t .Lang "dash.comments"}}</th><td><strong>{{.CommentsToday}}</strong></td><td><strong>{{.Comments7Days}}</strong></td><td><strong>{{.Comments30Days}}</strong></td></tr>
+                            <tr><th scope="row">{{t .Lang "dash.top_article"}}</th>{{range list .TopToday .Top7Days .Top30Days}}<td>{{if .}}<a href="/admin/edit/{{.ID.Hex}}">{{truncate .Title 70}}</a>{{else}}<span class="text-muted">{{t $.Lang "dash.no_data"}}</span>{{end}}</td>{{end}}</tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-<section class="dashboard-metric-grid mb-3" aria-label="Olvasottság"><div class="dashboard-metric-card"><span class="dashboard-icon dashboard-icon-blue"><i class="bi bi-eye"></i></span><span><small>{{t .Lang "dash.views_today"}}</small><strong>{{.ViewsToday}}</strong></span><em>{{t .Lang "dash.views"}}</em></div><div class="dashboard-metric-card"><span class="dashboard-icon dashboard-icon-blue"><i class="bi bi-graph-up"></i></span><span><small>{{t .Lang "dash.views_7days"}}</small><strong>{{.Views7Days}}</strong></span><em>{{t .Lang "dash.views"}}</em></div><div class="dashboard-metric-card"><span class="dashboard-icon dashboard-icon-blue"><i class="bi bi-bar-chart"></i></span><span><small>{{t .Lang "dash.views_30days"}}</small><strong>{{.Views30Days}}</strong></span><em>{{t .Lang "dash.views"}}</em></div></section>
-<section class="dashboard-metric-grid mb-3" aria-label="Hozzászólások"><div class="dashboard-metric-card"><span class="dashboard-icon dashboard-icon-green"><i class="bi bi-chat-left-text"></i></span><span><small>{{t .Lang "dash.comments_today"}}</small><strong>{{.CommentsToday}}</strong></span><em>{{t .Lang "dash.comments"}}</em></div><div class="dashboard-metric-card"><span class="dashboard-icon dashboard-icon-green"><i class="bi bi-chat-left-dots"></i></span><span><small>{{t .Lang "dash.comments_7days"}}</small><strong>{{.Comments7Days}}</strong></span><em>{{t .Lang "dash.comments"}}</em></div><div class="dashboard-metric-card"><span class="dashboard-icon dashboard-icon-green"><i class="bi bi-chat-square-text"></i></span><span><small>{{t .Lang "dash.comments_30days"}}</small><strong>{{.Comments30Days}}</strong></span><em>{{t .Lang "dash.comments"}}</em></div></section>
+            <section class="card">
+                <div class="card-header d-flex justify-content-between align-items-center"><h2>{{t .Lang "dash.recent_articles"}}</h2><a href="/admin/articles" class="btn btn-sm btn-outline-secondary">{{t .Lang "dash.all_articles"}}</a></div>
+                {{if .Articles}}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th scope="col">{{t .Lang "dash.col_title"}}</th><th scope="col">{{t .Lang "dash.col_status"}}</th><th scope="col" class="d-none d-md-table-cell">{{t .Lang "dash.col_updated"}}</th></tr></thead>
+                        <tbody>
+                            {{range .Articles}}
+                            <tr>
+                                <td><a class="admin-row-title" href="/admin/edit/{{.ID.Hex}}">{{.Title}}</a>{{if .Author}}<div class="small text-muted">{{.Author}}</div>{{end}}</td>
+                                <td>{{template "admin-article-status" dict "Lang" $.Lang "Status" (index $.ArticleStatuses .ID.Hex)}}</td>
+                                <td class="text-nowrap text-muted d-none d-md-table-cell">{{adminDateTime .UpdatedAt}}</td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else}}
+                {{template "admin-empty" dict "Icon" "file-earmark-text" "Title" (t .Lang "dash.no_articles") "Text" (t .Lang "dash.no_articles_sub") "URL" "/admin/create" "Label" (t .Lang "dash.create_first")}}
+                {{end}}
+            </section>
+        </div>
 
-{{if or .AuditEnabled .SecurityEnabled}}<section class="row g-3 mb-3" aria-label="Biztonság"><div class="col-12 col-lg-4"><div class="dashboard-security-card h-100">{{if .AuditEnabled}}<div class="dashboard-security-item"><span class="dashboard-icon dashboard-icon-red"><i class="bi bi-shield-exclamation"></i></span><span><strong>{{t .Lang "dash.failed_logins_24h"}}</strong><small>Biztonsági események</small></span><b>{{.FailedLogins24h}}</b></div><div class="dashboard-security-item"><span class="dashboard-icon dashboard-icon-amber"><i class="bi bi-bell"></i></span><span><strong>{{t .Lang "dash.open_alerts"}}</strong><small>Azonnali intézkedés</small></span><b class="{{if gt .UnackedAlerts 0}}text-danger{{end}}">{{.UnackedAlerts}}</b></div>{{end}}{{if .SecurityEnabled}}<a class="dashboard-security-item text-decoration-none text-reset" id="dashboardBannedIPs" href="/admin/security"><span class="dashboard-icon dashboard-icon-purple"><i class="bi bi-slash-circle"></i></span><span><strong>{{t .Lang "dash.banned_ips"}}</strong><small>{{t .Lang "dash.banned_ips_hint"}}</small></span><b class="{{if gt .ActiveBannedIPs 0}}text-danger{{end}}">{{.ActiveBannedIPs}}</b></a>{{end}}</div></div>{{if .AuditEnabled}}<div class="col-12 col-lg-8"><div class="dashboard-event-card h-100"><div class="dashboard-card-heading"><span><i class="bi bi-shield-lock me-2 text-primary"></i>{{t .Lang "dash.recent_events"}}</span><a href="/admin/audit"><i class="bi bi-box-arrow-up-right me-1"></i>{{t .Lang "dash.audit_link"}}</a></div>{{if .RecentSecurityEvents}}<ul class="dashboard-event-list">{{range .RecentSecurityEvents}}<li>{{adminDateTime .TS}}{{if eq .Severity "critical"}}<span class="badge text-bg-danger">{{.Severity}}</span>{{else}}<span class="badge text-bg-warning">{{.Severity}}</span>{{end}}<code>{{.Action}}</code><span class="text-truncate">{{if .ActorEmail}}{{.ActorEmail}}{{else}}{{.ActorType}}{{end}}{{if .TargetLabel}} — {{.TargetLabel}}{{end}}</span>{{if eq .Outcome "failure"}}<i class="bi bi-x-circle text-danger"></i>{{else if eq .Outcome "denied"}}<i class="bi bi-slash-circle text-warning"></i>{{else}}<i class="bi bi-check-circle text-success"></i>{{end}}</li>{{end}}</ul>{{else}}<p class="dashboard-empty">{{t .Lang "dash.no_data"}}</p>{{end}}</div></div>{{end}}</section>{{end}}
+        <div class="col-xl-4">
+            {{if or .AuditEnabled .SecurityEnabled}}
+            <section class="card mb-4">
+                <div class="card-header"><h2>{{t .Lang "dash.security_title"}}</h2></div>
+                <ul class="admin-facts">
+                    {{if .AuditEnabled}}
+                    <li><a href="/admin/audit?action=auth.login_failed"><span>{{t .Lang "dash.failed_logins_24h"}}</span><b>{{.FailedLogins24h}}</b></a></li>
+                    <li><a href="/admin/audit/alerts"><span>{{t .Lang "dash.open_alerts"}}</span><b{{if gt .UnackedAlerts 0}} class="text-danger"{{end}}>{{.UnackedAlerts}}</b></a></li>
+                    {{end}}
+                    {{if .SecurityEnabled}}<li><a id="dashboardBannedIPs" href="/admin/security"><span>{{t .Lang "dash.banned_ips"}}<small>{{t .Lang "dash.banned_ips_hint"}}</small></span><b{{if gt .ActiveBannedIPs 0}} class="text-danger"{{end}}>{{.ActiveBannedIPs}}</b></a></li>{{end}}
+                </ul>
+            </section>
+            {{end}}
 
-<section class="row g-3 mb-3" aria-label="Legolvasottabb cikkek">
-<div class="col-12 col-md-4"><div class="dashboard-top-card h-100"><h2><i class="bi bi-trophy me-1"></i>{{t .Lang "dash.top_article"}} <small>— {{t .Lang "dash.views_today"}}</small></h2>{{if .TopToday}}<p>{{truncate .TopToday.Title 70}}</p><a href="/admin/edit/{{.TopToday.ID.Hex}}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>{{t .Lang "dash.open_article"}}</a>{{else}}<div class="dashboard-empty">{{t .Lang "dash.no_data"}}</div>{{end}}</div></div>
-<div class="col-12 col-md-4"><div class="dashboard-top-card h-100"><h2><i class="bi bi-trophy me-1"></i>{{t .Lang "dash.top_article"}} <small>— {{t .Lang "dash.views_7days"}}</small></h2>{{if .Top7Days}}<p>{{truncate .Top7Days.Title 70}}</p><a href="/admin/edit/{{.Top7Days.ID.Hex}}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>{{t .Lang "dash.open_article"}}</a>{{else}}<div class="dashboard-empty">{{t .Lang "dash.no_data"}}</div>{{end}}</div></div>
-<div class="col-12 col-md-4"><div class="dashboard-top-card h-100"><h2><i class="bi bi-trophy me-1"></i>{{t .Lang "dash.top_article"}} <small>— {{t .Lang "dash.views_30days"}}</small></h2>{{if .Top30Days}}<p>{{truncate .Top30Days.Title 70}}</p><a href="/admin/edit/{{.Top30Days.ID.Hex}}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil me-1"></i>{{t .Lang "dash.open_article"}}</a>{{else}}<div class="dashboard-empty">{{t .Lang "dash.no_data"}}</div>{{end}}</div></div></section>
-<section class="dashboard-analytics-cta mb-2"><span class="dashboard-icon dashboard-icon-strong"><i class="bi bi-graph-up-arrow"></i></span><span><strong>{{t .Lang "dash.analytics_cta_title"}}</strong><small>{{t .Lang "dash.analytics_cta_body"}}</small></span><a href="/admin/analytics" class="btn btn-primary btn-sm">{{t .Lang "dash.open_analytics"}} <i class="bi bi-arrow-right ms-1"></i></a></section>
+            {{if .AuditEnabled}}
+            <section class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center"><h2>{{t .Lang "dash.recent_events"}}</h2><a href="/admin/audit" class="btn btn-sm btn-outline-secondary">{{t .Lang "nav.audit"}}</a></div>
+                {{if .RecentSecurityEvents}}
+                <ul class="admin-facts">
+                    {{range .RecentSecurityEvents}}
+                    <li><div>
+                        <span><code>{{.Action}}</code><small>{{adminDateTime .TS}}, {{if .ActorEmail}}{{.ActorEmail}}{{else}}{{.ActorType}}{{end}}{{if .TargetLabel}}, {{.TargetLabel}}{{end}}</small></span>
+                        <span class="badge {{if eq .Severity "critical"}}text-bg-danger{{else}}text-bg-warning{{end}}">{{t $.Lang (print "audit.severity_" .Severity)}}</span>
+                    </div></li>
+                    {{end}}
+                </ul>
+                {{else}}<p class="card-body text-muted mb-0">{{t .Lang "dash.no_data"}}</p>{{end}}
+            </section>
+            {{end}}
+
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "dash.system_info"}}</h2></div>
+                <ul class="admin-facts">
+                    <li><div><span>{{t .Lang "dash.portal_version"}}{{if appCodename}}<small>{{appCodename}}</small>{{end}}</span><b>v{{.AppVersion}}</b></div></li>
+                    <li><a href="/admin/icon-packs"><span>{{t .Lang "dash.active_icon_pack"}}</span>{{if .IconPackVersion}}<b>{{.IconPack}} v{{.IconPackVersion}}</b>{{else}}<b class="text-muted">{{t .Lang "dash.not_available"}}</b>{{end}}</a></li>
+                </ul>
+            </section>
+        </div>
+    </div>
 </div>
 {{template "admin-footer" .}}
 {{end}}

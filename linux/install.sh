@@ -63,7 +63,8 @@ env_get() {
 env_set() {
     local file="$1" key="$2" value="$3"
     if grep -qE "^${key}=" "$file" 2>/dev/null; then
-        awk -v k="$key" -v v="$value" 'BEGIN{FS=OFS="="} $1==k{$0=k"="v} 1' "$file" > "${file}.tmp" && mv "${file}.tmp" "$file"
+        rm -f "${file}.tmp"
+        (umask 077 && awk -v k="$key" -v v="$value" 'BEGIN{FS=OFS="="} $1==k{$0=k"="v} 1' "$file" > "${file}.tmp") && mv "${file}.tmp" "$file"
     else
         printf '%s=%s\n' "$key" "$value" >> "$file"
     fi
@@ -117,6 +118,9 @@ if [[ ! -f "$ENV_FILE" ]]; then
 else
     NEW_ENV=false
 fi
+
+# A .env minden titkot tartalmaz: már a bekérés előtt csak a tulajdonos olvashatja
+chmod 600 "$ENV_FILE"
 
 # Hiányzó / üres mezők ellenőrzése és bekérése
 NEEDS_INPUT=false
@@ -218,8 +222,15 @@ cp -r  "$SCRIPT_DIR/templates" "$INSTALL_DIR/templates"
 rm -rf "$INSTALL_DIR/static"
 cp -r  "$SCRIPT_DIR/static" "$INSTALL_DIR/static"
 
+# A data/ könyvtárban vannak a mentések is
+mkdir -p "$INSTALL_DIR/data"
+
 # Tulajdonos beállítása
 chown -R "${RUN_USER}:${RUN_GROUP}" "$INSTALL_DIR"
+
+# A titkokhoz és a mentésekhez csak a portál saját felhasználója férhet hozzá
+chmod 600 "$ENV_FILE"
+chmod 700 "$INSTALL_DIR/data"
 
 # --- Systemd service fájl -----------------------------------------------------
 echo "Systemd service írása: $SERVICE_FILE ..."

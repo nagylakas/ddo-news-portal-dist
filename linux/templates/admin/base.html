@@ -1,11 +1,133 @@
-{{define "admin-header"}}
+{{/* The frame of every admin page. Called with adminPage (internal/handlers/admin_nav.go), which holds the page's
+     own data and its place in the menu, e.g. adminPage . "articles" "Last crumb". */}}
+{{define "admin-header"}}{{$page := .}}{{$lang := .Data.Lang}}{{$site := .Data.SiteNameShort}}
 <!DOCTYPE html>
-<html lang="{{if eq .Lang "hu"}}hu{{else}}en{{end}}" data-bs-theme="light">
+<html lang="{{if eq $lang "hu"}}hu{{else}}en{{end}}" data-bs-theme="light">
 
 <head>
+    {{template "admin-head"}}
+    <title>{{.PageTitle $lang}} | {{$site}} Admin</title>
+</head>
+
+<body class="admin-body">
+<a class="admin-skip" href="#admin-main">{{t $lang "admin.skip"}}</a>
+<div class="admin-shell">
+    <aside class="admin-sidebar offcanvas-xl offcanvas-start" tabindex="-1" id="adminNav" aria-label="{{t $lang "admin.nav_label"}}">
+        <div class="admin-sidebar__head">
+            <a class="admin-brand" href="/admin">
+                <img class="admin-brand__icon" src="/branding/icons/icon-96x96.png?v={{assetVersion}}" alt="" width="32" height="32">
+                <span class="admin-brand__name">{{$site}}<small>Admin</small></span>
+            </a>
+            <button type="button" class="btn-close btn-close-white d-xl-none" data-bs-dismiss="offcanvas" data-bs-target="#adminNav" aria-label="{{t $lang "nav.close_menu"}}"></button>
+        </div>
+        <nav class="admin-nav" aria-label="{{t $lang "admin.nav_label"}}">
+            {{range .Sections $lang}}
+            {{if .Label}}<details class="admin-nav__section" data-section="{{.Key}}"{{if .Within}} data-within{{end}}{{if .Open}} open{{end}}>
+                <summary>{{.Label}}<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>{{else}}<div class="admin-nav__section">{{end}}
+                <ul>
+                    {{range .Links}}
+                    <li>
+                        <a href="{{.URL}}"{{if .Current}} class="is-current" aria-current="page"{{else if .Within}} class="{{if .Children}}is-within{{else}}is-current{{end}}"{{end}}><i class="bi bi-{{.Icon}}" aria-hidden="true"></i><span>{{.Label}}</span>{{if eq .Key "audit"}}<b class="admin-nav__badge" data-audit-badge hidden></b>{{end}}</a>
+                        {{if .Children}}
+                        <ul{{if not .Within}} hidden{{end}}>
+                            {{range .Children}}<li><a href="{{.URL}}"{{if .Within}} class="is-current"{{end}}{{if .Current}} aria-current="page"{{end}}><span>{{.Label}}</span></a></li>
+                            {{end}}
+                        </ul>
+                        {{end}}
+                    </li>
+                    {{end}}
+                </ul>
+            {{if .Label}}</details>{{else}}</div>{{end}}
+            {{end}}
+        </nav>
+        <div class="admin-sidebar__foot">
+            <a href="/" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>{{t $lang "nav.view_site"}}</a>
+            <span>v{{appVersion}}</span>
+        </div>
+        <!-- Before the first paint: sections as last folded, current entry in view. -->
+        <script>
+        (function () {
+            var state = {}, nav = document.querySelector('.admin-nav');
+            try { state = JSON.parse(localStorage.getItem('ddo.admin.sections') || '{}') || {}; } catch (e) {}
+            Array.prototype.forEach.call(nav.querySelectorAll('details'), function (section) {
+                var key = section.getAttribute('data-section');
+                if (!section.hasAttribute('data-within') && typeof state[key] === 'boolean') { section.open = state[key]; }
+            });
+            var current = nav.querySelector('.is-current');
+            if (current && current.offsetTop > nav.clientHeight - 80) { nav.scrollTop = current.offsetTop - nav.clientHeight / 2; }
+        })();
+        </script>
+    </aside>
+
+    <div class="admin-stage">
+        <header class="admin-topbar">
+            <button type="button" class="admin-iconbtn d-xl-none" data-bs-toggle="offcanvas" data-bs-target="#adminNav" aria-controls="adminNav" aria-label="{{t $lang "nav.toggle_menu"}}"><i class="bi bi-list" aria-hidden="true"></i></button>
+            <button type="button" class="admin-iconbtn d-none d-xl-inline-grid" data-admin-sidebar-toggle aria-controls="adminNav" aria-label="{{t $lang "admin.toggle_sidebar"}}" title="{{t $lang "admin.toggle_sidebar"}}"><i class="bi bi-layout-sidebar" aria-hidden="true"></i></button>
+            <nav class="admin-crumbs" aria-label="{{t $lang "admin.crumbs_label"}}">
+                <ol>
+                    {{range .Crumbs $lang}}<li>{{if .URL}}<a href="{{.URL}}">{{.Label}}</a>{{else}}<span{{if .Current}} aria-current="page"{{end}}>{{.Label}}</span>{{end}}</li>
+                    {{end}}
+                </ol>
+            </nav>
+            <div class="admin-topbar__tools">
+                <a class="admin-iconbtn admin-iconbtn--alert" href="/admin/audit/alerts" data-audit-alert hidden title="{{t $lang "admin.alerts_waiting"}}" aria-label="{{t $lang "admin.alerts_waiting"}}"><i class="bi bi-shield-exclamation" aria-hidden="true"></i><b data-audit-badge hidden></b></a>
+                <button type="button" class="admin-jump-open" data-admin-jump aria-haspopup="dialog" aria-label="{{t $lang "admin.jump"}}"><i class="bi bi-search" aria-hidden="true"></i><span>{{t $lang "admin.jump"}}</span><kbd>Ctrl K</kbd></button>
+                <div class="dropdown" data-admin-create>
+                    <button type="button" class="btn btn-primary admin-create" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{t $lang "nav.create"}}"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>{{t $lang "nav.create"}}</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {{range .CreateLinks $lang}}<li><a class="dropdown-item" href="{{.URL}}"><i class="bi bi-{{.Icon}}" aria-hidden="true"></i>{{.Label}}</a></li>
+                        {{end}}
+                    </ul>
+                </div>
+                <div class="dropdown" data-admin-account>
+                    <button type="button" class="admin-iconbtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="{{t $lang "admin.account_menu"}}" title="{{t $lang "admin.account_menu"}}"><i class="bi bi-person-circle" aria-hidden="true"></i></button>
+                    <div class="dropdown-menu dropdown-menu-end admin-account">
+                        <a class="dropdown-item" href="/admin/account/security"><i class="bi bi-fingerprint" aria-hidden="true"></i>{{t $lang "nav.account_security"}}</a>
+                        <div class="admin-account__choice" role="group" aria-label="{{t $lang "admin.scheme"}}">
+                            <span>{{t $lang "admin.scheme"}}</span>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-secondary" data-admin-scheme-set="light" aria-pressed="false" title="{{t $lang "admin.scheme_light"}}" aria-label="{{t $lang "admin.scheme_light"}}"><i class="bi bi-sun" aria-hidden="true"></i></button>
+                                <button type="button" class="btn btn-outline-secondary" data-admin-scheme-set="dark" aria-pressed="false" title="{{t $lang "admin.scheme_dark"}}" aria-label="{{t $lang "admin.scheme_dark"}}"><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
+                                <button type="button" class="btn btn-outline-secondary" data-admin-scheme-set="auto" aria-pressed="true" title="{{t $lang "admin.scheme_auto"}}" aria-label="{{t $lang "admin.scheme_auto"}}"><i class="bi bi-circle-half" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                        <div class="admin-account__choice" role="group" aria-label="{{t $lang "admin.language"}}">
+                            <span>{{t $lang "admin.language"}}</span>
+                            <div class="btn-group btn-group-sm">
+                                <a href="/admin/set-lang?lang=hu" hreflang="hu" title="Magyar" class="btn btn-outline-secondary{{if eq $lang "hu"}} active{{end}}"{{if eq $lang "hu"}} aria-current="true"{{end}}>&#x1F1ED;&#x1F1FA; HU</a>
+                                <a href="/admin/set-lang?lang=en" hreflang="en" title="English" class="btn btn-outline-secondary{{if ne $lang "hu"}} active{{end}}"{{if ne $lang "hu"}} aria-current="true"{{end}}>&#x1F1EC;&#x1F1E7; EN</a>
+                            </div>
+                        </div>
+                        <hr class="dropdown-divider">
+                        <form action="/admin/logout" method="POST"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>{{t $lang "nav.logout"}}</button></form>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <script src="/static/js/admin-nav-permissions.js?v={{assetVersion}}" defer></script>
+
+        <dialog class="admin-dialog admin-jump" id="adminJump" aria-label="{{t $lang "admin.jump"}}" data-articles="{{t $lang "admin.jump_articles"}}">
+            <div class="admin-jump__field"><i class="bi bi-search" aria-hidden="true"></i><input type="text" role="combobox" aria-expanded="true" aria-controls="adminJumpList" aria-autocomplete="list" aria-label="{{t $lang "admin.jump"}}" placeholder="{{t $lang "admin.jump_placeholder"}}" autocomplete="off" spellcheck="false"></div>
+            <ul class="admin-jump__list" id="adminJumpList" role="listbox" aria-label="{{t $lang "admin.jump"}}"></ul>
+            <p class="admin-jump__empty" hidden>{{t $lang "admin.jump_empty"}}</p>
+            <p class="admin-jump__hint">{{t $lang "admin.jump_hint"}}</p>
+        </dialog>
+        <dialog class="admin-dialog admin-confirm" id="adminConfirm" aria-labelledby="adminConfirmTitle" aria-describedby="adminConfirmText" data-delete-text="{{t $lang "admin.confirm_delete"}}" data-ok="{{t $lang "admin.confirm_ok"}}" data-delete="{{t $lang "common.delete"}}">
+            <form method="dialog">
+                <h2 id="adminConfirmTitle">{{t $lang "admin.confirm_title"}}</h2>
+                <p id="adminConfirmText"></p>
+                <div class="admin-confirm__buttons"><button type="submit" class="btn btn-outline-secondary" value="cancel">{{t $lang "common.cancel"}}</button><button type="submit" class="btn btn-primary" value="ok"></button></div>
+            </form>
+        </dialog>
+
+        <main class="admin-main" id="admin-main" tabindex="-1">
+{{end}}
+
+{{/* Styles and scripts in the head of every admin page. */}}
+{{define "admin-head"}}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{.Title}}</title>
+    <meta name="color-scheme" content="light dark">
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/branding/icons/favicon.ico">
     <link rel="icon" type="image/png" sizes="16x16" href="/branding/icons/icon-16x16.png">
@@ -33,226 +155,111 @@
     </script>
     <!-- Custom CSS -->
     <link rel="stylesheet" href="/static/css/style.css?v={{assetVersion}}">
-</head>
-
-<body class="bg-light admin-body">
-    <!-- Admin Navigation -->
-    <nav class="navbar navbar-expand-xl navbar-dark bg-dark sticky-top shadow admin-navbar">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bold" href="/admin">
-                <i class="bi bi-gear-fill me-2"></i>{{.SiteNameShort}} Admin
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminNav"
-                aria-controls="adminNav" aria-expanded="false" aria-label="{{t .Lang "nav.toggle_menu"}}">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="offcanvas offcanvas-end admin-offcanvas" tabindex="-1" id="adminNav" aria-labelledby="adminNavLabel">
-              <div class="offcanvas-header">
-                <h5 class="offcanvas-title" id="adminNavLabel"><i class="bi bi-gear-fill me-2"></i>{{.SiteNameShort}} Admin</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="{{t .Lang "nav.close_menu"}}"></button>
-              </div>
-              <div class="offcanvas-body">
-                <ul class="navbar-nav me-auto mb-3 mb-xl-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/admin">
-                            <i class="bi bi-speedometer2 me-1"></i>{{t .Lang "nav.dashboard"}}
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/admin/analytics">
-                            <i class="bi bi-graph-up-arrow me-1"></i>{{t .Lang "nav.analytics"}}
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-file-earmark-text me-1"></i>{{t .Lang "nav.content"}}
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/admin/articles"><i class="bi bi-file-earmark-text me-2"></i>{{t .Lang "nav.articles"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/create"><i class="bi bi-plus-circle me-2"></i>{{t .Lang "nav.new_article"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/articles/trash"><i class="bi bi-trash3 me-2"></i>{{t .Lang "nav.article_trash"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/homepage"><i class="bi bi-star me-2"></i>{{t .Lang "home.title"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/notifications"><i class="bi bi-bell me-2"></i>{{t .Lang "notify.title"}}</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="/admin/categories"><i class="bi bi-folder2-open me-2"></i>{{t .Lang "nav.categories"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/authors"><i class="bi bi-people me-2"></i>{{t .Lang "nav.authors"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/comments"><i class="bi bi-chat-left-text me-2"></i>{{t .Lang "nav.comments"}}</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-window-sidebar me-1"></i>{{t .Lang "nav.site"}}
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/admin/navigation"><i class="bi bi-list-nested me-2"></i>{{t .Lang "nav.navigation"}}</a></li>
-							<li><a class="dropdown-item" href="/admin/entities"><i class="bi bi-tags me-2"></i>Követhető témák</a></li>
-                            <li><a class="dropdown-item" href="/admin/pages"><i class="bi bi-file-earmark-text me-2"></i>{{t .Lang "nav.pages"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/media"><i class="bi bi-images me-2"></i>{{t .Lang "nav.media"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/polls"><i class="bi bi-bar-chart me-2"></i>{{t .Lang "nav.polls"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/galleries"><i class="bi bi-images me-2"></i>Galériák</a></li>
-                            <li><a class="dropdown-item" href="/admin/banners"><i class="bi bi-badge-ad me-2"></i>{{t .Lang "nav.banners"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/ads"><i class="bi bi-sliders me-2"></i>{{t .Lang "ads.title"}}</a></li>
-                        </ul>
-                    </li>
-                {{if or webshopEnabled webshopCatalogAPIEnabled marketplaceEnabled marketplaceAPIEnabled forumEnabled forumAPIEnabled aggregatorEnabled aggregatorAPIEnabled}}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-grid me-1"></i>{{t .Lang "nav.modules"}}
-                        </a>
-                        <ul class="dropdown-menu">
-                  {{if or webshopEnabled webshopCatalogAPIEnabled}}
-                            <li><a class="dropdown-item" href="/admin/webshop"><i class="bi bi-bag-check me-2"></i>{{t .Lang "nav.webshop"}}</a></li>
-                            {{end}}
-                            {{if or marketplaceEnabled marketplaceAPIEnabled}}
-                            <li><a class="dropdown-item" href="/admin/marketplace"><i class="bi bi-shop me-2"></i>{{t .Lang "nav.marketplace"}}</a></li>
-                            {{end}}
-                            {{if or forumEnabled forumAPIEnabled}}
-                            <li><a class="dropdown-item" href="/admin/forum"><i class="bi bi-chat-square-text me-2"></i>{{t .Lang "nav.forum"}}</a></li>
-                            {{end}}
-                            {{if or aggregatorEnabled aggregatorAPIEnabled}}
-                            <li><a class="dropdown-item" href="/admin/aggregator"><i class="bi bi-rss me-2"></i>Híraggregátor</a></li>
-                            {{end}}
-                        </ul>
-                    </li>
-                    {{end}}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-sliders me-1"></i>{{t .Lang "nav.system"}}
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/admin/general-settings"><i class="bi bi-gear-wide-connected me-2"></i>{{t .Lang "nav.general_settings"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/users"><i class="bi bi-person-gear me-2"></i>{{t .Lang "nav.users"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/account/security"><i class="bi bi-fingerprint me-2"></i>{{t .Lang "nav.account_security"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/audit"><i class="bi bi-shield-lock me-2"></i>{{t .Lang "nav.audit"}}<span id="auditNavBadge" class="badge bg-danger ms-2 d-none"></span></a></li>
-                            <li><a class="dropdown-item" href="/admin/security"><i class="bi bi-shield-shaded me-2"></i>{{t .Lang "nav.security"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/icon-packs"><i class="bi bi-palette me-2"></i>{{t .Lang "nav.icon_packs"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/themes"><i class="bi bi-brush me-2"></i>{{t .Lang "nav.themes"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/appearance"><i class="bi bi-sliders me-2"></i>{{t .Lang "nav.appearance"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/plugins"><i class="bi bi-puzzle me-2"></i>{{t .Lang "nav.plugins"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/backups"><i class="bi bi-database-check me-2"></i>{{t .Lang "nav.backups"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/settings"><i class="bi bi-sliders me-2"></i>{{t .Lang "nav.advanced_settings"}}</a></li>
-                            <li><a class="dropdown-item" href="/admin/api-docs"><i class="bi bi-code-square me-2"></i>{{t .Lang "nav.api_docs"}}</a></li>
-                        </ul>
-                    </li>
-                </ul>
-                <div class="d-flex align-items-center gap-2 flex-wrap flex-xl-nowrap admin-nav-actions">
-                    <!-- Language toggle -->
-                    <a href="/admin/set-lang?lang=hu"
-                       class="btn btn-sm p-1 {{if eq .Lang "hu"}}btn-light{{else}}btn-outline-light opacity-50{{end}}"
-                       title="Magyar" style="font-size:1.1rem;line-height:1;">&#x1F1ED;&#x1F1FA;</a>
-                    <a href="/admin/set-lang?lang=en"
-                       class="btn btn-sm p-1 {{if eq .Lang "en"}}btn-light{{else}}btn-outline-light opacity-50{{end}}"
-                       title="English" style="font-size:1.1rem;line-height:1;">&#x1F1EC;&#x1F1E7;</a>
-                    <a href="/" class="btn btn-outline-light btn-sm text-nowrap" title="{{t .Lang "nav.view_site"}}">
-                        <i class="bi bi-eye me-1"></i><span class="admin-nav-label">{{t .Lang "nav.view_site"}}</span>
-                    </a>
-                    <form action="/admin/logout" method="POST" class="d-inline">
-                        <button type="submit" class="btn btn-outline-danger btn-sm text-nowrap" title="{{t .Lang "nav.logout"}}">
-                            <i class="bi bi-box-arrow-right me-1"></i><span class="admin-nav-label">{{t .Lang "nav.logout"}}</span>
-                        </button>
-                    </form>
-                </div>
-              </div>
-            </div>
-        </div>
-    </nav>
-    {{if adminPermissionsEnforced}}<script src="/static/js/admin-nav-permissions.js?v={{assetVersion}}" defer></script>{{end}}
-    <main class="py-4">
-        {{end}}
-
-        {{define "admin-page-header"}}
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-            <div>
-                <h4 class="mb-0 fw-bold">
-                    {{if .Icon}}<i class="bi bi-{{.Icon}} me-2 text-primary"></i>{{end}}{{.Title}}
-                </h4>
-                {{if .Subtitle}}<p class="text-muted mb-0 mt-1">{{.Subtitle}}</p>{{end}}
-            </div>
-            {{if .Actions}}
-            <div class="d-flex flex-wrap gap-2">
-                {{range .Actions}}
-                <a href="{{.URL}}" class="btn {{if .Class}}{{.Class}}{{else}}btn-primary btn-sm{{end}}">
-                    {{if .Icon}}<i class="bi bi-{{.Icon}} me-1"></i>{{end}}{{.Label}}
-                </a>
-                {{end}}
-            </div>
-            {{end}}
-        </div>
-        {{end}}
-
-        {{define "admin-flash"}}
-        {{if .FlashMessage}}
-        <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-            <i class="bi bi-check-circle me-2"></i>{{.FlashMessage}}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        {{end}}
-        {{if .ErrorMessage}}
-        <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-            <i class="bi bi-exclamation-circle me-2"></i>{{.ErrorMessage}}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        {{end}}
-        {{end}}
-
-        {{define "admin-footer"}}
-    </main>
-    <!-- Footer -->
-    <footer class="bg-dark text-light py-3 mt-auto">
-        <div class="container-fluid text-center">
-            <small class="text-secondary">&copy; 2025{{if gt (currentYear) 2025}}-{{currentYear}}{{end}} {{.SiteNameLong}} Admin &middot; v{{appVersion}}</small>
-        </div>
-    </footer>
-    <!-- Bootstrap 5.3 JS Bundle (local-first, CDN fallback) -->
+    <link rel="stylesheet" href="/static/css/admin.css?v={{assetVersion}}">
+    {{with adminBrandColor}}<style>:root { --ad-brand: {{.}}; }</style>{{end}}
+    <!-- Before the first paint: colour scheme and hidden sidebar, as last chosen on this device. -->
+    <script>
+    (function () {
+        var root = document.documentElement, scheme = 'auto', sidebar = '';
+        try { scheme = localStorage.getItem('ddo.admin.scheme') || 'auto'; sidebar = localStorage.getItem('ddo.admin.sidebar') || ''; } catch (e) {}
+        var dark = scheme === 'dark' || (scheme !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+        root.setAttribute('data-admin-scheme', scheme);
+        if (sidebar === 'hidden') { root.setAttribute('data-admin-sidebar', 'hidden'); }
+    })();
+    </script>
+    <!-- Bootstrap 5.3 JS bundle (local-first, CDN fallback). In the head, because inline page scripts use it. -->
     <script src="/static/vendor/bootstrap@5.3.2/js/bootstrap.bundle.min.js?v={{assetVersion}}"></script>
     <script>
         if(typeof bootstrap==='undefined'){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js';s.integrity='sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL';s.crossOrigin='anonymous';document.head.appendChild(s);}
     </script>
-    <!-- Highlight the current admin section in the navigation -->
-    <script>
-    (function () {
-        var links = document.querySelectorAll('#adminNav a.dropdown-item[href], #adminNav a.nav-link[href]:not(.dropdown-toggle)');
-        var path = location.pathname.replace(/\/+$/, '') || '/admin';
-        var best = null, bestLen = -1;
-        links.forEach(function (a) {
-            var href = a.getAttribute('href').replace(/\/+$/, '') || '/';
-            var match = path === href || (href !== '/admin' && path.indexOf(href + '/') === 0);
-            if (match && href.length > bestLen) { best = a; bestLen = href.length; }
-        });
-        if (!best) { return; }
-        best.classList.add('active');
-        best.setAttribute('aria-current', 'page');
-        var group = best.closest('.dropdown');
-        if (group) { var toggle = group.querySelector('.dropdown-toggle'); if (toggle) { toggle.classList.add('active'); } }
-    })();
-    </script>
-    <!-- Custom JS -->
+{{end}}
+
+{{/* The frame of a page shown before sign-in: no menu, no account tools. */}}
+{{define "admin-plain-header"}}
+<!DOCTYPE html>
+<html lang="{{if eq .Lang "hu"}}hu{{else}}en{{end}}" data-bs-theme="light">
+
+<head>
+    {{template "admin-head"}}
+    <title>{{t .Lang "login.title"}} | {{.SiteNameShort}} Admin</title>
+</head>
+
+<body class="admin-body">
+<main class="admin-plain">
+{{end}}
+
+{{define "admin-plain-footer"}}
+</main>
+</body>
+
+</html>
+{{end}}
+
+{{/* Title row of a page. Arguments: Title, Subtitle, Actions (list of dict URL Label Icon, plus "Primary" true for
+     the one main action and "NewTab" true for a page of the public site). When an action is a form or a button, write the same markup by hand. */}}
+{{define "admin-page-header"}}
+<header class="admin-page-header">
+    <div>
+        <h1>{{.Title}}</h1>
+        {{if .Subtitle}}<p>{{.Subtitle}}</p>{{end}}
+    </div>
+    {{if .Actions}}
+    <div class="admin-page-header__actions">
+        {{range .Actions}}<a href="{{.URL}}" class="btn {{if .Primary}}btn-primary{{else}}btn-outline-secondary{{end}}"{{if .NewTab}} target="_blank" rel="noopener"{{end}}>{{if .Icon}}<i class="bi bi-{{.Icon}}" aria-hidden="true"></i>{{end}}{{.Label}}</a>
+        {{end}}
+    </div>
+    {{end}}
+</header>
+{{end}}
+
+{{define "admin-flash"}}
+{{if .FlashMessage}}
+<div class="alert alert-success alert-dismissible fade show" role="status">
+    <i class="bi bi-check-circle" aria-hidden="true"></i><div>{{.FlashMessage}}</div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{t .Lang "common.close"}}"></button>
+</div>
+{{end}}
+{{if .ErrorMessage}}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-circle" aria-hidden="true"></i><div>{{.ErrorMessage}}</div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{t .Lang "common.close"}}"></button>
+</div>
+{{end}}
+{{end}}
+
+{{/* What a list shows when it has nothing to show. Arguments: Icon, Title, Text, and URL + Label for the way out. */}}
+{{define "admin-empty"}}
+<div class="admin-empty">
+    {{if .Icon}}<i class="bi bi-{{.Icon}}" aria-hidden="true"></i>{{end}}
+    <p class="admin-empty__title">{{.Title}}</p>
+    {{if .Text}}<p>{{.Text}}</p>{{end}}
+    {{if .URL}}<a href="{{.URL}}" class="btn btn-primary">{{.Label}}</a>{{end}}
+</div>
+{{end}}
+
+{{/* Page switcher under a list. Arguments: Lang, Base (URL up to and including "page="), Page, Pages. */}}
+{{define "admin-pager"}}
+<nav aria-label="{{t .Lang "admin.pager"}}">
+    <ul class="pagination mb-0">
+        {{if gt .Page 1}}<li class="page-item"><a class="page-link" rel="prev" href="{{.Base}}{{subtract .Page 1}}" aria-label="{{t .Lang "admin.pager_prev"}}"><i class="bi bi-chevron-left" aria-hidden="true"></i></a></li>{{else}}<li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left" aria-hidden="true"></i></span></li>{{end}}
+        <li class="page-item active"><span class="page-link" aria-current="page">{{.Page}} / {{.Pages}}</span></li>
+        {{if lt .Page .Pages}}<li class="page-item"><a class="page-link" rel="next" href="{{.Base}}{{add .Page 1}}" aria-label="{{t .Lang "admin.pager_next"}}"><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>{{else}}<li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right" aria-hidden="true"></i></span></li>{{end}}
+    </ul>
+</nav>
+{{end}}
+
+{{/* Status badge of an article. Arguments: Lang, Status (draft, published or scheduled). */}}
+{{define "admin-article-status"}}{{if eq .Status "scheduled"}}<span class="badge text-bg-info">{{t .Lang "article.status_scheduled"}}</span>{{else if eq .Status "published"}}<span class="badge text-bg-success">{{t .Lang "common.published"}}</span>{{else}}<span class="badge text-bg-warning">{{t .Lang "common.draft"}}</span>{{end}}{{end}}
+
+{{define "admin-footer"}}
+        </main>
+    </div>
+</div>
+    <script src="/static/js/admin-ui.js?v={{assetVersion}}"></script>
     <script src="/static/js/main.js?v={{assetVersion}}"></script>
     <script src="/static/js/galleries.js?v={{assetVersion}}"></script>
     <script src="/static/js/admin-timezone.js?v={{assetVersion}}"></script>
-    <!-- Audit alert badge (unacknowledged security alerts, 60s poll, silent on failure) -->
-    <script>
-    (function () {
-        var badge = document.getElementById('auditNavBadge');
-        if (!badge) { return; }
-        function refresh() {
-            fetch('/admin/audit/alerts/badge', { credentials: 'same-origin' })
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (data) {
-                    if (!data) { return; }
-                    if (data.count > 0) {
-                        badge.textContent = data.count > 99 ? '99+' : String(data.count);
-                        badge.classList.remove('d-none');
-                    } else {
-                        badge.classList.add('d-none');
-                    }
-                })
-                .catch(function () {});
-        }
-        refresh();
-        setInterval(refresh, 60000);
-    })();
-    </script>
 </body>
 
 </html>

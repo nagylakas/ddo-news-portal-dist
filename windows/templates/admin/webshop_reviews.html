@@ -1,28 +1,45 @@
 {{define "admin/webshop_reviews"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4">
-    {{template "admin-page-header" dict "Title" "Webshop vélemény moderáció" "Icon" "chat-square-quote" "Actions" (list (dict "URL" "/admin/webshop" "Label" "Vissza" "Icon" "arrow-left" "Class" "btn-outline-secondary btn-sm"))}}
+{{template "admin-header" (adminPage . "webshop-reviews")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.ws_reviews") "Subtitle" (t .Lang "ws.rev_sub")}}
     {{template "admin-flash" .}}
 
+    <ul class="nav nav-tabs" aria-label="{{t .Lang "common.status"}}">
+        <li class="nav-item"><a class="nav-link {{if not .StatusFilter}}active{{end}}" {{if not .StatusFilter}}aria-current="page"{{end}} href="/admin/webshop/reviews">{{t .Lang "common.all"}}</a></li>
+        {{range list "pending" "approved" "hidden" "rejected"}}
+        <li class="nav-item"><a class="nav-link {{if eq . $.StatusFilter}}active{{end}}" {{if eq . $.StatusFilter}}aria-current="page"{{end}} href="/admin/webshop/reviews?status={{.}}">{{t $.Lang (print "ws.rev_" .)}}</a></li>
+        {{end}}
+    </ul>
+
     {{if .Reviews}}
-    <div class="card border-0 shadow-sm">
+    <div class="card">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-light"><tr><th>Termék</th><th>Felhasználó</th><th>Értékelés</th><th>Tartalom</th><th>Státusz</th><th class="text-end">Művelet</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th scope="col">{{t .Lang "ws.rev_review"}}</th>
+                        <th scope="col">{{t .Lang "ws.rev_rating"}}</th>
+                        <th scope="col">{{t .Lang "common.status"}}</th>
+                        <th scope="col"><span class="visually-hidden">{{t .Lang "common.actions"}}</span></th>
+                    </tr>
+                </thead>
                 <tbody>
                     {{range .Reviews}}
                     <tr>
-                        <td>{{.ProductName}}</td>
-                        <td>{{.UserName}}</td>
-                        <td>{{.Rating}} / 5</td>
-                        <td>{{truncate .Content 120}}</td>
-                        <td><span class="badge text-bg-secondary">{{.Status}}</span></td>
-                        <td class="text-end">
-                            <form method="POST" action="/admin/webshop/reviews/{{.ID.Hex}}/status" class="d-inline-flex gap-1">
+                        <td class="admin-col-name">
+                            <a class="admin-row-title" href="/admin/webshop/products/edit/{{.ProductID.Hex}}">{{.ProductName}}</a>
+                            {{if .Content}}<p class="admin-review-text">{{.Content}}</p>{{end}}
+                            <div class="admin-row-meta"><span>{{.UserName}}</span><span>{{adminDateTime .CreatedAt}}</span></div>
+                        </td>
+                        <td class="text-nowrap">{{.Rating}} / 5</td>
+                        <td>{{template "webshop-review-status" dict "Lang" $.Lang "Status" .Status}}</td>
+                        <td>
+                            {{/* The current status is not offered again. */}}
+                            <form method="POST" action="/admin/webshop/reviews/{{.ID.Hex}}/status" class="admin-row-actions">
                                 <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
-                                <button class="btn btn-sm btn-outline-success" name="status" value="approved" type="submit">Jóváhagy</button>
-                                <button class="btn btn-sm btn-outline-warning" name="status" value="hidden" type="submit">Elrejt</button>
-                                <button class="btn btn-sm btn-outline-danger" name="status" value="rejected" type="submit">Elutasít</button>
+                                {{if ne .Status "approved"}}<button class="btn btn-sm btn-outline-secondary" name="status" value="approved" type="submit" aria-label="{{t $.Lang "ws.rev_approve"}}: {{.ProductName}}, {{.UserName}}">{{t $.Lang "ws.rev_approve"}}</button>{{end}}
+                                {{if ne .Status "hidden"}}<button class="btn btn-sm btn-outline-secondary" name="status" value="hidden" type="submit" aria-label="{{t $.Lang "ws.rev_hide"}}: {{.ProductName}}, {{.UserName}}">{{t $.Lang "ws.rev_hide"}}</button>{{end}}
+                                {{if ne .Status "rejected"}}<button class="btn btn-sm btn-outline-danger" name="status" value="rejected" type="submit" aria-label="{{t $.Lang "ws.rev_reject"}}: {{.ProductName}}, {{.UserName}}">{{t $.Lang "ws.rev_reject"}}</button>{{end}}
                             </form>
                         </td>
                     </tr>
@@ -31,9 +48,13 @@
             </table>
         </div>
     </div>
+    {{else if .StatusFilter}}
+    {{template "admin-empty" dict "Icon" "chat-square-quote" "Title" (t .Lang "ws.rev_none_status") "Text" (t .Lang "ws.rev_none_status_text")}}
     {{else}}
-    <div class="alert alert-info">Nincs moderálandó vélemény.</div>
+    {{template "admin-empty" dict "Icon" "chat-square-quote" "Title" (t .Lang "ws.rev_none") "Text" (t .Lang "ws.rev_none_text")}}
     {{end}}
 </div>
 {{template "admin-footer" .}}
 {{end}}
+
+{{define "webshop-review-status"}}<span class="badge {{if eq .Status "approved"}}text-bg-success{{else if eq .Status "pending"}}text-bg-warning{{else if eq .Status "rejected"}}text-bg-danger{{else}}text-bg-secondary{{end}}">{{t .Lang (print "ws.rev_" .Status)}}</span>{{end}}

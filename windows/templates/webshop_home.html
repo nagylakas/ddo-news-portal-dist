@@ -9,17 +9,7 @@
                 <h2 class="h5 mb-0">Összes termék</h2>
                 <a href="/webshop/cart" class="btn btn-sm btn-primary"><i class="bi bi-cart3 me-1"></i>Kosár</a>
             </div>
-            <div class="row g-3">
-                {{range .ProductCards}}
-                <div class="col-12 col-md-6 col-xl-4">
-                    {{template "webshop/product-card" .}}
-                </div>
-                {{else}}
-                <div class="col-12">
-                    <div class="alert alert-info mb-0">Nincs megjeleníthető termék.</div>
-                </div>
-                {{end}}
-            </div>
+            {{template "webshop/product-list" dict "Page" . "Empty" "Nincs megjeleníthető termék."}}
         </main>
     </div>
 </section>

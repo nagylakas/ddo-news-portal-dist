@@ -1,5 +1,53 @@
-{{define "admin-galleries"}}{{template "admin-header" .}}
-<div class="container-fluid px-4"><div class="d-flex justify-content-between align-items-center mb-4"><h1 class="h3">Galériák</h1><a class="btn btn-primary" href="/admin/galleries/create"><i class="bi bi-plus-circle me-1"></i>Új galéria</a></div>
-{{if .Error}}<div class="alert alert-danger">{{.Error}}</div>{{end}}
-<div class="card"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Cím</th><th>Képek</th><th>Hivatkozások</th><th></th></tr></thead><tbody>{{range .Galleries}}<tr><td>{{.Title}}</td><td>{{len .Images}}</td><td>{{.ArticleReferences}} cikk, {{.PageReferences}} oldal</td><td class="text-end"><a href="/admin/galleries/edit/{{.ID}}" class="btn btn-sm btn-outline-primary">Szerkesztés</a><form method="post" action="/admin/galleries/delete/{{.ID}}" class="d-inline"><button class="btn btn-sm btn-outline-danger" {{if not .Deletable}}disabled title="Aktív tartalom hivatkozik rá"{{end}}>Törlés</button></form></td></tr>{{else}}<tr><td colspan="4" class="text-muted">Még nincs galéria.</td></tr>{{end}}</tbody></table></div></div></div>
-{{template "admin-footer" .}}{{end}}
+{{define "admin-galleries"}}
+{{template "admin-header" (adminPage . "galleries")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.galleries") "Actions" (list (dict "URL" "/admin/galleries/create" "Label" (t .Lang "nav.create_gallery") "Icon" "plus-lg" "Primary" true))}}
+    {{template "admin-flash" dict "Lang" .Lang "FlashMessage" .Flash "ErrorMessage" .Error}}
+
+    {{if .Galleries}}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">{{t .Lang "gallery.col_title"}}</th>
+                        <th scope="col" class="text-end">{{t .Lang "gallery.col_images"}}</th>
+                        <th scope="col" class="text-end d-none d-sm-table-cell">{{t .Lang "gallery.col_articles"}}</th>
+                        <th scope="col" class="text-end d-none d-sm-table-cell">{{t .Lang "gallery.col_pages"}}</th>
+                        <th scope="col"><span class="visually-hidden">{{t .Lang "common.actions"}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Galleries}}
+                    <tr>
+                        <td>
+                            <div class="d-flex gap-3 align-items-center">
+                                {{if .Images}}<img src="{{(index .Images 0).URL}}" alt="" class="admin-thumb" loading="lazy">{{else}}<span class="admin-thumb" aria-hidden="true"><i class="bi bi-image"></i></span>{{end}}
+                                <a class="admin-row-title" href="/admin/galleries/edit/{{.ID.Hex}}">{{.Title}}</a>
+                            </div>
+                        </td>
+                        <td class="text-end">{{len .Images}}</td>
+                        <td class="text-end d-none d-sm-table-cell">{{.ArticleReferences}}</td>
+                        <td class="text-end d-none d-sm-table-cell">{{.PageReferences}}</td>
+                        <td>
+                            <div class="admin-row-actions">
+                                <a href="/admin/galleries/edit/{{.ID.Hex}}" class="btn btn-sm btn-outline-secondary" title="{{t $.Lang "common.edit"}}" aria-label="{{t $.Lang "common.edit"}}: {{.Title}}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                {{if .Deletable}}
+                                <form method="post" action="/admin/galleries/delete/{{.ID.Hex}}" data-confirm="{{t $.Lang "gallery.confirm_delete"}}"><button type="submit" class="btn btn-sm btn-outline-danger" title="{{t $.Lang "common.delete"}}" aria-label="{{t $.Lang "common.delete"}}: {{.Title}}"><i class="bi bi-trash" aria-hidden="true"></i></button></form>
+                                {{else}}
+                                <span title="{{t $.Lang "gallery.in_use"}}"><button type="button" class="btn btn-sm btn-outline-danger" disabled aria-label="{{t $.Lang "gallery.in_use"}}"><i class="bi bi-trash" aria-hidden="true"></i></button></span>
+                                {{end}}
+                            </div>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{else}}
+    {{template "admin-empty" dict "Icon" "collection" "Title" (t .Lang "gallery.empty") "Text" (t .Lang "gallery.empty_text") "URL" "/admin/galleries/create" "Label" (t .Lang "gallery.create")}}
+    {{end}}
+</div>
+{{template "admin-footer" .}}
+{{end}}

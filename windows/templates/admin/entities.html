@@ -1,5 +1,142 @@
 {{define "admin/entities"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4 py-4"><h1 class="h3 mb-4"><i class="bi bi-tags me-2"></i>Követhető témák</h1><div class="row g-4"><div class="col-lg-4"><div class="card"><div class="card-body"><h2 class="h5">Új entitástípus</h2><form method="post"><input type="hidden" name="action" value="type"><div class="mb-2"><input class="form-control" name="name" placeholder="pl. Úti cél" required></div><div class="mb-2"><input class="form-control" type="number" name="display_order" value="0"></div><button class="btn btn-primary">Típus létrehozása</button></form><hr>{{range .EntityTypes}}<div class="small mb-1">{{.Name}}</div>{{else}}<p class="text-muted small">Hozd létre az első típust.</p>{{end}}</div></div></div><div class="col-lg-8"><div class="card mb-4"><div class="card-body"><h2 class="h5">Új követhető entitás</h2><form method="post" class="row g-2"><input type="hidden" name="action" value="entity"><div class="col-md-6"><input class="form-control" name="name" placeholder="Név" required></div><div class="col-md-6"><select class="form-select" name="type_id" required><option value="">Típus</option>{{range .EntityTypes}}<option value="{{.ID.Hex}}">{{.Name}}</option>{{end}}</select></div><div class="col-12"><input class="form-control" name="aliases" placeholder="Aliasok, vesszővel elválasztva"></div><div class="col-12"><textarea class="form-control" name="description" rows="2" placeholder="Leírás"></textarea></div><div class="col-12 form-check ms-2"><input class="form-check-input" type="checkbox" name="active" id="active" checked><label class="form-check-label" for="active">Aktív</label></div><div class="col-12"><button class="btn btn-primary">Entitás létrehozása</button></div></form></div></div><div class="card mb-4"><div class="card-body"><h2 class="h5">Tartalom témakapcsolatai</h2><form method="post" class="row g-2"><input type="hidden" name="action" value="link"><div class="col-md-4"><select class="form-select" name="content_kind"><option value="article">Cikk</option><option value="forum_topic">Fórumtémа</option><option value="listing">Hirdetés</option><option value="product">Termék</option></select></div><div class="col-md-8"><input class="form-control" name="content_id" placeholder="Tartalom MongoDB azonosítója" required></div><div class="col-12"><select class="form-select" name="entity_ids" multiple size="5">{{range .Entities}}<option value="{{.ID.Hex}}">{{.Name}} ({{.TypeName}})</option>{{end}}</select></div><div class="col-12"><button class="btn btn-outline-primary">Kapcsolatok mentése</button></div></form></div></div><div class="card"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Név</th><th>Típus</th><th>Aliasok</th><th>Állapot</th></tr></thead><tbody>{{range .Entities}}<tr><td>{{.Name}}</td><td>{{.TypeName}}</td><td class="small text-muted">{{join .Aliases ", "}}</td><td>{{if .Active}}Aktív{{else}}Inaktív{{end}}</td></tr>{{else}}<tr><td colspan="4" class="text-muted">Még nincs entitás.</td></tr>{{end}}</tbody></table></div></div></div></div></div>
+{{template "admin-header" (adminPage . "entities")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.entities") "Subtitle" (t .Lang "entity.subtitle")}}
+    {{template "admin-flash" .}}
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <section class="card mb-4">
+                <div class="card-header"><h2>{{t .Lang "entity.list"}}</h2></div>
+                {{if .Entities}}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{t .Lang "entity.name"}}</th>
+                                <th scope="col">{{t .Lang "entity.type"}}</th>
+                                <th scope="col">{{t .Lang "common.status"}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{range .Entities}}
+                            <tr>
+                                <td>
+                                    <span class="admin-row-title">{{.Name}}</span>
+                                    {{if .Aliases}}<div class="admin-row-meta">{{t $.Lang "entity.aliases"}}: {{join .Aliases ", "}}</div>{{end}}
+                                    {{if .Description}}<div class="admin-row-meta">{{truncate .Description 160}}</div>{{end}}
+                                </td>
+                                <td>{{.TypeName}}</td>
+                                <td>{{if .Active}}<span class="badge text-bg-success">{{t $.Lang "common.active"}}</span>{{else}}<span class="badge text-bg-secondary">{{t $.Lang "common.inactive"}}</span>{{end}}</td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else}}
+                {{$hint := t .Lang "entity.empty_text"}}{{if not .EntityTypes}}{{$hint = t .Lang "entity.empty_no_type"}}{{end}}
+                {{template "admin-empty" dict "Icon" "tags" "Title" (t .Lang "entity.empty") "Text" $hint}}
+                {{end}}
+            </section>
+
+            {{if .Entities}}
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "entity.link_title"}}</h2></div>
+                <form method="post" class="card-body">
+                    <input type="hidden" name="action" value="link">
+                    <p class="text-muted">{{t .Lang "entity.link_text"}}</p>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="content_kind">{{t .Lang "entity.content_kind"}}</label>
+                            <select class="form-select" id="content_kind" name="content_kind">
+                                <option value="article">{{t .Lang "entity.kind_article"}}</option>
+                                <option value="forum_topic">{{t .Lang "entity.kind_forum_topic"}}</option>
+                                <option value="listing">{{t .Lang "entity.kind_listing"}}</option>
+                                <option value="product">{{t .Lang "entity.kind_product"}}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="content_id">{{t .Lang "entity.content_id"}} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input class="form-control font-monospace" id="content_id" name="content_id" autocomplete="off" spellcheck="false" required>
+                            <div class="form-text">{{t .Lang "entity.content_id_hint"}}</div>
+                        </div>
+                        <fieldset class="col-12">
+                            <legend class="form-label">{{t .Lang "entity.list"}}</legend>
+                            <div class="admin-checklist">
+                                {{range .Entities}}
+                                <label class="form-check"><input class="form-check-input" type="checkbox" name="entity_ids" value="{{.ID.Hex}}"><span class="form-check-label">{{.Name}} <span class="text-muted">({{.TypeName}})</span></span></label>
+                                {{end}}
+                            </div>
+                        </fieldset>
+                        <div class="col-12"><button type="submit" class="btn btn-primary">{{t .Lang "entity.link_save"}}</button></div>
+                    </div>
+                </form>
+            </section>
+            {{end}}
+        </div>
+
+        <div class="col-xl-4">
+            {{if .EntityTypes}}
+            <section class="card mb-4">
+                <div class="card-header"><h2>{{t .Lang "entity.new"}}</h2></div>
+                <form method="post" class="card-body">
+                    <input type="hidden" name="action" value="entity">
+                    <div class="mb-3">
+                        <label class="form-label" for="entity_name">{{t .Lang "entity.name"}} <span class="text-danger" aria-hidden="true">*</span></label>
+                        <input class="form-control" id="entity_name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="entity_type">{{t .Lang "entity.type"}} <span class="text-danger" aria-hidden="true">*</span></label>
+                        <select class="form-select" id="entity_type" name="type_id" required>
+                            <option value="">{{t .Lang "entity.choose_type"}}</option>
+                            {{range .EntityTypes}}<option value="{{.ID.Hex}}">{{.Name}}</option>{{end}}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="entity_aliases">{{t .Lang "entity.aliases"}}</label>
+                        <input class="form-control" id="entity_aliases" name="aliases">
+                        <div class="form-text">{{t .Lang "entity.aliases_hint"}}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="entity_description">{{t .Lang "common.description"}}</label>
+                        <textarea class="form-control" id="entity_description" name="description" rows="2"></textarea>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="active" id="active" checked>
+                        <label class="form-check-label" for="active">{{t .Lang "common.active"}}</label>
+                        <div class="form-text">{{t .Lang "entity.active_hint"}}</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{t .Lang "entity.create"}}</button>
+                </form>
+            </section>
+            {{end}}
+
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "entity.types"}}</h2></div>
+                {{if .EntityTypes}}
+                <ul class="admin-facts border-bottom">
+                    {{range .EntityTypes}}<li><div><span>{{.Name}}</span><small>{{t $.Lang "entity.order"}}: {{.DisplayOrder}}</small></div></li>
+                    {{end}}
+                </ul>
+                {{end}}
+                <form method="post" class="card-body">
+                    <input type="hidden" name="action" value="type">
+                    {{if not .EntityTypes}}<p class="text-muted">{{t .Lang "entity.types_empty"}}</p>{{end}}
+                    <div class="row g-3">
+                        <div class="col-8">
+                            <label class="form-label" for="type_name">{{t .Lang "entity.type_name"}}</label>
+                            <input class="form-control" id="type_name" name="name" placeholder="{{t .Lang "entity.type_name_ph"}}" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="type_order">{{t .Lang "entity.order"}}</label>
+                            <input class="form-control" type="number" id="type_order" name="display_order" value="0">
+                        </div>
+                        <div class="col-12"><button type="submit" class="btn btn-outline-secondary">{{t .Lang "entity.type_create"}}</button></div>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+</div>
 {{template "admin-footer" .}}
 {{end}}

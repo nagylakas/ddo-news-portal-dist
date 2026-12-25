@@ -47,7 +47,7 @@
     }
 
     function outcomeBadge(outcome) {
-        var cls = { success: 'bg-success', failure: 'bg-danger', denied: 'bg-warning text-dark', attempt: 'bg-secondary' }[outcome] || 'bg-secondary';
+        var cls = { success: 'text-bg-success', failure: 'text-bg-danger', denied: 'text-bg-warning' }[outcome] || 'text-bg-secondary';
         var label = (i18n.outcomes && i18n.outcomes[outcome]) || outcome;
         return '<span class="badge ' + cls + '">' + escapeHTML(label) + '</span>';
     }
@@ -55,42 +55,33 @@
     function actorCell(e) {
         if (e.actor_type === 'admin') {
             var name = e.actor_name || e.actor_email || 'admin';
-            return '<span class="fw-semibold">' + escapeHTML(name) + '</span>' +
-                (e.actor_email ? '<div class="text-muted small">' + escapeHTML(e.actor_email) + '</div>' : '');
+            return '<span class="admin-row-title">' + escapeHTML(name) + '</span>' +
+                (e.actor_email ? '<div class="admin-row-meta"><span>' + escapeHTML(e.actor_email) + '</span></div>' : '');
         }
-        return '<span class="badge bg-light text-dark border">' + escapeHTML(e.actor_type) + '</span>';
+        return '<span class="text-muted">' + escapeHTML((i18n.actors && i18n.actors[e.actor_type]) || e.actor_type) + '</span>';
     }
 
     function targetCell(e) {
         if (!e.target_type && !e.target_id && !e.target_label) { return '<span class="text-muted">—</span>'; }
         var label = e.target_label || e.target_id || '';
-        var html = escapeHTML(label);
-        if (e.target_type) {
-            html = '<span class="text-muted small">' + escapeHTML(e.target_type) + ':</span> ' + html;
-        }
-        return html;
+        return '<span>' + escapeHTML(label) + '</span>' +
+            (e.target_type ? '<div class="admin-row-meta"><span>' + escapeHTML(e.target_type) + '</span></div>' : '');
     }
 
     function detailRow(e) {
-        var parts = [];
-        parts.push('<div class="text-muted small mb-1">' + escapeHTML(i18n.detailRequest || 'Request') + ': ' +
-            '<code>' + escapeHTML(e.method || '') + ' ' + escapeHTML(e.path || '') + '</code> → ' +
-            escapeHTML(String(e.status || '')) +
-            (e.duration_ms !== undefined ? ' · ' + escapeHTML(i18n.detailDuration || 'Duration') + ': ' + escapeHTML(String(e.duration_ms)) + ' ms' : '') +
-            '</div>');
-        if (e.detail && Object.keys(e.detail).length > 0) {
-            var rows = Object.keys(e.detail).sort().map(function (k) {
-                var v = e.detail[k];
-                if (typeof v === 'object') { try { v = JSON.stringify(v); } catch (err) { v = String(v); } }
-                return '<tr><td class="text-muted small pe-3">' + escapeHTML(k) + '</td><td class="small">' + escapeHTML(String(v)) + '</td></tr>';
-            }).join('');
-            parts.push('<table class="table table-sm table-borderless mb-1"><tbody>' + rows + '</tbody></table>');
-        }
-        parts.push('<div class="text-muted" style="font-size:.7rem;word-break:break-all;">' +
-            '#' + escapeHTML(String(e.seq)) + ' · ' +
-            escapeHTML(i18n.detailHash || 'Hash') + ': <code>' + escapeHTML(e.hash || '') + '</code><br>' +
-            escapeHTML(i18n.detailPrevHash || 'Prev hash') + ': <code>' + escapeHTML(e.prev_hash || '') + '</code></div>');
-        return parts.join('');
+        var facts = [];
+        function fact(name, html) { facts.push('<dt>' + escapeHTML(name) + '</dt><dd>' + html + '</dd>'); }
+        fact(i18n.detailRequest || 'Request', '<code>' + escapeHTML(e.method || '') + ' ' + escapeHTML(e.path || '') + '</code> → ' + escapeHTML(String(e.status || '')));
+        if (e.duration_ms !== undefined) { fact(i18n.detailDuration || 'Duration', escapeHTML(String(e.duration_ms)) + ' ms'); }
+        Object.keys(e.detail || {}).sort().forEach(function (k) {
+            var v = e.detail[k];
+            if (typeof v === 'object') { try { v = JSON.stringify(v); } catch (err) { v = String(v); } }
+            fact(k, escapeHTML(String(v)));
+        });
+        fact('#', escapeHTML(String(e.seq)));
+        fact(i18n.detailHash || 'Hash', '<code>' + escapeHTML(e.hash || '') + '</code>');
+        fact(i18n.detailPrevHash || 'Previous hash', '<code>' + escapeHTML(e.prev_hash || '') + '</code>');
+        return '<dl class="admin-audit-detail">' + facts.join('') + '</dl>';
     }
 
     function renderRows(events, append) {
@@ -102,16 +93,16 @@
         }
         var html = events.map(function (e, idx) {
             var rowId = 'auditDetail-' + e.seq + '-' + idx;
-            return '<tr class="audit-row" data-target="' + rowId + '" style="cursor:pointer">' +
-                '<td class="text-nowrap text-muted small">' + fmtTime(e.ts) + '</td>' +
+            return '<tr class="audit-row" data-target="' + rowId + '">' +
+                '<td class="text-nowrap text-muted">' + fmtTime(e.ts) + '</td>' +
                 '<td>' + actorCell(e) + '</td>' +
-                '<td><span class="badge bg-light text-dark border font-monospace">' + escapeHTML(e.action) + '</span></td>' +
-                '<td>' + targetCell(e) + '</td>' +
-                '<td class="text-center">' + outcomeBadge(e.outcome) + '</td>' +
-                '<td class="text-muted small text-nowrap">' + escapeHTML(e.ip || '') + '</td>' +
-                '<td class="text-end text-muted"><i class="bi bi-chevron-down"></i></td>' +
+                '<td><code>' + escapeHTML(e.action) + '</code></td>' +
+                '<td class="admin-col-target">' + targetCell(e) + '</td>' +
+                '<td>' + outcomeBadge(e.outcome) + '</td>' +
+                '<td class="text-muted text-nowrap">' + escapeHTML(e.ip || '') + '</td>' +
+                '<td class="text-end"><button type="button" class="btn btn-sm btn-outline-secondary" aria-expanded="false" aria-controls="' + rowId + '" title="' + escapeHTML(i18n.detailToggle || 'Details') + '" aria-label="' + escapeHTML((i18n.detailToggle || 'Details') + ': ' + e.action) + '"><i class="bi bi-chevron-down" aria-hidden="true"></i></button></td>' +
                 '</tr>' +
-                '<tr id="' + rowId + '" class="d-none"><td colspan="7" class="bg-light-subtle">' + detailRow(e) + '</td></tr>';
+                '<tr id="' + rowId + '" class="admin-row-form d-none"><td colspan="7">' + detailRow(e) + '</td></tr>';
         }).join('');
         body.insertAdjacentHTML('beforeend', html);
     }
@@ -122,7 +113,7 @@
         var parts = [];
         if (data.total !== undefined) {
             var total = String(data.total) + (data.total_capped ? '+' : '');
-            parts.push('<span class="text-muted small">' + escapeHTML(total) + ' ' + escapeHTML(i18n.totalEvents || 'events') + '</span>');
+            parts.push('<strong>' + escapeHTML(total) + ' ' + escapeHTML(i18n.totalEvents || 'events') + '</strong>');
         }
         var outcomes = (data.facets && data.facets.outcomes) || {};
         ['success', 'failure', 'denied', 'attempt'].forEach(function (o) {
@@ -139,23 +130,23 @@
         var info = el('auditVerifyInfo');
         if (!chip || !status) { return; }
         if (status.running) {
-            chip.className = 'badge bg-info text-dark';
+            chip.className = 'badge text-bg-info';
             chip.textContent = i18n.integrityRunning || 'Running…';
             info.textContent = '';
             return;
         }
         if (!status.ran) {
-            chip.className = 'badge bg-secondary';
+            chip.className = 'badge text-bg-secondary';
             chip.textContent = i18n.integrityUnknown || 'Not verified';
             info.textContent = '';
             return;
         }
         if (status.ok) {
-            chip.className = 'badge bg-success';
+            chip.className = 'badge text-bg-success';
             chip.textContent = i18n.integrityOk || 'Intact';
             info.textContent = String(status.checked) + ' ' + (i18n.verifyChecked || 'checked');
         } else {
-            chip.className = 'badge bg-danger';
+            chip.className = 'badge text-bg-danger';
             chip.textContent = (i18n.integrityBroken || 'Broken at seq %d').replace('%d', String(status.broken_at_seq || 0));
             info.textContent = status.reason || '';
         }
@@ -203,8 +194,16 @@
             state.range = 'custom';
             state.from = from;
             state.to = to;
-            document.querySelectorAll('#auditRangeGroup .btn').forEach(function (b) { b.classList.remove('active'); });
+            markRange('');
         }
+    }
+
+    function markRange(range) {
+        document.querySelectorAll('#auditRangeGroup .btn').forEach(function (b) {
+            var on = b.getAttribute('data-range') === range;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', String(on));
+        });
     }
 
     // ─── Events ───
@@ -212,9 +211,8 @@
     document.addEventListener('click', function (event) {
         var rangeBtn = event.target.closest('#auditRangeGroup .btn');
         if (rangeBtn) {
-            document.querySelectorAll('#auditRangeGroup .btn').forEach(function (b) { b.classList.remove('active'); });
-            rangeBtn.classList.add('active');
             state.range = rangeBtn.getAttribute('data-range');
+            markRange(state.range);
             el('auditFrom').value = '';
             el('auditTo').value = '';
             state.cursor = '';
@@ -223,14 +221,18 @@
         }
         var row = event.target.closest('.audit-row');
         if (row) {
+            // Selecting text in a row must not fold it.
+            if (String(window.getSelection())) { return; }
             var detail = el(row.getAttribute('data-target'));
-            if (detail) { detail.classList.toggle('d-none'); }
-            var icon = row.querySelector('.bi-chevron-down, .bi-chevron-up');
-            if (icon) { icon.classList.toggle('bi-chevron-down'); icon.classList.toggle('bi-chevron-up'); }
+            var open = !detail.classList.toggle('d-none');
+            var toggle = row.querySelector('button');
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.firstElementChild.className = 'bi bi-chevron-' + (open ? 'up' : 'down');
         }
     });
 
-    el('auditApply').addEventListener('click', function () {
+    el('auditFilter').addEventListener('submit', function (event) {
+        event.preventDefault();
         readFilters();
         state.cursor = '';
         load(false);
@@ -243,19 +245,11 @@
         state.filter = { module: '', action: '', outcome: '', actor: '', ip: '', q: '' };
         state.range = '7d';
         state.cursor = '';
-        document.querySelectorAll('#auditRangeGroup .btn').forEach(function (b) {
-            b.classList.toggle('active', b.getAttribute('data-range') === '7d');
-        });
+        markRange('7d');
         load(false);
     });
 
     el('auditLoadMore').addEventListener('click', function () { load(true); });
-
-    ['auditActor', 'auditIP', 'auditQ'].forEach(function (id) {
-        el(id).addEventListener('keydown', function (event) {
-            if (event.key === 'Enter') { el('auditApply').click(); }
-        });
-    });
 
     // ─── Verify ───
 
@@ -276,13 +270,16 @@
 
     el('auditVerifyBtn').addEventListener('click', function () {
         fetch('/admin/audit/verify', { method: 'POST', credentials: 'same-origin' })
-            .then(function () {
+            .then(function (r) {
+                // 409: a verification is already running.
+                if (!r.ok && r.status !== 409) { throw new Error('HTTP ' + r.status); }
                 renderVerify({ running: true });
                 if (!verifyPoll) { verifyPoll = setInterval(pollVerify, 3000); }
             })
-            .catch(function () {});
+            .catch(function () { el('auditVerifyInfo').textContent = i18n.verifyFailed || 'The verification could not be started.'; });
     });
 
     // ─── Boot ───
+    markRange(state.range);
     load(false);
 })();

@@ -20,17 +20,7 @@
 
             {{if .Category}}
             {{template "webshop/product-filters" .}}
-            <div class="row g-3">
-                {{range .ProductCards}}
-                <div class="col-12 col-md-6 col-xl-4">
-                    {{template "webshop/product-card" .}}
-                </div>
-                {{else}}
-                <div class="col-12">
-                    <div class="alert alert-info mb-0">Nincs találat ebben a kategóriában.</div>
-                </div>
-                {{end}}
-            </div>
+            {{template "webshop/product-list" dict "Page" . "Empty" "Nincs találat ebben a kategóriában."}}
             {{else}}
             <div class="d-flex flex-wrap gap-2 mb-4">
                 {{range .CategoriesWS}}
@@ -41,7 +31,7 @@
             <section class="mb-5">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h3 class="h5 mb-0">{{.Category.DisplayName "hu"}}</h3>
-                    <a class="btn btn-sm btn-outline-primary" href="/webshop/manufacturer/{{$.Manufacturer.Slug}}?category={{.Category.Slug}}">Szűrés ebben a kategóriában</a>
+                    <a class="btn btn-sm btn-outline-primary" href="/webshop/manufacturer/{{$.Manufacturer.Slug}}?category={{.Category.Slug}}">{{if .More}}Összes megjelenítése{{else}}Szűrés ebben a kategóriában{{end}}</a>
                 </div>
                 <div class="row g-3">
                     {{range .ProductCards}}

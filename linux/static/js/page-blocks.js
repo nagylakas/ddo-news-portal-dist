@@ -30,7 +30,7 @@
         ta.value = ta.value.substring(0, start) + s + ta.value.substring(end);
         ta.focus();
         ta.selectionStart = ta.selectionEnd = start + s.length;
-        ta.dispatchEvent(new Event('input'));
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     function escAttr(s) {
@@ -47,6 +47,10 @@
         modalEl.querySelector('.modal-title').textContent = title;
         modalEl.querySelector('.modal-body').innerHTML = bodyHTML;
         var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modalEl.addEventListener('shown.bs.modal', function () {
+            var first = modalEl.querySelector('.modal-body input, .modal-body select');
+            if (first) { first.focus(); }
+        }, { once: true });
         modal.show();
         if (typeof onShow === 'function') onShow(modalEl, modal);
     }
@@ -59,11 +63,11 @@
     }
 
     // ─── Article picker (single-select via search) ───────────────────────────
-    function openArticlePicker(kind) {
-        // kind is "article" → ```article slug```; "card_only" same
+    function openArticlePicker() {
         var body =
             '<input type="search" id="pb-article-q" class="form-control mb-3"' +
-            ' placeholder="' + escAttr(t('search_articles', 'Cikk keresése (legalább 2 karakter)…')) + '" autocomplete="off">' +
+            ' placeholder="' + escAttr(t('search_articles', 'Cikk keresése (legalább 2 karakter)…')) + '"' +
+            ' aria-label="' + escAttr(t('search_articles', 'Cikk keresése (legalább 2 karakter)…')) + '" autocomplete="off">' +
             '<div id="pb-article-results" class="list-group small"></div>';
 
         openModal(t('block_article', 'Cikk kártya'), body, function (modalEl) {
@@ -120,166 +124,107 @@
                 insertSnippet('```article\n' + slug + '\n```');
                 closeModal();
             });
-            setTimeout(function () { q.focus(); }, 100);
         });
     }
 
-    // ─── Gallery picker (multi-select from media library) ────────────────────
-    function openGalleryPicker() {
-        if (window.openGalleryPicker) return window.openGalleryPicker(textarea());
-        var body =
-            '<div class="d-flex justify-content-between align-items-center mb-2">' +
-            '  <small class="text-muted">' + escAttr(t('gallery_hint', 'Válassz egy vagy több képet')) + '</small>' +
-            '  <button type="button" class="btn btn-sm btn-primary" id="pb-gallery-insert" disabled>' +
-            escAttr(t('insert_selected', 'Beszúrás')) + '</button>' +
-            '</div>' +
-            '<div id="pb-gallery-grid" class="row g-2"></div>';
+    // ─── Small forms: one or two fields, then insert ─────────────────────────
+    // fields: [{name, label, hint, value, type, options, min, max}]. build(values)
+    // returns {snippet} to insert, or {error} to show with the dialog kept open.
+    function openForm(title, fields, build) {
+        var body = '<form>' + fields.map(function (field) {
+            var id = 'pb-' + field.name;
+            var control = field.options
+                ? '<select class="form-select" id="' + id + '" required>' + field.options.map(function (option) {
+                    return '<option value="' + escAttr(option.value) + '">' + escAttr(option.label) + '</option>';
+                }).join('') + '</select>'
+                : '<input class="form-control" id="' + id + '" type="' + (field.type || 'text') + '" value="' + escAttr(field.value || '') + '" autocomplete="off" required' +
+                    (field.min ? ' min="' + field.min + '" max="' + field.max + '"' : '') + '>';
+            return '<div class="mb-3"><label class="form-label" for="' + id + '">' + escAttr(field.label) + '</label>' + control +
+                (field.hint ? '<div class="form-text">' + escAttr(field.hint) + '</div>' : '') + '</div>';
+        }).join('') +
+            '<p class="text-danger d-none" role="alert"></p>' +
+            '<button type="submit" class="btn btn-primary">' + escAttr(t('insert_selected', 'Beszúrás')) + '</button></form>';
 
-        openModal(t('block_gallery', 'Galéria'), body, function (modalEl) {
-            var grid = modalEl.querySelector('#pb-gallery-grid');
-            var btn = modalEl.querySelector('#pb-gallery-insert');
-            grid.innerHTML = '<div class="col-12 text-muted small">' + escAttr(t('loading', 'Betöltés…')) + '</div>';
-
-            fetch('/admin/media/picker')
-                .then(function (r) { return r.json(); })
-                .then(function (data) {
-                    var items = (data && data.all) ? data.all : [];
-                    if (items.length === 0) {
-                        grid.innerHTML = '<div class="col-12 text-muted small">' +
-                            escAttr(t('media_empty', 'A médiatár üres')) + '</div>';
-                        return;
-                    }
-                    grid.innerHTML = items.map(function (it) {
-                        var url = (it.url || '').replace(/^http:/, 'https:');
-                        return '<div class="col-6 col-md-3 col-lg-2">' +
-                            '<div class="card h-100 pb-pick" style="cursor:pointer" data-id="' + escAttr(it.id) + '">' +
-                            '<img src="' + escAttr(url) + '" class="card-img-top" style="height:80px;object-fit:cover">' +
-                            '<div class="card-body p-1"><small class="text-muted text-truncate d-block">' +
-                            escAttr(it.title || it.filename || '') + '</small></div>' +
-                            '</div></div>';
-                    }).join('');
-                });
-
-            var selected = []; // ordered list of media IDs
-            grid.addEventListener('click', function (e) {
-                var card = e.target.closest('.pb-pick');
-                if (!card) return;
-                var id = card.getAttribute('data-id');
-                var idx = selected.indexOf(id);
-                if (idx >= 0) {
-                    selected.splice(idx, 1);
-                    card.classList.remove('border-primary', 'border-3');
-                } else {
-                    selected.push(id);
-                    card.classList.add('border-primary', 'border-3');
+        openModal(title, body, function (modalEl) {
+            var form = modalEl.querySelector('form');
+            var error = form.querySelector('[role="alert"]');
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                var values = {};
+                fields.forEach(function (field) { values[field.name] = form.querySelector('#pb-' + field.name).value.trim(); });
+                var result = build(values);
+                if (!result.snippet) {
+                    error.textContent = result.error || '';
+                    error.classList.toggle('d-none', !result.error);
+                    form.querySelector('input, select').focus();
+                    return;
                 }
-                btn.disabled = selected.length === 0;
-                btn.textContent = t('insert_selected', 'Beszúrás') +
-                    (selected.length ? ' (' + selected.length + ')' : '');
-            });
-            btn.addEventListener('click', function () {
-                if (selected.length === 0) return;
-                insertSnippet('```gallery\n' + selected.join(',') + '\n```');
+                insertSnippet(result.snippet);
                 closeModal();
             });
         });
     }
 
-    // ─── Banner picker (slot dropdown from KnownSlots) ───────────────────────
     function openBannerPicker() {
         var slots = cfg().bannerSlots || [];
-        if (slots.length === 0) {
-            var slot = prompt(t('banner_slot_prompt', 'Banner slot azonosító:'), 'article-horizontal');
-            if (slot && slot.trim()) insertSnippet('```banner\n' + slot.trim() + '\n```');
-            return;
+        var field = { name: 'slot', label: t('banner_slot', 'Bannerhely'), value: 'article-horizontal' };
+        if (slots.length) {
+            field.options = slots.map(function (slot) { return { value: slot.id, label: slot.label || slot.id }; });
         }
-        var opts = slots.map(function (s) {
-            return '<option value="' + escAttr(s.id) + '">' + escAttr(s.label || s.id) + '</option>';
-        }).join('');
-        var body =
-            '<label class="form-label">' + escAttr(t('block_banner', 'Banner slot')) + '</label>' +
-            '<select class="form-select mb-3" id="pb-banner-slot">' + opts + '</select>' +
-            '<button type="button" class="btn btn-primary" id="pb-banner-insert">' +
-            escAttr(t('insert_selected', 'Beszúrás')) + '</button>';
-        openModal(t('block_banner', 'Banner'), body, function (modalEl) {
-            modalEl.querySelector('#pb-banner-insert').addEventListener('click', function () {
-                var v = modalEl.querySelector('#pb-banner-slot').value;
-                if (v) insertSnippet('```banner\n' + v + '\n```');
-                closeModal();
-            });
+        openForm(t('block_banner', 'Banner'), [field], function (values) {
+            return values.slot ? { snippet: '```banner\n' + values.slot + '\n```' } : {};
         });
     }
 
-    // ─── Auto articles list picker (category + limit) ────────────────────────
     function openArticlesAutoPicker() {
-        var cats = cfg().categories || [];
-        var opts = cats.length
-            ? cats.map(function (c) {
-                return '<option value="' + escAttr(c.slug || c.name) + '">' +
-                    escAttr(c.name) + '</option>';
-            }).join('')
-            : '<option value="">' + escAttr(t('no_categories', 'Nincsenek kategóriák')) + '</option>';
-
-        var body =
-            '<label class="form-label">' + escAttr(t('field_category', 'Kategória')) + '</label>' +
-            '<select class="form-select mb-3" id="pb-articles-cat">' + opts + '</select>' +
-            '<label class="form-label">' + escAttr(t('field_limit', 'Megjelenítendő cikkek száma')) + '</label>' +
-            '<input type="number" class="form-control mb-3" id="pb-articles-limit" value="5" min="1" max="20">' +
-            '<button type="button" class="btn btn-primary" id="pb-articles-insert">' +
-            escAttr(t('insert_selected', 'Beszúrás')) + '</button>';
-        openModal(t('block_articles', 'Cikkek'), body, function (modalEl) {
-            modalEl.querySelector('#pb-articles-insert').addEventListener('click', function () {
-                var cat = modalEl.querySelector('#pb-articles-cat').value;
-                var lim = parseInt(modalEl.querySelector('#pb-articles-limit').value, 10) || 5;
-                if (!cat) return;
-                insertSnippet('```articles\ncategory=' + cat + ' limit=' + lim + '\n```');
-                closeModal();
-            });
+        var categories = (cfg().categories || []).map(function (category) {
+            return { value: category.slug || category.name, label: category.name };
+        });
+        openForm(t('block_articles', 'Cikklista'), [
+            { name: 'category', label: t('field_category', 'Kategória'), options: categories.length ? categories : [{ value: '', label: t('no_categories', 'Nincsenek kategóriák') }] },
+            { name: 'limit', label: t('field_limit', 'Megjelenítendő cikkek száma'), type: 'number', value: '5', min: 1, max: 20 }
+        ], function (values) {
+            if (!values.category) { return {}; }
+            return { snippet: '```articles\ncategory=' + values.category + ' limit=' + (parseInt(values.limit, 10) || 5) + '\n```' };
         });
     }
 
-    // ─── Prompt-style snippets ───────────────────────────────────────────────
     function insertYouTube() {
-        var id = prompt(t('youtube_prompt', 'YouTube videó azonosító (11 karakter):'), '');
-        if (!id) return;
-        id = id.trim();
-        var m = id.match(/[A-Za-z0-9_\-]{11}/);
-        if (!m) {
-            alert(t('youtube_invalid', 'Érvénytelen YouTube ID.'));
-            return;
-        }
-        insertSnippet('```youtube\n' + m[0] + '\n```');
+        openForm(t('block_youtube', 'YouTube'), [
+            { name: 'video', label: t('youtube_label', 'A videó címe vagy azonosítója') }
+        ], function (values) {
+            // The id follows v=, youtu.be/, embed/ or shorts/; else the whole text is the id.
+            var match = values.video.match(/(?:[?&]v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/) || values.video.match(/^([A-Za-z0-9_-]{11})$/);
+            return match ? { snippet: '```youtube\n' + match[1] + '\n```' } : { error: t('youtube_invalid') };
+        });
     }
 
     function insertMap() {
-        var raw = prompt(t('map_prompt', 'Koordináták (lat,lng[,zoom]) vagy address: cím:'), '47.4979,19.0402,14');
-        if (!raw) return;
-        if (/^address:/i.test(raw.trim())) {
-            insertSnippet('```map\n' + raw.trim() + '\n```');
-            return;
-        }
-        var parts = raw.split(',').map(function (s) { return s.trim(); });
-        if (parts.length < 2 || isNaN(parseFloat(parts[0])) || isNaN(parseFloat(parts[1]))) {
-            alert(t('map_invalid', 'Érvénytelen koordináta.'));
-            return;
-        }
-        insertSnippet('```map\n' + parts.join(',') + '\n```');
+        openForm(t('block_map', 'Térkép'), [
+            { name: 'place', label: t('map_label', 'Hely'), hint: t('map_hint', ''), value: '47.4979,19.0402,14' }
+        ], function (values) {
+            if (/^address:/i.test(values.place)) { return { snippet: '```map\n' + values.place + '\n```' }; }
+            var parts = values.place.split(',').map(function (part) { return part.trim(); });
+            if (parts.length < 2 || isNaN(parseFloat(parts[0])) || isNaN(parseFloat(parts[1]))) { return { error: t('map_invalid') }; }
+            return { snippet: '```map\n' + parts.join(',') + '\n```' };
+        });
     }
 
     function insertButton() {
-        var txt = prompt(t('button_text_prompt', 'Gomb szövege:'), '');
-        if (!txt) return;
-        var url = prompt(t('button_url_prompt', 'Cél URL (relatív útvonal vagy https://…):'), '/');
-        if (!url) return;
-        insertSnippet('```button\n' + txt.trim() + ' | ' + url.trim() + '\n```');
+        openForm(t('block_button', 'Gomb'), [
+            { name: 'text', label: t('button_text', 'Felirat') },
+            { name: 'url', label: t('button_url', 'Hova vezet'), hint: t('button_url_hint', ''), value: '/' }
+        ], function (values) {
+            return values.text && values.url ? { snippet: '```button\n' + values.text + ' | ' + values.url + '\n```' } : {};
+        });
     }
 
     // ─── Dispatch ─────────────────────────────────────────────────────────────
     window.pageBlockInsert = function (kind) {
         switch (kind) {
-            case 'article':  return openArticlePicker(kind);
+            case 'article':  return openArticlePicker();
             case 'articles': return openArticlesAutoPicker();
-            case 'gallery':  return openGalleryPicker();
+            case 'gallery':  return window.openGalleryPicker && window.openGalleryPicker(tx());
             case 'banner':   return openBannerPicker();
             case 'youtube':  return insertYouTube();
             case 'map':      return insertMap();

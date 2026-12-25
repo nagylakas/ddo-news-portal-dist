@@ -8,6 +8,7 @@
     var groups = form.querySelectorAll('[data-role-group]');
     var counter = document.getElementById('role-count');
     var filter = document.getElementById('role-filter');
+    var nothing = document.getElementById('role-filter-empty');
 
     function keysOf(group) { return group.querySelectorAll('[data-role-key]'); }
 
@@ -39,8 +40,13 @@
         sync(group);
     });
 
-    filter.addEventListener('input', function () {
-        var term = filter.value.trim().toLowerCase();
+    // The search box is no part of the role: it neither saves the form on
+    // Enter nor counts as an unsaved change.
+    filter.addEventListener('keydown', function (event) { if (event.key === 'Enter') { event.preventDefault(); } });
+    filter.addEventListener('change', function (event) { event.stopPropagation(); });
+    filter.addEventListener('input', function (event) {
+        event.stopPropagation();
+        var term = filter.value.trim().toLowerCase(), found = 0;
         Array.prototype.forEach.call(groups, function (group) {
             var visible = 0;
             Array.prototype.forEach.call(group.querySelectorAll('[data-role-row]'), function (row) {
@@ -48,8 +54,10 @@
                 row.classList.toggle('d-none', !match);
                 if (match) { visible++; }
             });
+            found += visible;
             group.classList.toggle('d-none', visible === 0);
         });
+        nothing.classList.toggle('d-none', found > 0);
     });
 
     count();

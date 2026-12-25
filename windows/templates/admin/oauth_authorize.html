@@ -1,70 +1,54 @@
 {{define "admin/oauth_authorize"}}
-{{template "admin-header" .}}
-<div class="container" style="max-width: 420px; margin-top: 80px;">
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
-            <div class="text-center mb-4">
-                <i class="bi bi-shield-lock-fill text-primary" style="font-size:2.5rem;"></i>
-                <h4 class="mt-2 mb-0">{{t .Lang "login.title"}}</h4>
-                {{if .ClientName}}
-                <div class="text-muted small mt-2">{{t .Lang "oauth.connecting_client"}}: <strong>{{.ClientName}}</strong></div>
-                {{end}}
-                {{if .RedirectHost}}
-                <div class="text-muted small mt-1">{{t .Lang "oauth.redirect_target"}}: <code>{{.RedirectHost}}</code></div>
-                {{end}}
-            </div>
+{{template "admin-plain-header" .}}
+<div class="admin-login__card">
+    {{template "admin-login-head" .}}
+    {{template "admin-page-header" dict "Title" (t .Lang "oauth.title")}}
+    {{if or .ClientName .RedirectHost}}
+    <dl class="admin-login__client">
+        {{if .ClientName}}<dt>{{t .Lang "oauth.client"}}</dt><dd><strong>{{.ClientName}}</strong></dd>{{end}}
+        {{if .RedirectHost}}<dt>{{t .Lang "oauth.redirect_target"}}</dt><dd><code>{{.RedirectHost}}</code></dd>{{end}}
+    </dl>
+    {{end}}
 
-            {{if .ErrorMessage}}
-            <div class="alert alert-danger py-2">
-                <i class="bi bi-exclamation-circle me-1"></i>{{.ErrorMessage}}
-            </div>
-            {{end}}
+    {{if .ErrorMessage}}
+    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><div>{{.ErrorMessage}}</div></div>
+    {{end}}
 
-            {{if .SecondFactor}}
-            <div data-passkey-2fa data-begin="/authorize/passkey/begin" data-finish="/authorize/passkey/finish" data-flow-token="{{.FlowToken}}">
-                <div class="text-center mb-3">
-                    <i class="bi bi-fingerprint text-primary" style="font-size:2.5rem;"></i>
-                    <h5 class="mt-2 mb-1">{{t .Lang "passkey.second_factor_title"}}</h5>
-                    <div class="small text-muted">{{.Email}}</div>
-                </div>
-                <p class="small text-muted mb-3">{{t .Lang "passkey.second_factor_text"}}</p>
-                <button type="button" class="btn btn-primary w-100" data-passkey-retry>
-                    <i class="bi bi-key me-1"></i>{{t .Lang "passkey.use_passkey"}}
-                </button>
-                <div data-passkey-status class="small mt-2" role="status" aria-live="polite" hidden></div>
-                <p class="small text-muted mt-3 mb-0" data-passkey-restart hidden>{{t .Lang "passkey.err_oauth_expired"}}</p>
-            </div>
-            {{else}}
-            <form method="POST" action="/authorize"{{if .PasskeysEnabled}} data-passkey-autofill{{end}}>
-                <input type="hidden" name="flow_token" value="{{.FlowToken}}">
-                <div class="mb-3">
-                    <label for="email" class="form-label fw-semibold">{{t .Lang "login.email"}}</label>
-                    <input type="email" class="form-control" id="email" name="email"
-                           required autofocus value="{{.Email}}" autocomplete="{{if .PasskeysEnabled}}username webauthn{{else}}username{{end}}">
-                </div>
-                <div class="mb-4">
-                    <label for="password" class="form-label fw-semibold">{{t .Lang "login.password"}}</label>
-                    <input type="password" class="form-control" id="password" name="password"
-                           required autocomplete="current-password">
-                </div>
-                <button type="submit" class="btn btn-primary w-100">
-                    <i class="bi bi-box-arrow-in-right me-1"></i>{{t .Lang "oauth.authorize_submit"}}
-                </button>
-            </form>
-            {{if .PasskeysEnabled}}
-            <div class="d-flex align-items-center my-3 text-muted small">
-                <hr class="flex-grow-1 my-0"><span class="px-2">{{t .Lang "passkey.or"}}</span><hr class="flex-grow-1 my-0">
-            </div>
-            <button type="button" class="btn btn-outline-primary w-100" data-passkey-login
-                    data-begin="/authorize/passkey/begin" data-finish="/authorize/passkey/finish" data-flow-token="{{.FlowToken}}">
-                <i class="bi bi-fingerprint me-1"></i>{{t .Lang "passkey.sign_in_with"}}
-            </button>
-            <div data-passkey-status class="small mt-2" role="status" aria-live="polite" hidden></div>
-            {{end}}
-            {{end}}
+    {{if .SecondFactor}}
+    <div data-passkey-2fa data-begin="/authorize/passkey/begin" data-finish="/authorize/passkey/finish" data-flow-token="{{.FlowToken}}">
+        <div class="text-center mb-3">
+            <i class="bi bi-fingerprint admin-login__icon" aria-hidden="true"></i>
+            <h2>{{t .Lang "passkey.second_factor_title"}}</h2>
+            <div class="text-muted">{{.Email}}</div>
         </div>
+        <p>{{t .Lang "passkey.second_factor_text"}}</p>
+        <button type="button" class="btn btn-primary w-100" data-passkey-retry><i class="bi bi-key" aria-hidden="true"></i>{{t .Lang "passkey.use_passkey"}}</button>
+        <div data-passkey-status class="small mt-2" role="status" aria-live="polite" hidden></div>
+        <p class="text-muted mt-3 mb-0" data-passkey-restart hidden>{{t .Lang "passkey.err_oauth_expired"}}</p>
     </div>
+    {{else}}
+    <p class="text-muted">{{t .Lang "oauth.text"}}</p>
+    <form method="POST" action="/authorize"{{if .PasskeysEnabled}} data-passkey-autofill{{end}}>
+        <input type="hidden" name="flow_token" value="{{.FlowToken}}">
+        <div class="mb-3">
+            <label for="email" class="form-label">{{t .Lang "login.email"}}</label>
+            <input type="email" class="form-control" id="email" name="email" required autofocus value="{{.Email}}" autocomplete="{{if .PasskeysEnabled}}username webauthn{{else}}username{{end}}">
+        </div>
+        <div class="mb-4">
+            <label for="password" class="form-label">{{t .Lang "login.password"}}</label>
+            <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary w-100">{{t .Lang "oauth.authorize_submit"}}</button>
+    </form>
+    {{if .PasskeysEnabled}}
+    <div class="admin-login__or">{{t .Lang "passkey.or"}}</div>
+    <button type="button" class="btn btn-outline-secondary w-100" data-passkey-login data-begin="/authorize/passkey/begin" data-finish="/authorize/passkey/finish" data-flow-token="{{.FlowToken}}"><i class="bi bi-fingerprint" aria-hidden="true"></i>{{t .Lang "passkey.sign_in_with"}}</button>
+    <div data-passkey-status class="small mt-2" role="status" aria-live="polite" hidden></div>
+    {{end}}
+    {{end}}
+
+    {{template "admin-login-foot" .}}
 </div>
 {{if .PasskeysEnabled}}{{template "admin-passkey-script" .}}{{end}}
-{{template "admin-footer" .}}
+{{template "admin-plain-footer" .}}
 {{end}}

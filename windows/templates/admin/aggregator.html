@@ -1,9 +1,162 @@
 {{define "admin/aggregator"}}
-{{template "admin-header" .}}
-<div class="container-fluid py-4"><h2><i class="bi bi-rss me-2"></i>Híraggregátor</h2>{{template "admin-flash" .}}
-<div class="card mb-4"><div class="card-body"><h3 class="h5">Megjelenés</h3><form method="post" action="/admin/aggregator/settings" class="d-flex flex-wrap align-items-center gap-2"><select class="form-select w-auto" name="layout"><option value="magazine" {{if eq .Settings.Layout "magazine"}}selected{{end}}>Magazin</option><option value="grid" {{if eq .Settings.Layout "grid"}}selected{{end}}>Kártyarács</option><option value="timeline" {{if eq .Settings.Layout "timeline"}}selected{{end}}>Idővonal</option></select><div class="form-check form-switch ms-md-2"><input class="form-check-input" type="checkbox" role="switch" id="show_native_news" name="show_native_news" {{if .Settings.ShowNativeNews}}checked{{end}}><label class="form-check-label" for="show_native_news">Saját hírek megjelenítése a <code>/news</code> oldalon</label></div><button class="btn btn-primary">Mentés</button></form></div></div>
-<div class="card mb-4"><div class="card-body"><h3 class="h5">Új RSS/Atom forrás</h3><form method="post" action="/admin/aggregator/sources" class="row g-2"><div class="col-md-3"><input required class="form-control" name="name" placeholder="Forrás neve"></div><div class="col-md-4"><input required type="url" class="form-control" name="feed_url" placeholder="RSS feed URL"></div><div class="col-md-2"><input type="url" class="form-control" name="site_url" placeholder="Webhely URL"></div><div class="col-md-2"><input class="form-control" name="tags" placeholder="Címkék, vesszővel"></div><div class="col-md-1"><button class="btn btn-success">Hozzáadás</button></div></form></div></div>
-<div class="card mb-4"><div class="card-body"><h3 class="h5">Források</h3><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Forrás szerkesztése</th><th>Állapot</th><th>Műveletek</th></tr></thead><tbody>{{range .Sources}}<tr><td><form method="post" action="/admin/aggregator/sources/{{.ID.Hex}}" class="row g-1"><div class="col-md-3"><input required class="form-control form-control-sm" name="name" value="{{.Name}}" aria-label="Név"></div><div class="col-md-4"><input required type="url" class="form-control form-control-sm" name="feed_url" value="{{.FeedURL}}" aria-label="Feed URL"></div><div class="col-md-2"><input type="url" class="form-control form-control-sm" name="site_url" value="{{.SiteURL}}" aria-label="Webhely URL"></div><div class="col-md-2"><input class="form-control form-control-sm" name="tags" value="{{join .Tags ", "}}" aria-label="Címkék"></div><div class="col-md-1"><select class="form-select form-select-sm" name="active" aria-label="Állapot"><option value="true" {{if .Active}}selected{{end}}>Aktív</option><option value="false" {{if not .Active}}selected{{end}}>Letiltva</option></select></div><div class="col-12"><button class="btn btn-sm btn-outline-primary">Módosítás mentése</button></div></form></td><td>{{if .FetchFailed}}<span class="badge text-bg-danger">Hiba: {{.LastError}}</span>{{else if .Active}}<span class="badge text-bg-success">Aktív</span>{{else}}<span class="badge text-bg-secondary">Letiltva</span>{{end}}</td><td class="text-nowrap"><form method="post" class="d-inline" action="/admin/aggregator/sources/{{.ID.Hex}}/refresh"><button class="btn btn-sm btn-outline-secondary">Frissítés</button></form><form method="post" class="d-inline" action="/admin/aggregator/sources/{{.ID.Hex}}"><input type="hidden" name="action" value="delete"><button class="btn btn-sm btn-outline-danger" onclick="return confirm('Törlöd a forrást és a cache-elt elemeit?')">Törlés</button></form></td></tr>{{end}}</tbody></table></div></div></div>
-<div class="card"><div class="card-body"><h3 class="h5">Cache-elt elemek</h3><div class="table-responsive"><table class="table"><thead><tr><th>Cím</th><th>Forrás</th><th>Dátum</th><th>Állapot</th><th></th></tr></thead><tbody>{{range .Items}}<tr><td>{{.Title}}</td><td>{{.SourceName}}</td><td>{{adminDate .PublishedAt}}</td><td>{{if .Hidden}}Rejtve{{else}}Látható{{end}}</td><td><form method="post" action="/admin/aggregator/items/{{.ID.Hex}}/visibility"><input type="hidden" name="hidden" value="{{if .Hidden}}false{{else}}true{{end}}"><button class="btn btn-sm btn-outline-secondary">{{if .Hidden}}Visszaállítás{{else}}Elrejtés{{end}}</button></form></td></tr>{{end}}</tbody></table></div></div></div></div>
+{{template "admin-header" (adminPage . "aggregator")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.aggregator") "Subtitle" (t .Lang "aggr.subtitle")}}
+    {{template "admin-flash" .}}
+
+    <div class="card mb-3">
+        <div class="card-header d-flex align-items-center justify-content-between gap-3">
+            <h2>{{t .Lang "aggr.sources"}}</h2>
+            {{if .Sources}}<button type="button" class="btn btn-sm btn-primary" data-bs-toggle="collapse" data-bs-target="#aggr-new" aria-expanded="false" aria-controls="aggr-new"><i class="bi bi-plus-lg" aria-hidden="true"></i>{{t .Lang "aggr.new_source"}}</button>{{end}}
+        </div>
+        {{/* Without a source the form is the next step, so it is open. */}}
+        <div class="collapse{{if not .Sources}} show{{end}}" id="aggr-new">
+            <form method="post" action="/admin/aggregator/sources" class="card-body border-bottom" aria-label="{{t .Lang "aggr.new_source"}}">
+                {{template "admin/aggregator-source-fields" dict "Lang" .Lang "Prefix" "new"}}
+                <button type="submit" class="btn btn-primary mt-3">{{t .Lang "aggr.add"}}</button>
+            </form>
+        </div>
+        {{if .Sources}}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">{{t .Lang "aggr.source"}}</th>
+                        <th scope="col">{{t .Lang "aggr.tags"}}</th>
+                        <th scope="col">{{t .Lang "common.status"}}</th>
+                        <th scope="col">{{t .Lang "aggr.last_success"}}</th>
+                        <th scope="col"><span class="visually-hidden">{{t .Lang "common.actions"}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Sources}}{{$id := .ID.Hex}}
+                    <tr>
+                        <td class="admin-col-source">
+                            <span class="admin-row-title">{{.Name}}</span>
+                            <div class="admin-row-meta"><span>{{.FeedURL}}</span></div>
+                            {{if .FetchFailed}}<div class="admin-row-meta"><span class="text-danger">{{.LastError}}</span></div>{{end}}
+                        </td>
+                        <td>{{if .Tags}}{{join .Tags ", "}}{{else}}<span class="text-muted">—</span>{{end}}</td>
+                        <td>{{if not .Active}}<span class="badge text-bg-secondary">{{t $.Lang "aggr.off"}}</span>{{else if .FetchFailed}}<span class="badge text-bg-danger">{{t $.Lang "aggr.failed"}}</span>{{else}}<span class="badge text-bg-success">{{t $.Lang "common.active"}}</span>{{end}}</td>
+                        <td class="text-muted text-nowrap">{{if .LastSucceededAt}}{{adminDateTime .LastSucceededAt}}{{else}}{{t $.Lang "aggr.never"}}{{end}}</td>
+                        <td>
+                            <div class="admin-row-actions">
+                                <form method="post" action="/admin/aggregator/sources/{{$id}}/refresh"><button type="submit" class="btn btn-sm btn-outline-secondary" title="{{t $.Lang "aggr.refresh"}}" aria-label="{{t $.Lang "aggr.refresh"}}: {{.Name}}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button></form>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#aggr-edit-{{$id}}" aria-expanded="false" aria-controls="aggr-edit-{{$id}}" title="{{t $.Lang "common.edit"}}" aria-label="{{t $.Lang "common.edit"}}: {{.Name}}"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+                                <form method="post" action="/admin/aggregator/sources/{{$id}}" data-confirm="{{t $.Lang "aggr.confirm_delete"}}"><input type="hidden" name="action" value="delete"><button type="submit" class="btn btn-sm btn-outline-danger" title="{{t $.Lang "common.delete"}}" aria-label="{{t $.Lang "common.delete"}}: {{.Name}}"><i class="bi bi-trash" aria-hidden="true"></i></button></form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="collapse admin-row-form" id="aggr-edit-{{$id}}">
+                        <td colspan="5">
+                            <form method="post" action="/admin/aggregator/sources/{{$id}}">
+                                {{template "admin/aggregator-source-fields" dict "Lang" $.Lang "Prefix" $id "Source" .}}
+                                <div class="d-flex gap-2 mt-3">
+                                    <button type="submit" class="btn btn-primary">{{t $.Lang "common.save"}}</button>
+                                    <button type="reset" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#aggr-edit-{{$id}}">{{t $.Lang "common.cancel"}}</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{else}}
+        {{template "admin-empty" dict "Icon" "rss" "Title" (t .Lang "aggr.no_sources") "Text" (t .Lang "aggr.no_sources_text")}}
+        {{end}}
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header"><h2>{{t .Lang "aggr.layout_title"}}</h2></div>
+        <div class="card-body">
+            <form method="post" action="/admin/aggregator/settings" class="d-flex flex-wrap align-items-end gap-3">
+                <div>
+                    <label class="form-label" for="aggr-layout">{{t .Lang "aggr.layout"}}</label>
+                    <select class="form-select" id="aggr-layout" name="layout">
+                        <option value="magazine" {{if eq .Settings.Layout "magazine"}}selected{{end}}>{{t .Lang "aggr.layout_magazine"}}</option>
+                        <option value="grid" {{if eq .Settings.Layout "grid"}}selected{{end}}>{{t .Lang "aggr.layout_grid"}}</option>
+                        <option value="timeline" {{if eq .Settings.Layout "timeline"}}selected{{end}}>{{t .Lang "aggr.layout_timeline"}}</option>
+                    </select>
+                </div>
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" role="switch" id="show_native_news" name="show_native_news" {{if .Settings.ShowNativeNews}}checked{{end}}>
+                    <label class="form-check-label" for="show_native_news">{{t .Lang "aggr.show_native"}} (<code>/news</code>)</label>
+                </div>
+                <button type="submit" class="btn btn-primary ms-auto">{{t .Lang "common.save"}}</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2>{{t .Lang "aggr.items"}}</h2></div>
+        {{if .Items}}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">{{t .Lang "dash.col_title"}}</th>
+                        <th scope="col">{{t .Lang "dash.col_date"}}</th>
+                        <th scope="col">{{t .Lang "common.status"}}</th>
+                        <th scope="col"><span class="visually-hidden">{{t .Lang "common.actions"}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Items}}
+                    <tr>
+                        <td class="admin-col-title">
+                            <a class="admin-row-title" href="{{.ExternalURL}}" target="_blank" rel="noopener noreferrer">{{.Title}}</a>
+                            <div class="admin-row-meta"><span>{{.SourceName}}</span>{{if .Tags}}<span>{{join .Tags ", "}}</span>{{end}}</div>
+                        </td>
+                        <td class="text-muted text-nowrap">{{adminDate .PublishedAt}}</td>
+                        <td>{{if .Hidden}}<span class="badge text-bg-secondary">{{t $.Lang "aggr.hidden"}}</span>{{else}}<span class="badge text-bg-success">{{t $.Lang "aggr.visible"}}</span>{{end}}</td>
+                        <td>
+                            <div class="admin-row-actions">
+                                <form method="post" action="/admin/aggregator/items/{{.ID.Hex}}/visibility"><input type="hidden" name="hidden" value="{{if .Hidden}}false{{else}}true{{end}}"><button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="{{if .Hidden}}{{t $.Lang "aggr.show"}}{{else}}{{t $.Lang "aggr.hide"}}{{end}}: {{.Title}}">{{if .Hidden}}{{t $.Lang "aggr.show"}}{{else}}{{t $.Lang "aggr.hide"}}{{end}}</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer admin-list-footer"><span>{{t .Lang "aggr.items_note"}}</span></div>
+        {{else}}
+        {{template "admin-empty" dict "Icon" "newspaper" "Title" (t .Lang "aggr.no_items") "Text" (t .Lang "aggr.no_items_text")}}
+        {{end}}
+    </div>
+</div>
 {{template "admin-footer" .}}
+{{end}}
+
+{{/* Fields of a feed source. Arguments: Lang, Prefix (makes the ids unique) and Source when editing. */}}
+{{define "admin/aggregator-source-fields"}}
+<div class="row g-3">
+    <div class="col-md-6">
+        <label class="form-label" for="{{.Prefix}}-name">{{t .Lang "common.name"}} <span class="text-danger">*</span></label>
+        <input required class="form-control" id="{{.Prefix}}-name" name="name" value="{{with .Source}}{{.Name}}{{end}}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="{{.Prefix}}-feed">{{t .Lang "aggr.feed_url"}} <span class="text-danger">*</span></label>
+        <input required type="url" class="form-control" id="{{.Prefix}}-feed" name="feed_url" value="{{with .Source}}{{.FeedURL}}{{end}}" placeholder="https://example.com/rss.xml">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="{{.Prefix}}-site">{{t .Lang "aggr.site_url"}}</label>
+        <input type="url" class="form-control" id="{{.Prefix}}-site" name="site_url" value="{{with .Source}}{{.SiteURL}}{{end}}" placeholder="https://example.com">
+    </div>
+    <div class="{{if .Source}}col-md-3{{else}}col-md-6{{end}}">
+        <label class="form-label" for="{{.Prefix}}-tags">{{t .Lang "aggr.tags"}}</label>
+        <input class="form-control" id="{{.Prefix}}-tags" name="tags" value="{{with .Source}}{{join .Tags ", "}}{{end}}">
+        <div class="form-text">{{t .Lang "aggr.tags_hint"}}</div>
+    </div>
+    {{with .Source}}
+    <div class="col-md-3">
+        <label class="form-label" for="{{$.Prefix}}-active">{{t $.Lang "common.status"}}</label>
+        <select class="form-select" id="{{$.Prefix}}-active" name="active">
+            <option value="true" {{if .Active}}selected{{end}}>{{t $.Lang "common.active"}}</option>
+            <option value="false" {{if not .Active}}selected{{end}}>{{t $.Lang "aggr.off"}}</option>
+        </select>
+    </div>
+    {{end}}
+</div>
 {{end}}

@@ -1,51 +1,64 @@
 {{define "admin/forum_category_form"}}
-{{template "admin-header" .}}
-<div class="container" style="max-width:900px;">
-    <h1 class="h3 mb-4">{{if .Category}}Fórum kategória szerkesztése{{else}}Fórum kategória létrehozása{{end}}</h1>
-    {{if .ErrorMessage}}<div class="alert alert-danger">{{.ErrorMessage}}</div>{{end}}
-    <form method="POST" class="card border-0 shadow-sm">
-        <div class="card-body">
-            <div class="mb-3">
-                <label class="form-label">Név</label>
-                <input name="name" class="form-control" value="{{if .Category}}{{.Category.Name}}{{end}}" required maxlength="100">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Szülő kategória</label>
-                <select name="parent_id" class="form-select">
-                    <option value="">Nincs</option>
-                    {{range .Categories}}
-                    <option value="{{.ID.Hex}}" {{if and $.Category (eq $.Category.ParentIDHex .ID.Hex)}}selected{{end}}>{{.Name}}</option>
-                    {{end}}
-                </select>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Leírás</label>
-                <textarea name="description" class="form-control" rows="3">{{if .Category}}{{.Category.Description}}{{end}}</textarea>
-            </div>
+{{/* A rejected new category comes back with its values but without an ID. */}}
+{{$edit := and .Category (not .Category.ID.IsZero)}}
+{{template "admin-header" (adminPage . "forum-categories" (or (and $edit .Category.Name) (t .Lang (or (and $edit "forum.cat_edit") "forum.cat_new"))))}}
+<div class="admin-page admin-page--narrow">
+    {{template "admin-page-header" dict "Title" (t .Lang (or (and $edit "forum.cat_edit") "forum.cat_new"))}}
+    {{template "admin-flash" .}}
+    <form method="POST" data-unsaved-guard{{if .ErrorMessage}} data-unsaved="true"{{end}}>
+        <div class="card"><div class="card-body">
             <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label">Bootstrap ikon név</label>
-                    <input name="icon" class="form-control" value="{{if .Category}}{{.Category.Icon}}{{end}}" placeholder="cpu">
+                <div class="col-md-8">
+                    <label class="form-label" for="name">{{t .Lang "forum.cat_name"}} <span class="text-danger">*</span></label>
+                    <input type="text" id="name" name="name" class="form-control" value="{{if .Category}}{{.Category.Name}}{{end}}" required maxlength="100" placeholder="{{t .Lang "forum.cat_name_ph"}}">
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label">Sorrend</label>
-                    <input name="display_order" type="number" class="form-control" value="{{if .Category}}{{.Category.DisplayOrder}}{{else}}0{{end}}">
+                <div class="col-md-4">{{template "admin-market-icon" dict "Lang" .Lang "Value" (or (and .Category .Category.Icon) "") "Default" "chat-square-text" "Placeholder" "cpu"}}</div>
+                <div class="col-md-8">
+                    <label class="form-label" for="parent_id">{{t .Lang "forum.cat_parent"}}</label>
+                    <select id="parent_id" name="parent_id" class="form-select">
+                        <option value="">{{t .Lang "forum.cat_no_parent"}}</option>
+                        {{range .Categories}}
+                        <option value="{{.ID.Hex}}" {{if and $.Category (eq $.Category.ParentIDHex .ID.Hex)}}selected{{end}}>{{.Name}}</option>
+                        {{end}}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="display_order">{{t .Lang "forum.cat_order"}}</label>
+                    <input id="display_order" name="display_order" type="number" class="form-control" value="{{if .Category}}{{.Category.DisplayOrder}}{{else}}0{{end}}">
+                    <div class="form-text">{{t .Lang "forum.cat_order_hint"}}</div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="description">{{t .Lang "forum.cat_desc"}}</label>
+                    <textarea id="description" name="description" class="form-control" rows="3">{{if .Category}}{{.Category.Description}}{{end}}</textarea>
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" role="switch" name="active" id="active" aria-describedby="active_hint" {{if or (not .Category) .Category.Active}}checked{{end}}>
+                        <label class="form-check-label" for="active">{{t .Lang "forum.cat_active"}}</label>
+                        <div class="form-text" id="active_hint">{{t .Lang "forum.cat_active_hint"}}</div>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" name="allow_topics" id="allow_topics" aria-describedby="allow_topics_hint" {{if or (not .Category) .Category.AllowTopics}}checked{{end}}>
+                        <label class="form-check-label" for="allow_topics">{{t .Lang "forum.cat_allow"}}</label>
+                        <div class="form-text" id="allow_topics_hint">{{t .Lang "forum.cat_allow_hint"}}</div>
+                    </div>
                 </div>
             </div>
-            <div class="form-check mt-3">
-                <input class="form-check-input" type="checkbox" name="active" id="active" {{if or (not .Category) .Category.Active}}checked{{end}}>
-                <label class="form-check-label" for="active">Aktív</label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="allow_topics" id="allow_topics" {{if or (not .Category) .Category.AllowTopics}}checked{{end}}>
-                <label class="form-check-label" for="allow_topics">Közvetlenül fogadhat témákat</label>
-            </div>
-            <div class="d-flex justify-content-between mt-4">
-                <a href="/admin/forum/categories" class="btn btn-outline-secondary">Mégse</a>
-                <button class="btn btn-primary" type="submit">Mentés</button>
-            </div>
+        </div></div>
+        <div class="admin-form-actions">
+            <button class="btn btn-primary" type="submit">{{if $edit}}{{t .Lang "common.save_changes"}}{{else}}{{t .Lang "common.create"}}{{end}}</button>
+            <a href="/admin/forum/categories" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
         </div>
     </form>
+    {{if $edit}}
+    <section class="admin-danger">
+        <div>
+            <h2>{{t .Lang "forum.cat_delete_title"}}</h2>
+            <p>{{t .Lang "forum.cat_delete_rule"}}</p>
+        </div>
+        <form method="POST" action="/admin/forum/categories/delete/{{.Category.ID.Hex}}" data-confirm="{{t .Lang "forum.cat_delete_ask"}}"><button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>{{t .Lang "common.delete"}}</button></form>
+    </section>
+    {{end}}
 </div>
 {{template "admin-footer" .}}
 {{end}}

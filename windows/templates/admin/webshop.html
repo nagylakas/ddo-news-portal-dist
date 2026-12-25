@@ -1,86 +1,69 @@
 {{define "admin/webshop"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4">
-    {{template "admin-page-header" dict "Title" (t .Lang "ws.dashboard_title") "Icon" "bag-check" "Subtitle" (t .Lang "ws.dashboard_sub") "Actions" (list (dict "URL" "/admin/webshop/products" "Label" (t .Lang "ws.btn_products") "Icon" "box-seam") (dict "URL" "/admin/webshop/categories" "Label" (t .Lang "ws.btn_categories") "Icon" "folder2-open") (dict "URL" "/admin/webshop/manufacturers" "Label" (t .Lang "ws.btn_manufacturers") "Icon" "building") (dict "URL" "/admin/webshop/reviews" "Label" (t .Lang "ws.btn_reviews") "Icon" "chat-square-quote"))}}
+{{template "admin-header" (adminPage . "webshop")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.webshop") "Actions" (list (dict "URL" "/admin/webshop/products/create" "Label" (t .Lang "ws.prod_new") "Icon" "plus-lg" "Primary" true))}}
     {{template "admin-flash" .}}
 
     {{if .MethodsMissing}}
-    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>{{t .Lang "ws.methods_missing"}} <a class="alert-link" href="/admin/webshop/methods">{{t .Lang "ws.methods_missing_link"}}</a></div>
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{t .Lang "ws.methods_missing"}} <a class="alert-link" href="/admin/webshop/methods">{{t .Lang "ws.methods_missing_link"}}</a></div></div>
     {{end}}
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <a class="card border-0 shadow-sm text-decoration-none h-100" href="/admin/webshop/orders">
-                <div class="card-body d-flex align-items-center justify-content-between">
-                    <div><h2 class="h6 mb-1">{{t .Lang "ws.btn_orders"}}{{with index .OrderCounts "pending"}} <span class="badge text-bg-warning">{{.}} {{t $.Lang "ws.orders_open"}}</span>{{end}}</h2><div class="text-muted small">{{t .Lang "ws.orders_card"}}</div></div>
-                    <i class="bi bi-receipt fs-3 text-primary"></i>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-4">
-            <a class="card border-0 shadow-sm text-decoration-none h-100" href="/admin/webshop/inventory">
-                <div class="card-body d-flex align-items-center justify-content-between">
-                    <div><h2 class="h6 mb-1">{{t .Lang "ws.btn_inventory"}}</h2><div class="text-muted small">{{t .Lang "ws.inventory_card"}}</div></div>
-                    <i class="bi bi-boxes fs-3 text-primary"></i>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-4">
-            <a class="card border-0 shadow-sm text-decoration-none h-100" href="/admin/webshop/methods">
-                <div class="card-body d-flex align-items-center justify-content-between">
-                    <div><h2 class="h6 mb-1">{{t .Lang "ws.btn_methods"}}</h2><div class="text-muted small">{{t .Lang "ws.methods_card"}}</div></div>
-                    <i class="bi bi-truck fs-3 text-primary"></i>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-4">
-            <a class="card border-0 shadow-sm text-decoration-none h-100" href="/admin/webshop/products">
-                <div class="card-body d-flex align-items-center justify-content-between">
-                    <div><h2 class="h6 mb-1">{{t .Lang "ws.btn_products"}}</h2><div class="text-muted small">{{t .Lang "ws.products_card"}}</div></div>
-                    <i class="bi bi-box-seam fs-3 text-primary"></i>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-4">
-            <a class="card border-0 shadow-sm text-decoration-none h-100" href="/admin/webshop/categories">
-                <div class="card-body d-flex align-items-center justify-content-between">
-                    <div><h2 class="h6 mb-1">{{t .Lang "ws.btn_categories"}}</h2><div class="text-muted small">{{t .Lang "ws.categories_card"}}</div></div>
-                    <i class="bi bi-folder2-open fs-3 text-primary"></i>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-4">
-            <a class="card border-0 shadow-sm text-decoration-none h-100" href="/admin/webshop/manufacturers">
-                <div class="card-body d-flex align-items-center justify-content-between">
-                    <div><h2 class="h6 mb-1">{{t .Lang "ws.btn_manufacturers"}}</h2><div class="text-muted small">{{t .Lang "ws.manufacturers_card"}}</div></div>
-                    <i class="bi bi-building fs-3 text-primary"></i>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-4">
-            <a class="card border-0 shadow-sm text-decoration-none h-100" href="/admin/webshop/reviews">
-                <div class="card-body d-flex align-items-center justify-content-between">
-                    <div><h2 class="h6 mb-1">{{t .Lang "ws.btn_reviews"}}</h2><div class="text-muted small">{{t .Lang "ws.reviews_card"}}</div></div>
-                    <i class="bi bi-chat-square-quote fs-3 text-primary"></i>
-                </div>
-            </a>
-        </div>
-    </div>
+    {{if .LegalMissing}}
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{t .Lang "ws.legal_missing"}} <a class="alert-link" href="/admin/webshop/legal">{{t .Lang "ws.legal_missing_link"}}</a></div></div>
+    {{end}}
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body">
-            <h5 class="mb-3">{{t .Lang "ws.pending_reviews"}}</h5>
-            {{if .Reviews}}
-            <ul class="list-group list-group-flush">
-                {{range .Reviews}}
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <span><strong>{{.ProductName}}</strong> — {{.UserName}} ({{.Rating}}/5)</span>
-                    <a href="/admin/webshop/reviews" class="btn btn-sm btn-outline-primary">Megnyitás</a>
-                </li>
+    <section class="admin-stats" aria-label="{{t .Lang "ws.figures"}}">
+        <a class="admin-stat" href="/admin/webshop/orders"><span>{{t .Lang "ws.stat_orders"}}</span><strong>{{.OrderTotal}}</strong></a>
+        <a class="admin-stat" href="/admin/webshop/orders?status=shipped"><span>{{t .Lang "ws.stat_shipped"}}</span><strong>{{index .OrderCounts "shipped"}}</strong></a>
+        <a class="admin-stat" href="/admin/webshop/orders?status=completed"><span>{{t .Lang "ws.status_completed"}}</span><strong>{{index .OrderCounts "completed"}}</strong></a>
+        <a class="admin-stat" href="/admin/webshop/products"><span>{{t .Lang "ws.stat_products"}}</span><strong>{{.TotalCount}}</strong></a>
+        <a class="admin-stat{{if .LowStock}} is-warn{{end}}" href="/admin/webshop/inventory"><span>{{t .Lang "ws.stat_low"}}</span><strong>{{.LowStock}}</strong></a>
+    </section>
+
+    {{$pending := index .OrderCounts "pending"}}{{$paid := index .OrderCounts "paid"}}{{$interrupted := index .OrderCounts "pending_stock"}}{{$withdrawals := index .OrderCounts "withdrawals"}}
+    <div class="row g-4">
+        <div class="col-xl-5">
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "ws.todo_title"}}</h2></div>
+                {{if or $pending $paid $interrupted $withdrawals .Reviews}}
+                <ul class="admin-facts">
+                    {{if $pending}}<li><a href="/admin/webshop/orders?status=pending"><span>{{t .Lang "ws.todo_pending"}}<small>{{t .Lang "ws.todo_pending_hint"}}</small></span><span class="badge text-bg-warning">{{$pending}} {{t .Lang "ws.orders_open"}}</span></a></li>{{end}}
+                    {{if $paid}}<li><a href="/admin/webshop/orders?status=paid"><span>{{t .Lang "ws.todo_paid"}}<small>{{t .Lang "ws.todo_paid_hint"}}</small></span><span class="badge text-bg-warning">{{$paid}} {{t .Lang "ws.todo_paid_open"}}</span></a></li>{{end}}
+                    {{if $withdrawals}}<li><a href="/admin/webshop/orders?status=withdrawals"><span>{{t .Lang "ws.wd_title"}}<small>{{t .Lang "ws.todo_withdrawals_hint"}}</small></span><span class="badge text-bg-danger">{{$withdrawals}} {{t .Lang "ws.orders_withdrawals"}}</span></a></li>{{end}}
+                    {{if $interrupted}}<li><a href="/admin/webshop/orders?status=pending_stock"><span>{{t .Lang "ws.todo_interrupted"}}<small>{{t .Lang "ws.todo_interrupted_hint"}}</small></span><span class="badge text-bg-secondary">{{$interrupted}} {{t .Lang "ws.todo_interrupted_open"}}</span></a></li>{{end}}
+                    {{/* The page loads at most ten waiting reviews. */}}
+                    {{with .Reviews}}<li><a href="/admin/webshop/reviews?status=pending"><span>{{t $.Lang "nav.ws_reviews"}}<small>{{t $.Lang "ws.todo_reviews_hint"}}</small></span><span class="badge text-bg-warning">{{len .}}{{if ge (len .) 10}}+{{end}} {{t $.Lang "ws.todo_reviews_open"}}</span></a></li>{{end}}
+                </ul>
+                {{else}}
+                {{template "admin-empty" dict "Icon" "check2-circle" "Title" (t .Lang "ws.todo_none") "Text" (t .Lang "ws.todo_none_text")}}
                 {{end}}
-            </ul>
-            {{else}}
-            <p class="text-muted mb-0">{{t .Lang "ws.no_pending_reviews"}}</p>
-            {{end}}
+            </section>
+        </div>
+
+        <div class="col-xl-7">
+            <section class="card">
+                <div class="card-header d-flex justify-content-between align-items-center gap-3"><h2>{{t .Lang "ws.low_title"}}</h2><a href="/admin/webshop/inventory" class="btn btn-sm btn-outline-secondary">{{t .Lang "ws.low_all"}}</a></div>
+                {{if .StockRows}}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th scope="col">{{t .Lang "ws.prod_col_product"}}</th><th scope="col" class="text-end">{{t .Lang "ws.inv_available"}}</th></tr></thead>
+                        <tbody>
+                            {{range .StockRows}}
+                            <tr>
+                                <td><a class="admin-row-title" href="/admin/webshop/inventory/{{.Product.ID.Hex}}">{{.Product.Name}}</a><div class="admin-row-meta"><span>{{.Product.SKU}}</span>{{if .Product.VariantOptionValue}}<span>{{.Product.VariantOptionName}}: {{.Product.VariantOptionValue}}</span>{{end}}</div></td>
+                                <td class="text-end text-nowrap">{{if .Available}}<span class="badge text-bg-warning">{{.Available}}</span>{{else}}<span class="badge text-bg-danger">{{t $.Lang "ws.inv_out"}}</span>{{end}}</td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else if .ErrorMessage}}
+                <p class="card-body text-muted mb-0">{{.ErrorMessage}}</p>
+                {{else if .TotalCount}}
+                {{template "admin-empty" dict "Icon" "boxes" "Title" (t .Lang "ws.low_none") "Text" (t .Lang "ws.low_none_text")}}
+                {{else}}
+                {{template "admin-empty" dict "Icon" "box-seam" "Title" (t .Lang "ws.prod_none_active") "Text" (t .Lang "ws.prod_none_text")}}
+                {{end}}
+            </section>
         </div>
     </div>
 </div>

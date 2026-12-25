@@ -1,54 +1,72 @@
 {{define "admin/marketplace"}}
-{{template "admin-header" .}}
-<div class="container-fluid">
+{{template "admin-header" (adminPage . "marketplace")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.marketplace") "Subtitle" (t .Lang "mkt.start_sub") "Actions" (list (dict "URL" "/marketplace" "Label" (t .Lang "mkt.btn_public") "Icon" "box-arrow-up-right"))}}
     {{template "admin-flash" .}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="mb-1"><i class="bi bi-shop me-2 text-primary"></i>{{t .Lang "mkt.dashboard_title"}}</h2>
-            <p class="text-muted mb-0">{{t .Lang "mkt.dashboard_sub"}}</p>
-        </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a href="/admin/marketplace/listings" class="btn btn-outline-secondary">
-                <i class="bi bi-list-ul me-1"></i>{{t .Lang "mkt.btn_listings"}}
-            </a>
-            <a href="/admin/marketplace/reports" class="btn btn-outline-danger">
-                <i class="bi bi-flag me-1"></i>{{t .Lang "mkt.btn_reports"}}
-            </a>
-            <a href="/admin/marketplace/categories" class="btn btn-outline-secondary">
-                <i class="bi bi-folder2-open me-1"></i>{{t .Lang "mkt.btn_categories"}}
-            </a>
-            <a href="/admin/marketplace/delivery-types" class="btn btn-primary">
-                <i class="bi bi-truck me-1"></i>{{t .Lang "mkt.btn_delivery"}}
-            </a>
-            <a href="/marketplace" class="btn btn-outline-primary">
-                <i class="bi bi-eye me-1"></i>{{t .Lang "mkt.btn_public"}}
-            </a>
-        </div>
-    </div>
 
-    <div class="card shadow-sm">
-        <div class="card-header bg-white">
-            <h5 class="mb-0">{{t .Lang "mkt.collections_title"}}</h5>
+    <section class="admin-stats" aria-label="{{t .Lang "dash.figures"}}">
+        <a class="admin-stat{{if gt .UnresolvedCount 0}} is-bad{{end}}" href="/admin/marketplace/reports"><span>{{t .Lang "mkt.start_open_reports"}}</span><strong>{{.UnresolvedCount}}</strong></a>
+        <a class="admin-stat" href="/admin/marketplace/listings?status=active"><span>{{t .Lang "mkt.stat_active"}}</span><strong>{{index .StatusCounts "active"}}</strong></a>
+        <a class="admin-stat" href="/admin/marketplace/listings?status=reserved"><span>{{t .Lang "mkt.filter_reserved"}}</span><strong>{{index .StatusCounts "reserved"}}</strong></a>
+        <a class="admin-stat" href="/admin/marketplace/listings?status=sold"><span>{{t .Lang "mkt.filter_sold"}}</span><strong>{{index .StatusCounts "sold"}}</strong></a>
+        <a class="admin-stat" href="/admin/marketplace/listings?status=expired"><span>{{t .Lang "mkt.filter_expired"}}</span><strong>{{index .StatusCounts "expired"}}</strong></a>
+        <a class="admin-stat" href="/admin/marketplace/listings?status=hidden"><span>{{t .Lang "mkt.filter_hidden"}}</span><strong>{{index .StatusCounts "hidden"}}</strong></a>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <section class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center"><h2>{{t .Lang "mkt.start_waiting"}}</h2><a href="/admin/marketplace/reports" class="btn btn-sm btn-outline-secondary">{{t .Lang "mkt.start_all_reports"}}</a></div>
+                {{if .Reports}}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th scope="col">{{t .Lang "mkt.reports_col_listing"}}</th><th scope="col">{{t .Lang "mkt.reports_col_reason"}}</th><th scope="col" class="d-none d-md-table-cell">{{t .Lang "mkt.reports_col_date"}}</th><th scope="col"><span class="visually-hidden">{{t .Lang "mkt.reports_col_actions"}}</span></th></tr></thead>
+                        <tbody>
+                            {{range .Reports}}
+                            <tr>
+                                <td><a class="admin-row-title" href="/marketplace/listing/{{.ListingSlug}}" target="_blank" rel="noopener">{{.ListingTitle}}</a></td>
+                                <td>{{.Reason}}{{if .Details}}<div class="small text-muted">{{truncate .Details 90}}</div>{{end}}</td>
+                                <td class="text-nowrap text-muted d-none d-md-table-cell">{{adminDateTime .CreatedAt}}</td>
+                                <td><div class="admin-row-actions"><a class="btn btn-sm btn-outline-secondary" href="/admin/marketplace/messages/{{.ListingID.Hex}}" title="{{t $.Lang "mkt.reports_messages"}}" aria-label="{{t $.Lang "mkt.reports_messages"}}: {{.ListingTitle}}"><i class="bi bi-chat-left-text" aria-hidden="true"></i></a></div></td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else}}<p class="card-body text-muted mb-0">{{t .Lang "mkt.start_no_waiting"}}</p>{{end}}
+            </section>
+
+            <section class="card">
+                <div class="card-header d-flex justify-content-between align-items-center"><h2>{{t .Lang "mkt.start_latest"}}</h2><a href="/admin/marketplace/listings" class="btn btn-sm btn-outline-secondary">{{t .Lang "mkt.start_all_listings"}}</a></div>
+                {{if .Listings}}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th scope="col">{{t .Lang "mkt.col_listing"}}</th><th scope="col">{{t .Lang "common.status"}}</th><th scope="col" class="text-end">{{t .Lang "mkt.col_price"}}</th><th scope="col" class="d-none d-md-table-cell">{{t .Lang "common.updated"}}</th></tr></thead>
+                        <tbody>
+                            {{range .Listings}}
+                            <tr>
+                                <td>{{if eq .Status "active"}}<a class="admin-row-title" href="/marketplace/listing/{{.Slug}}" target="_blank" rel="noopener">{{.Title}}</a>{{else}}<span class="admin-row-title">{{.Title}}</span>{{end}}{{if .SellerName}}<div class="small text-muted">{{.SellerName}}</div>{{end}}</td>
+                                <td>{{template "admin-marketplace-status" dict "Lang" $.Lang "Status" .Status}}</td>
+                                <td class="text-end text-nowrap">{{if le .PriceHUF 0}}{{t $.Lang "mkt.list_free"}}{{else}}{{.ListPriceFormatted}}{{end}}</td>
+                                <td class="text-nowrap text-muted d-none d-md-table-cell">{{adminDateTime .UpdatedAt}}</td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else}}<p class="card-body text-muted mb-0">{{t .Lang "mkt.start_no_listings"}}</p>{{end}}
+            </section>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead>
-                    <tr>
-                        <th>{{t .Lang "mkt.col_area"}}</th>
-                        <th>{{t .Lang "mkt.col_collection"}}</th>
-                    </tr>
-                    </thead>
-                    <tbody>
+
+        <div class="col-xl-4">
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "mkt.start_storage"}}</h2></div>
+                <ul class="admin-facts">
                     {{range $name, $collection := .Collections}}
-                    <tr>
-                        <td>{{$name}}</td>
-                        <td><code>{{$collection}}</code></td>
-                    </tr>
+                    <li><div><span>{{t $.Lang (print "mkt.coll_" (lower $name))}}</span><code>{{$collection}}</code></div></li>
                     {{end}}
-                    </tbody>
-                </table>
-            </div>
+                </ul>
+            </section>
         </div>
     </div>
 </div>

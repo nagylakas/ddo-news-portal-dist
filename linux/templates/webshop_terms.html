@@ -1,0 +1,22 @@
+{{define "webshop_terms"}}
+{{template "header" .}}
+{{template "module/hero" dict "Title" "Vásárlási feltételek" "Description" "" "Crumb" "WEBSHOP"}}
+<section class="module-page container-fluid px-4 px-lg-5 py-4">
+    <div class="row g-4">
+        {{template "webshop/sidebar" .}}
+        <main class="col-lg-9 col-xl-10">
+            {{if .OldTerms}}<div class="alert alert-warning">Ez egy korábbi változat. <a class="text-reset fw-semibold" href="/webshop/terms">A most érvényes feltételek</a></div>{{end}}
+            <p class="text-muted">{{.Legal.Version}}. változat, közzétéve: {{formatDate .Legal.CreatedAt}}{{with .Legal.PrivacyURL}} &middot; <a href="{{.}}">Adatkezelési tájékoztató</a>{{end}}</p>
+            <h2 class="h4">Az eladó adatai</h2>
+            <p style="white-space:pre-line">{{.Legal.Seller}}</p>
+            <h2 class="h4" id="elallas">Elállási tájékoztató</h2>
+            <p>Az elállási idő: <strong>{{.Legal.WithdrawalDays}} nap</strong> a termék átvételétől. Az elállást a <a href="/webshop/orders">rendeléseidnél</a> online is megteheted.</p>
+            <div class="article-content">{{.Legal.WithdrawalHTML}}</div>
+            {{with .Legal.ReturnAddress}}<h3 class="h6">A visszaküldés címe</h3><p style="white-space:pre-line">{{.}}</p>{{end}}
+            <h2 class="h4" id="aszf">Általános szerződési feltételek</h2>
+            <div class="article-content">{{.Legal.TermsHTML}}</div>
+        </main>
+    </div>
+</section>
+{{template "footer" .}}
+{{end}}

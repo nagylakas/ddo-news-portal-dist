@@ -1,53 +1,51 @@
 {{define "admin/security"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4">
-    {{template "admin-page-header" dict "Title" (t .Lang "sec.title") "Icon" "shield-shaded" "Subtitle" (t .Lang "sec.subtitle") "Actions" (list (dict "URL" "/admin/audit" "Label" (t .Lang "audit.title") "Icon" "shield-lock" "Class" "btn-outline-secondary btn-sm") (dict "URL" "/admin/audit/rules" "Label" (t .Lang "audit.rules_title") "Icon" "sliders2" "Class" "btn-outline-secondary btn-sm"))}}
+{{template "admin-header" (adminPage . "security")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.security") "Subtitle" (t .Lang "sec.subtitle")}}
 
     {{template "admin-flash" .}}
 
     {{if not .Enabled}}
-    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>{{t .Lang "sec.disabled"}}</div>
+    {{template "admin-empty" dict "Icon" "shield-x" "Title" (t .Lang "sec.disabled_title") "Text" (t .Lang "sec.disabled_text")}}
     {{else}}
 
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted small">{{t .Lang "sec.metric_active_bans"}}</div><div class="fs-3 fw-bold {{if .ActiveBans}}text-danger{{end}}">{{len .ActiveBans}}</div></div></div></div>
-        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted small">{{t .Lang "sec.metric_blocked"}}</div><div class="fs-3 fw-bold">{{.Metrics.BlockedRequests}}</div></div></div></div>
-        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted small">{{t .Lang "sec.metric_bans_created"}}</div><div class="fs-3 fw-bold">{{.Metrics.BansCreated}}</div></div></div></div>
-        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted small">{{t .Lang "sec.metric_db_errors"}}</div><div class="fs-3 fw-bold {{if gt .Metrics.MongoErrors 0}}text-warning{{end}}">{{.Metrics.MongoErrors}}</div></div></div></div>
+    <div class="admin-stats">
+        <div class="admin-stat{{if .ActiveBans}} is-bad{{end}}"><span>{{t .Lang "sec.metric_active_bans"}}</span><strong>{{len .ActiveBans}}</strong></div>
+        <div class="admin-stat"><span>{{t .Lang "sec.metric_blocked"}}</span><strong>{{.Metrics.BlockedRequests}}</strong><small>{{t .Lang "sec.since_start"}}</small></div>
+        <div class="admin-stat"><span>{{t .Lang "sec.metric_bans_created"}}</span><strong>{{.Metrics.BansCreated}}</strong><small>{{t .Lang "sec.since_start"}}</small></div>
+        <div class="admin-stat{{if gt .Metrics.MongoErrors 0}} is-warn{{end}}"><span>{{t .Lang "sec.metric_db_errors"}}</span><strong>{{.Metrics.MongoErrors}}</strong><small>{{t .Lang "sec.since_start"}}</small></div>
     </div>
-    <p class="text-muted small mt-n3 mb-4">{{t .Lang "sec.metric_hint"}}</p>
 
-    <div class="card border-0 shadow-sm mb-4" id="securityActiveBans">
-        <div class="card-header bg-white fw-semibold"><i class="bi bi-slash-circle me-2 text-danger"></i>{{t .Lang "sec.active_bans"}}</div>
+    <section class="card mb-3" id="securityActiveBans">
+        <div class="card-header"><h2>{{t .Lang "sec.active_bans"}}</h2></div>
         {{if .ActiveBans}}
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+                <thead>
                     <tr>
                         <th>{{t .Lang "sec.col_ip"}}</th>
                         <th>{{t .Lang "sec.col_reason"}}</th>
-                        <th class="text-nowrap">{{t .Lang "sec.col_created"}}</th>
-                        <th class="text-nowrap">{{t .Lang "sec.col_expires"}}</th>
+                        <th>{{t .Lang "sec.col_created"}}</th>
+                        <th>{{t .Lang "sec.col_expires"}}</th>
                         <th class="text-end">{{t .Lang "sec.col_blocked"}}</th>
-                        <th class="text-end"></th>
+                        <th><span class="visually-hidden">{{t .Lang "dash.col_actions"}}</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     {{range .ActiveBans}}
                     <tr>
-                        <td><code>{{.IP}}</code></td>
-                        <td>
-                            {{if .Manual}}<span class="badge bg-secondary me-1">{{t $.Lang "sec.manual"}}</span>{{else}}<span class="badge bg-warning text-dark me-1">{{t $.Lang "sec.automatic"}}</span>{{end}}
+                        <td><code class="admin-row-title">{{.IP}}</code></td>
+                        <td class="admin-col-name">
                             {{.Reason}}
-                            <div class="text-muted small">#{{.BanNumber}}{{if .CreatedBy}} · {{.CreatedBy}}{{end}}</div>
+                            <div class="admin-row-meta"><span>{{if .Manual}}{{t $.Lang "sec.manual"}}{{else}}{{t $.Lang "sec.automatic"}}{{end}}</span><span>#{{.BanNumber}}</span>{{if .CreatedBy}}<span>{{.CreatedBy}}</span>{{end}}</div>
                         </td>
-                        <td class="text-nowrap text-muted small">{{adminDateTime .CreatedAt}}</td>
-                        <td class="text-nowrap text-muted small">{{adminDateTime .ExpiresAt}}</td>
+                        <td class="text-nowrap text-muted">{{adminDateTime .CreatedAt}}</td>
+                        <td class="text-nowrap text-muted">{{adminDateTime .ExpiresAt}}</td>
                         <td class="text-end">{{.BlockedCount}}</td>
-                        <td class="text-end">
-                            <form action="/admin/security/bans/unblock/{{.ID.Hex}}" method="POST" class="d-inline" data-confirm="{{t $.Lang "sec.confirm_unban"}}">
-                                <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-unlock me-1"></i>{{t $.Lang "sec.unban"}}</button>
-                            </form>
+                        <td>
+                            <div class="admin-row-actions">
+                                <form action="/admin/security/bans/unblock/{{.ID.Hex}}" method="POST" data-confirm="{{t $.Lang "sec.confirm_unban"}}" data-confirm-ok="{{t $.Lang "sec.unban"}}"><button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="{{t $.Lang "sec.unban"}}: {{.IP}}"><i class="bi bi-unlock" aria-hidden="true"></i>{{t $.Lang "sec.unban"}}</button></form>
+                            </div>
                         </td>
                     </tr>
                     {{end}}
@@ -57,144 +55,102 @@
         {{else}}
         <div class="card-body text-muted">{{t .Lang "sec.no_active_bans"}}</div>
         {{end}}
-        <div class="card-footer bg-white">
-            <form action="/admin/security/bans" method="POST" class="row g-2 align-items-end">
-                <div class="col-12 col-md-3">
-                    <label class="form-label small mb-1" for="secBanIP">{{t .Lang "sec.col_ip"}}</label>
-                    <input type="text" class="form-control form-control-sm" id="secBanIP" name="ip" required placeholder="203.0.113.10">
+        <form action="/admin/security/bans" method="POST" class="card-footer py-3">
+            <h3 class="h6 fw-semibold">{{t .Lang "sec.ban_title"}}</h3>
+            <div class="row g-3 align-items-end">
+                <div class="col-sm-7 col-lg-3">
+                    <label class="form-label" for="secBanIP">{{t .Lang "sec.col_ip"}}</label>
+                    <input type="text" class="form-control" id="secBanIP" name="ip" required placeholder="203.0.113.10" autocomplete="off" aria-describedby="secBanHint">
                 </div>
-                <div class="col-6 col-md-2">
-                    <label class="form-label small mb-1" for="secBanHours">{{t .Lang "sec.hours"}}</label>
-                    <input type="number" class="form-control form-control-sm" id="secBanHours" name="hours" value="24" min="1" max="720">
+                <div class="col-sm-5 col-lg-2">
+                    <label class="form-label" for="secBanHours">{{t .Lang "sec.ban_hours"}}</label>
+                    <input type="number" class="form-control" id="secBanHours" name="hours" value="24" min="1" max="720">
                 </div>
-                <div class="col-12 col-md-5">
-                    <label class="form-label small mb-1" for="secBanReason">{{t .Lang "sec.col_reason"}}</label>
-                    <input type="text" class="form-control form-control-sm" id="secBanReason" name="reason" maxlength="200">
+                <div class="col-lg">
+                    <label class="form-label" for="secBanReason">{{t .Lang "sec.col_reason"}}</label>
+                    <input type="text" class="form-control" id="secBanReason" name="reason" maxlength="200">
                 </div>
-                <div class="col-12 col-md-2">
-                    <button type="submit" class="btn btn-sm btn-danger w-100"><i class="bi bi-slash-circle me-1"></i>{{t .Lang "sec.ban"}}</button>
+                <div class="col-lg-auto">
+                    <button type="submit" class="btn btn-outline-danger"><i class="bi bi-slash-circle" aria-hidden="true"></i>{{t .Lang "sec.ban"}}</button>
                 </div>
-            </form>
-            <div class="form-text">{{t .Lang "sec.ban_hint"}}</div>
-        </div>
-    </div>
+            </div>
+            <div class="form-text" id="secBanHint">{{t .Lang "sec.ban_hint"}}</div>
+        </form>
+    </section>
 
-    <div class="card border-0 shadow-sm mb-4" id="securityEvents">
-        <div class="card-header bg-white fw-semibold"><i class="bi bi-activity me-2 text-primary"></i>{{t .Lang "sec.events"}}</div>
+    <section class="card mb-3" id="securityEvents">
+        <div class="card-header"><h2>{{t .Lang "sec.events"}}</h2></div>
         {{if .Events}}
-        <div class="table-responsive" style="max-height:480px">
-            <table class="table table-sm table-hover align-middle mb-0">
-                <thead class="table-light">
+        <div class="table-responsive admin-scroll" tabindex="0" role="region" aria-label="{{t .Lang "sec.events"}}">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
                     <tr>
-                        <th class="text-nowrap">{{t .Lang "sec.col_last_seen"}}</th>
+                        <th>{{t .Lang "sec.col_request"}}</th>
                         <th>{{t .Lang "sec.col_ip"}}</th>
                         <th>{{t .Lang "sec.col_kind"}}</th>
-                        <th>{{t .Lang "sec.col_request"}}</th>
-                        <th class="text-end">{{t .Lang "sec.col_score"}}</th>
                         <th>{{t .Lang "sec.col_decision"}}</th>
+                        <th class="text-end">{{t .Lang "sec.col_score"}}</th>
                         <th class="text-end">{{t .Lang "sec.col_count"}}</th>
+                        <th>{{t .Lang "sec.col_last_seen"}}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {{range .Events}}
                     <tr>
-                        <td class="text-nowrap text-muted small">{{adminDateTime .LastSeenAt}}</td>
+                        <td class="admin-col-name"><code class="text-break"><span class="text-muted">{{.Method}}</span> {{truncate .Path 90}}</code></td>
                         <td><code>{{.IP}}</code></td>
                         <td>
-                            {{if eq .Kind "honeypot"}}<span class="badge bg-dark">honeypot</span>{{else}}<span class="badge bg-info text-dark">{{.Category}}</span>{{end}}
-                            {{with index $.RuleNames .RuleID}}<div class="text-muted small">{{.}}</div>{{end}}
+                            {{if eq .Kind "honeypot"}}{{t $.Lang "sec.kind_honeypot"}}{{else}}{{.Category}}{{end}}
+                            {{with index $.RuleNames .RuleID}}<div class="admin-row-meta"><span>{{.}}</span></div>{{end}}
                         </td>
-                        <td class="small"><code>{{.Method}}</code> <span class="text-break">{{truncate .Path 90}}</span></td>
-                        <td class="text-end text-nowrap">{{.Score}}{{if .TotalScore}} <span class="text-muted small">/ {{.TotalScore}}</span>{{end}}</td>
-                        <td>
-                            {{if eq .Decision "banned"}}<span class="badge bg-danger">{{t $.Lang "sec.decision_banned"}}</span>
-                            {{else if eq .Decision "ignored"}}<span class="badge bg-light text-dark border">{{t $.Lang "sec.decision_ignored"}}</span>
-                            {{else}}<span class="badge bg-secondary">{{t $.Lang "sec.decision_observed"}}</span>{{end}}
-                        </td>
+                        <td>{{if eq .Decision "banned"}}<span class="badge text-bg-danger">{{t $.Lang "sec.decision_banned"}}</span>{{else if eq .Decision "ignored"}}<span class="badge text-bg-secondary">{{t $.Lang "sec.decision_ignored"}}</span>{{else}}<span class="badge text-bg-info">{{t $.Lang "sec.decision_observed"}}</span>{{end}}</td>
+                        <td class="text-end text-nowrap">{{.Score}}{{if .TotalScore}} <span class="text-muted">/ {{.TotalScore}}</span>{{end}}</td>
                         <td class="text-end">{{.Count}}</td>
+                        <td class="text-nowrap text-muted">{{adminDateTime .LastSeenAt}}</td>
                     </tr>
                     {{end}}
                 </tbody>
             </table>
         </div>
-        <div class="card-footer bg-white text-muted small">{{t .Lang "sec.events_hint"}}</div>
+        <div class="card-footer form-text mt-0">{{t .Lang "sec.events_hint"}}</div>
         {{else}}
         <div class="card-body text-muted">{{t .Lang "sec.no_events"}}</div>
         {{end}}
-    </div>
+    </section>
 
-    <div class="row g-4 mb-4">
-        <div class="col-12 col-xl-5">
-            <div class="card border-0 shadow-sm h-100" id="securityAllowlist">
-                <div class="card-header bg-white fw-semibold"><i class="bi bi-check2-circle me-2 text-success"></i>{{t .Lang "sec.allowlist"}}</div>
-                {{if .Allowlist}}
-                <div class="table-responsive">
-                    <table class="table table-sm align-middle mb-0">
-                        <tbody>
-                            {{range .Allowlist}}
-                            <tr>
-                                <td><code>{{.CIDR}}</code>{{if .Reason}}<div class="text-muted small">{{.Reason}}</div>{{end}}</td>
-                                <td class="text-muted small text-nowrap">{{adminDateTime .CreatedAt}}{{if .CreatedBy}}<div>{{.CreatedBy}}</div>{{end}}</td>
-                                <td class="text-end">
-                                    <form action="/admin/security/allowlist/delete/{{.ID.Hex}}" method="POST" class="d-inline" data-confirm="{{t $.Lang "sec.confirm_allow_delete"}}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="{{t $.Lang "common.delete"}}"><i class="bi bi-trash"></i></button>
-                                    </form>
-                                </td>
-                            </tr>
-                            {{end}}
-                        </tbody>
-                    </table>
-                </div>
-                {{else}}
-                <div class="card-body text-muted">{{t .Lang "sec.no_allowlist"}}</div>
-                {{end}}
-                <div class="card-footer bg-white">
-                    <form action="/admin/security/allowlist" method="POST" class="row g-2 align-items-end">
-                        <div class="col-12 col-md-5">
-                            <label class="form-label small mb-1" for="secAllowCIDR">{{t .Lang "sec.cidr"}}</label>
-                            <input type="text" class="form-control form-control-sm" id="secAllowCIDR" name="cidr" required placeholder="198.51.100.0/24">
-                        </div>
-                        <div class="col-12 col-md-5">
-                            <label class="form-label small mb-1" for="secAllowReason">{{t .Lang "sec.col_reason"}}</label>
-                            <input type="text" class="form-control form-control-sm" id="secAllowReason" name="reason" maxlength="200">
-                        </div>
-                        <div class="col-12 col-md-2">
-                            <button type="submit" class="btn btn-sm btn-primary w-100" title="{{t .Lang "sec.allow_add"}}"><i class="bi bi-plus-lg"></i></button>
-                        </div>
-                    </form>
-                    <div class="form-text">{{t .Lang "sec.allow_hint"}}</div>
-                </div>
-            </div>
-        </div>
+    <div class="row g-3 mb-3">
         <div class="col-12 col-xl-7">
-            <div class="card border-0 shadow-sm h-100" id="securityRules">
-                <div class="card-header bg-white fw-semibold"><i class="bi bi-funnel me-2 text-primary"></i>{{t .Lang "sec.rules"}}</div>
+            <section class="card h-100" id="securityRules">
+                <div class="card-header"><h2>{{t .Lang "sec.rules"}}</h2></div>
                 {{if .Rules}}
                 <div class="table-responsive">
-                    <table class="table table-sm align-middle mb-0">
-                        <thead class="table-light">
+                    <table class="table align-middle mb-0">
+                        <thead>
                             <tr>
                                 <th>{{t .Lang "common.name"}}</th>
                                 <th>{{t .Lang "sec.col_targets"}}</th>
                                 <th class="text-end">{{t .Lang "sec.col_score"}}</th>
-                                <th class="text-end">{{t .Lang "common.status"}}</th>
+                                <th>{{t .Lang "common.status"}}</th>
+                                <th><span class="visually-hidden">{{t .Lang "dash.col_actions"}}</span></th>
                             </tr>
                         </thead>
                         <tbody>
                             {{range .Rules}}
                             <tr>
-                                <td><div class="fw-semibold">{{.Name}}</div><div class="text-muted small">{{.Category}} · {{.Severity}} · v{{.Version}}</div></td>
-                                <td class="small">{{join .Targets ", "}}</td>
+                                <td>
+                                    <span class="admin-row-title">{{.Name}}</span>
+                                    <div class="admin-row-meta"><span>{{.Category}}</span>{{if .Severity}}<span>{{if eq .Severity "low"}}{{t $.Lang "sec.sev_low"}}{{else if eq .Severity "medium"}}{{t $.Lang "sec.sev_medium"}}{{else if eq .Severity "high"}}{{t $.Lang "sec.sev_high"}}{{else if eq .Severity "critical"}}{{t $.Lang "sec.sev_critical"}}{{else}}{{.Severity}}{{end}}</span>{{end}}<span>v{{.Version}}</span></div>
+                                </td>
+                                <td>{{range $i, $target := .Targets}}{{if $i}}, {{end}}{{t $.Lang (printf "sec.target_%s" $target)}}{{end}}</td>
                                 <td class="text-end">{{.Score}}</td>
-                                <td class="text-end">
-                                    <form action="/admin/security/rules/toggle/{{.ID.Hex}}" method="POST" class="d-inline">
-                                        <input type="hidden" name="enabled" value="{{if .Enabled}}false{{else}}true{{end}}">
-                                        {{if .Enabled}}
-                                        <button type="submit" class="btn btn-sm btn-success" title="{{t $.Lang "sec.rule_disable"}}"><i class="bi bi-toggle-on me-1"></i>{{t $.Lang "common.active"}}</button>
-                                        {{else}}
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="{{t $.Lang "sec.rule_enable"}}"><i class="bi bi-toggle-off me-1"></i>{{t $.Lang "common.inactive"}}</button>
-                                        {{end}}
-                                    </form>
+                                <td>{{if .Enabled}}<span class="badge text-bg-success">{{t $.Lang "common.active"}}</span>{{else}}<span class="badge text-bg-secondary">{{t $.Lang "common.inactive"}}</span>{{end}}</td>
+                                <td>
+                                    <div class="admin-row-actions">
+                                        <form action="/admin/security/rules/toggle/{{.ID.Hex}}" method="POST">
+                                            <input type="hidden" name="enabled" value="{{if .Enabled}}false{{else}}true{{end}}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="{{if .Enabled}}{{t $.Lang "sec.rule_disable"}}{{else}}{{t $.Lang "sec.rule_enable"}}{{end}}: {{.Name}}">{{if .Enabled}}{{t $.Lang "sec.turn_off"}}{{else}}{{t $.Lang "sec.turn_on"}}{{end}}</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                             {{end}}
@@ -204,57 +160,94 @@
                 {{else}}
                 <div class="card-body text-muted">{{t .Lang "sec.no_rules"}}</div>
                 {{end}}
-                <div class="card-footer bg-white text-muted small">{{t .Lang "sec.rules_hint"}}</div>
-            </div>
+                <div class="card-footer form-text mt-auto">{{t .Lang "sec.rules_hint"}}</div>
+            </section>
+        </div>
+        <div class="col-12 col-xl-5">
+            <section class="card h-100" id="securityAllowlist">
+                <div class="card-header"><h2>{{t .Lang "sec.allowlist"}}</h2></div>
+                {{if .Allowlist}}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="visually-hidden"><tr><th>{{t .Lang "sec.cidr"}}</th><th>{{t .Lang "dash.col_actions"}}</th></tr></thead>
+                        <tbody>
+                            {{range .Allowlist}}
+                            <tr>
+                                <td>
+                                    <code class="admin-row-title">{{.CIDR}}</code>{{if .Reason}} <span class="ms-1">{{.Reason}}</span>{{end}}
+                                    <div class="admin-row-meta"><span>{{adminDateTime .CreatedAt}}</span>{{if .CreatedBy}}<span>{{.CreatedBy}}</span>{{end}}</div>
+                                </td>
+                                <td>
+                                    <div class="admin-row-actions">
+                                        <form action="/admin/security/allowlist/delete/{{.ID.Hex}}" method="POST" data-confirm="{{t $.Lang "sec.confirm_allow_delete"}}"><button type="submit" class="btn btn-sm btn-outline-danger" title="{{t $.Lang "common.delete"}}" aria-label="{{t $.Lang "common.delete"}}: {{.CIDR}}"><i class="bi bi-trash" aria-hidden="true"></i></button></form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else}}
+                <div class="card-body text-muted">{{t .Lang "sec.no_allowlist"}}</div>
+                {{end}}
+                <form action="/admin/security/allowlist" method="POST" class="card-footer py-3 mt-auto">
+                    <h3 class="h6 fw-semibold">{{t .Lang "sec.allow_add"}}</h3>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-sm">
+                            <label class="form-label" for="secAllowCIDR">{{t .Lang "sec.cidr"}}</label>
+                            <input type="text" class="form-control" id="secAllowCIDR" name="cidr" required placeholder="198.51.100.0/24" autocomplete="off" aria-describedby="secAllowHint">
+                        </div>
+                        <div class="col-sm">
+                            <label class="form-label" for="secAllowReason">{{t .Lang "sec.col_reason"}}</label>
+                            <input type="text" class="form-control" id="secAllowReason" name="reason" maxlength="200">
+                        </div>
+                        <div class="col-sm-auto"><button type="submit" class="btn btn-outline-primary">{{t .Lang "sec.allow_add_btn"}}</button></div>
+                    </div>
+                    <div class="form-text" id="secAllowHint">{{t .Lang "sec.allow_hint"}}</div>
+                </form>
+            </section>
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-white fw-semibold"><i class="bi bi-bug me-2 text-secondary"></i>{{t .Lang "sec.honeypots"}}</div>
+    <section class="card">
+        <div class="card-header"><h2>{{t .Lang "sec.honeypots"}}</h2></div>
         <div class="card-body">
-            <p class="text-muted small mb-2">{{t .Lang "sec.honeypots_hint"}}</p>
-            {{range .HoneypotPaths}}<code class="me-2 d-inline-block mb-1">{{.}}</code>{{end}}
+            <p class="text-muted">{{t .Lang "sec.honeypots_hint"}}</p>
+            <ul class="admin-code-list">{{range .HoneypotPaths}}<li><code>{{.}}</code></li>{{end}}</ul>
         </div>
-    </div>
+    </section>
 
     {{if .PastBans}}
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-white fw-semibold"><i class="bi bi-clock-history me-2 text-secondary"></i>{{t .Lang "sec.past_bans"}}</div>
+    <section class="card mt-3">
+        <div class="card-header"><h2>{{t .Lang "sec.past_bans"}}</h2></div>
         <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0">
-                <thead class="table-light">
+            <table class="table align-middle mb-0">
+                <thead>
                     <tr>
                         <th>{{t .Lang "sec.col_ip"}}</th>
                         <th>{{t .Lang "sec.col_reason"}}</th>
-                        <th class="text-nowrap">{{t .Lang "sec.col_created"}}</th>
-                        <th class="text-nowrap">{{t .Lang "sec.col_ended"}}</th>
+                        <th>{{t .Lang "sec.col_created"}}</th>
+                        <th>{{t .Lang "sec.col_ended"}}</th>
                         <th class="text-end">{{t .Lang "sec.col_blocked"}}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {{range .PastBans}}
                     <tr>
-                        <td><code>{{.IP}}</code></td>
-                        <td>{{if .Manual}}<span class="badge bg-secondary me-1">{{t $.Lang "sec.manual"}}</span>{{end}}{{.Reason}}</td>
-                        <td class="text-nowrap text-muted small">{{adminDateTime .CreatedAt}}</td>
-                        <td class="text-nowrap text-muted small">{{if .UnblockedAt}}{{adminDateTime .UnblockedAt}} <span class="badge bg-success">{{t $.Lang "sec.lifted"}}</span>{{if .UnblockedBy}} {{.UnblockedBy}}{{end}}{{else}}{{adminDateTime .ExpiresAt}}{{end}}</td>
+                        <td><code class="admin-row-title">{{.IP}}</code></td>
+                        <td class="admin-col-name">{{.Reason}}<div class="admin-row-meta"><span>{{if .Manual}}{{t $.Lang "sec.manual"}}{{else}}{{t $.Lang "sec.automatic"}}{{end}}</span></div></td>
+                        <td class="text-nowrap text-muted">{{adminDateTime .CreatedAt}}</td>
+                        <td class="text-nowrap text-muted">{{if .UnblockedAt}}{{adminDateTime .UnblockedAt}}<div class="admin-row-meta"><span>{{t $.Lang "sec.lifted"}}</span>{{if .UnblockedBy}}<span>{{.UnblockedBy}}</span>{{end}}</div>{{else}}{{adminDateTime .ExpiresAt}}{{end}}</td>
                         <td class="text-end">{{.BlockedCount}}</td>
                     </tr>
                     {{end}}
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
     {{end}}
 
     {{end}}
 </div>
-<script>
-document.querySelectorAll('form[data-confirm]').forEach(function (form) {
-    form.addEventListener('submit', function (e) {
-        if (!window.confirm(form.getAttribute('data-confirm'))) { e.preventDefault(); }
-    });
-});
-</script>
 {{template "admin-footer" .}}
 {{end}}

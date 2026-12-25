@@ -1,67 +1,65 @@
 {{define "admin/navigation_form"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="mb-0 fw-bold">
-            <i class="bi bi-list-nested me-2 text-primary"></i>{{if .Item.ID.IsZero}}{{t .Lang "navmenu.create_title"}}{{else}}{{t .Lang "navmenu.edit_title"}}{{end}}
-        </h4>
-        <a href="/admin/navigation" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i>{{t .Lang "common.back"}}
-        </a>
-    </div>
-
+{{$new := .Item.ID.IsZero}}
+{{template "admin-header" (adminPage . "navigation" (or .SavedLabel (and (not $new) .Item.Label) (t .Lang "navmenu.create_title")))}}
+<div class="admin-page admin-page--narrow">
+    {{template "admin-page-header" dict "Title" (or (and $new (t .Lang "navmenu.create_title")) (t .Lang "navmenu.edit_title"))}}
     {{template "admin-flash" .}}
 
-    <div class="row">
-        <div class="col-lg-7 col-xl-6">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <form method="POST" action="{{if .Item.ID.IsZero}}/admin/navigation/create{{else}}/admin/navigation/edit/{{.Item.ID.Hex}}{{end}}">
-                        <input type="hidden" name="kind" value="{{if .Item.Kind}}{{.Item.Kind}}{{else}}link{{end}}">
-                        <input type="hidden" name="module" value="{{.Item.Module}}">
-
-                        <div class="mb-3">
-                            <label for="label" class="form-label fw-semibold">{{t .Lang "navmenu.field_label"}}</label>
-                            <input type="text" class="form-control" id="label" name="label" value="{{.Item.Label}}" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="display_order" class="form-label fw-semibold">{{t .Lang "navmenu.field_order"}}</label>
-                            <input type="number" class="form-control" id="display_order" name="display_order" value="{{.Item.DisplayOrder}}">
-                        </div>
-
-                        {{if .Item.IsBuiltIn}}
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">{{t .Lang "navmenu.field_kind"}}</label>
-                            <input type="text" class="form-control" value="{{if eq .Item.Kind "webshop-categories"}}webshop-categories (Webshop kategória lenyíló){{else if .Item.Module}}{{.Item.Kind}} / {{.Item.Module}}{{else}}{{.Item.Kind}}{{end}}" disabled>
-                        </div>
-                        {{else}}
-                        <div class="mb-3">
-                            <label for="url" class="form-label fw-semibold">{{t .Lang "navmenu.field_url"}}</label>
-                            <input type="text" class="form-control" id="url" name="url" value="{{.Item.URL}}" placeholder="/oldal vagy https://example.com" required>
-                        </div>
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" role="switch" id="open_in_new_tab" name="open_in_new_tab" {{if .Item.OpenInNewTab}}checked{{end}}>
-                            <label class="form-check-label" for="open_in_new_tab">{{t .Lang "navmenu.field_new_tab"}}</label>
-                        </div>
-                        {{end}}
-
-                        <div class="form-check form-switch mb-4">
-                            <input class="form-check-input" type="checkbox" role="switch" id="enabled" name="enabled" {{if .Item.Enabled}}checked{{end}}>
-                            <label class="form-check-label" for="enabled">{{t .Lang "navmenu.field_enabled"}}</label>
-                        </div>
-
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-check-lg me-1"></i>{{t .Lang "common.save"}}
-                            </button>
-                            <a href="/admin/navigation" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
-                        </div>
-                    </form>
+    <form method="POST" action="{{if $new}}/admin/navigation/create{{else}}/admin/navigation/edit/{{.Item.ID.Hex}}{{end}}" data-unsaved-guard{{if .Unsaved}} data-unsaved="true"{{end}}>
+        <input type="hidden" name="kind" value="{{if .Item.Kind}}{{.Item.Kind}}{{else}}link{{end}}">
+        <input type="hidden" name="module" value="{{.Item.Module}}">
+        <div class="card"><div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label for="label" class="form-label">{{t .Lang "navmenu.field_label"}} <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="label" name="label" value="{{.Item.Label}}" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="display_order" class="form-label">{{t .Lang "navmenu.field_order"}}</label>
+                    <input type="number" class="form-control" id="display_order" name="display_order" value="{{.Item.DisplayOrder}}">
+                    <div class="form-text">{{t .Lang "navmenu.order_hint"}}</div>
+                </div>
+                {{if .Item.IsBuiltIn}}
+                <div class="col-12">
+                    <label for="kind_name" class="form-label">{{t .Lang "navmenu.col_target"}}</label>
+                    <input type="text" class="form-control" id="kind_name" value="{{template "admin/navigation-kind" dict "Lang" .Lang "Item" .Item}}" disabled>
+                    <div class="form-text">{{t .Lang "navmenu.builtin_hint"}}</div>
+                </div>
+                {{else}}
+                <div class="col-12">
+                    <label for="url" class="form-label">{{t .Lang "navmenu.field_url"}} <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="url" name="url" value="{{.Item.URL}}" placeholder="/category/tech" required>
+                    <div class="form-text">{{t .Lang "navmenu.url_hint"}}</div>
+                </div>
+                {{end}}
+                <div class="col-12">
+                    {{if not .Item.IsBuiltIn}}
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="open_in_new_tab" name="open_in_new_tab" {{if .Item.OpenInNewTab}}checked{{end}}>
+                        <label class="form-check-label" for="open_in_new_tab">{{t .Lang "navmenu.field_new_tab"}}</label>
+                    </div>
+                    {{end}}
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="enabled" name="enabled" {{if .Item.Enabled}}checked{{end}}>
+                        <label class="form-check-label" for="enabled">{{t .Lang "navmenu.field_enabled"}}</label>
+                    </div>
                 </div>
             </div>
+        </div></div>
+        <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary">{{if $new}}{{t .Lang "navmenu.create_title"}}{{else}}{{t .Lang "common.save_changes"}}{{end}}</button>
+            <a href="/admin/navigation" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
         </div>
-    </div>
+    </form>
+    {{if not (or $new .Item.IsBuiltIn)}}
+    <section class="admin-danger">
+        <div>
+            <h2>{{t .Lang "navmenu.delete_title"}}</h2>
+            <p>{{t .Lang "navmenu.delete_text"}}</p>
+        </div>
+        <form action="/admin/navigation/delete/{{.Item.ID.Hex}}" method="POST" data-confirm="{{t .Lang "navmenu.confirm_delete"}}"><button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>{{t .Lang "common.delete"}}</button></form>
+    </section>
+    {{end}}
 </div>
 {{template "admin-footer" .}}
 {{end}}

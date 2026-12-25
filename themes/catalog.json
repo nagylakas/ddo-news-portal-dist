@@ -24,6 +24,20 @@
       "sha256": "b34a1f2668461e35acaa2b1a98c5dea44fb6dbe6d487ef3b71209021f0e744e8"
     },
     {
+      "id": "aurora",
+      "version": "1.3.0",
+      "name": "Aurora",
+      "description": "Reference theme: soft rounded cards, airy spacing and a translucent navbar, in a light and a deep-slate dark scheme the reader can switch between. Corner radius, shadow strength, page tint and navbar colour are adjustable in the customizer. It reuses the colours and logo of the active icon pack. With the webshop module enabled the shop gets the look too: soft product cards with a tinted price pill, an airy product page and a translucent checkout. With the forum module enabled the forum follows: soft category rows with round icons and airy reply cards with a ringed avatar.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-aurora-1.3.0.zip",
+      "sha256": "dc34c7d2a5152a1b607c7bea33bfdc16abf227e889ac62d6e02efd6ef3dcc121"
+    },
+    {
       "id": "boxutca",
       "version": "1.0.0",
       "name": "Boxutca",
@@ -33,6 +47,20 @@
       "modules": [],
       "asset": "theme-boxutca-1.0.0.zip",
       "sha256": "00d41579f41c08414ef25ddce4bc2081803d685c1fff651cca44179d35079a6f"
+    },
+    {
+      "id": "boxutca",
+      "version": "1.2.0",
+      "name": "Boxutca",
+      "description": "Motorsport look for F1, WEC, rally and MotoGP news: bold condensed, slanted uppercase headlines, a racing-livery band along the navbar and across the top of every card, chequered-flag accents on the section headers and the footer, red-and-white kerb dividers, and timing-tower lists where the most-read stories line up like a live timing screen with position blocks and purple, green and yellow sector marks. A carbon-fibre \"night race\" dark scheme and a white-and-asphalt \"paddock\" light scheme; livery colour, chequered accents, heading slant, carbon texture strength and kerb dividers are adjustable. With the webshop module enabled the shop gets the look too: product cards with start numbers and a slanted price plate, a pit-board data sheet, a timing-tower cart and a checkout behind the chequered flag. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: a pit wall where the categories are timing rows and every post is a team radio message.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-boxutca-1.2.0.zip",
+      "sha256": "32510aa0b9f4aa168744aadba8f7d45e1eb1fd40817af62db9d9f7f1ba16b9b2"
     },
     {
       "id": "framerate",
@@ -46,6 +74,20 @@
       "sha256": "3b705dd2a86b1b9a82fa3d5b78838340ddae376e41102e5d6bf3b7611459c477"
     },
     {
+      "id": "framerate",
+      "version": "1.2.0",
+      "name": "Framerate",
+      "description": "PC gaming and hardware theme built like a windowed gaming rig: graphite tempered-glass panels with brushed-metal hairlines and corner thumbscrews, an RGB light strip that glows along the navbar, the cards and the footer and sweeps through the spectrum, and an in-game overlay feel: HUD corner brackets on the hero pictures, a FRAPS-style yellow counter for the reading time, benchmark bars under the most-read list, spec-sheet styled article tables, keyboard-keycap tags and pagination, and a faint motherboard trace pattern on the listing headers. A dark graphite build and a white build (silver case, soft RGB); RGB mode (sweep, static rainbow, icon pack colour or off), RGB brightness, panel material (glass, matte, carbon), keycap tags and HUD elements are adjustable, and every animation stops under reduced motion. With the webshop module enabled the shop gets the look too: inventory-slot product cards with a lit edge and an on-screen price counter, a hardware-monitor data sheet and keycap variant buttons. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: a server browser for the topics and an in-game chat log for the replies.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-framerate-1.2.0.zip",
+      "sha256": "fa00dc762573b2e080da39c75d4bdc09dd4d33c82283f0fe834e8139641c8b0b"
+    },
+    {
       "id": "hutokor",
       "version": "1.0.0",
       "name": "Hűtőkör",
@@ -55,6 +97,20 @@
       "modules": [],
       "asset": "theme-hutokor-1.0.0.zip",
       "sha256": "d0aeaed27fbeba351a28697fe1dab3382bf26daf15b10884edf05f562fcd6050"
+    },
+    {
+      "id": "hutokor",
+      "version": "1.2.0",
+      "name": "Hűtőkör",
+      "description": "PC modding theme built like a custom water-cooling loop: a hot-pink to magenta-violet coolant flows slowly through glossy hard-line tubes that run under the navbar, along every section header and across the top of the footer, with tiny bubbles riding the flow, and glossy liquid drips hang from the navbar edge like a freshly poured paint job. Section headers start with chrome compression fittings, the home hero looks into a reservoir with coolant and rising bubbles at the bottom, the most-read list is a row of reservoir tubes with falling fill levels, the table of contents is a distribution plate with ports, list bullets are droplets, category labels drip, and the footer is a radiator with an AIO pump-head clock. Dark tinted-acrylic panels for the default \"lights off, RGB on\" build and a white build with silver surfaces, the navbar and footer staying dark in both so a white wordmark always reads. Coolant colour (pink-violet, icon pack colour, UV green or cyan), drips, flow speed, tube style (hard-line, soft tubing or sleeved cable) and panel material (tempered glass, acrylic or brushed aluminium) are adjustable, and every animation stops under reduced motion. With the webshop module enabled the shop gets the look too: products in reservoir tanks whose coolant rises on hover, a glossy price pill and a checkout fed by a tube. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: every reply is a fitting on one glowing coolant tube.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-hutokor-1.2.0.zip",
+      "sha256": "a317aa312472eca5e2db3c4a288ce05218c2446a563f853a9ca3c4417e3ea4d7"
     },
     {
       "id": "kepes",
@@ -79,6 +135,20 @@
       "sha256": "638c49e988f20fe281d3927ed9083647151918b1e8a4646848064e7063e3c90c"
     },
     {
+      "id": "kepes",
+      "version": "1.3.0",
+      "name": "Képes",
+      "description": "Photo-first look for image and video-heavy portals: a large inset hero, a masonry-like mosaic of big image cards with the headline set on a gradient, minimal chrome, generous whitespace and rounded corners. Stories without a picture become typographic cards on a tint of their category colour. A calm light scheme and a dramatic near-black dark scheme. Accent colour, logo and icons come from the active icon pack. With the webshop module enabled the shop gets the look too: full-picture product tiles with the name and the price set on a gradient and one wide tile in every seven. With the forum module enabled the forum follows: categories as big colour tiles and replies as roomy cards with a portrait.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-kepes-1.3.0.zip",
+      "sha256": "75a83d1f90688ded43786b09fb1b2992a32a75d8419f58619ac274948ccc3628"
+    },
+    {
       "id": "kontraszt",
       "version": "1.0.0",
       "name": "Kontraszt",
@@ -101,6 +171,20 @@
       "sha256": "41021502c5f2be434f51ee84d4c264d924f63a3f5708d2aae7af7b9e3e39fdaf"
     },
     {
+      "id": "kontraszt",
+      "version": "1.3.0",
+      "name": "Kontraszt",
+      "description": "Accessibility theme aiming at WCAG AAA: at least 7:1 text contrast, underlined links everywhere, thick 3 px focus rings, larger type, 44 px tap targets, clear card borders and no motion at all. Titles never sit directly on images, they get a solid band. The icon pack colour is used only for decorative borders and stripes. Black-on-white and white-on-black schemes. With the webshop module enabled the shop gets the look too: solid price bands, stock state always written out, large tap targets and buttons in the text colours. With the forum module enabled the forum follows: solid bands, thick borders and underlined titles at AAA contrast.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-kontraszt-1.3.0.zip",
+      "sha256": "fe3a198c0e38d4a62dd476d2cfa1b70182e68f2a7576dc81c52bdffcae5541ce"
+    },
+    {
       "id": "kozmosz",
       "version": "1.0.0",
       "name": "Kozmosz",
@@ -110,6 +194,20 @@
       "modules": [],
       "asset": "theme-kozmosz-1.0.0.zip",
       "sha256": "7ceec520285e3d322fbacadb63d8190dd19b14f596400e39db0ff6c206a39476"
+    },
+    {
+      "id": "kozmosz",
+      "version": "1.2.0",
+      "name": "Kozmosz",
+      "description": "Deep-space look for space exploration and astronomy portals: a near-black indigo sky with a softly twinkling starfield and faint nebula glows behind translucent observation-panel cards with viewfinder corner brackets, plus a pale star-atlas light scheme printed on paper with fine coordinate-grid lines and ink constellations. Mission-control details everywhere: monospace telemetry labels (numbered observation and sector tags, coordinate-style datelines, UTC timestamps), thin orbital rings with a planet around the section headings, crisp hairline borders, a planet-limb glow over the footer and a glowing accent taken from the icon pack. Starfield density, nebula hue, panel corners, telemetry labels and the star-chart grid strength are adjustable; the twinkle stops under reduced motion. With the webshop module enabled the shop gets the look too: numbered cargo modules seen through a docking porthole, instrument-panel data sheets and a launch-manifest checkout. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: topics on an observation log and authors orbited by their own satellite.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-kozmosz-1.2.0.zip",
+      "sha256": "93a6b418e6d233896c61d8818401d2233410af4907f28be898f0c8b721a38b7e"
     },
     {
       "id": "meridian",
@@ -134,6 +232,20 @@
       "sha256": "22ea036c0829caa4792e1c29fbd770f2f0e56bf5f278b13fd517d824f5e6a91b"
     },
     {
+      "id": "meridian",
+      "version": "1.3.0",
+      "name": "Meridian",
+      "description": "Editorial print-magazine look: warm paper background, serif headlines, hairline rules, drop caps and an ink-black frame, plus a \"night print\" dark scheme (deep warm charcoal paper, cream ink) the reader can switch to. Headline typeface, drop cap and rule strength are adjustable in the customizer. Accent colour, logo and icons come from the active icon pack. With the webshop module enabled the shop gets the look too: catalogue plates with numbered captions and hairline column rules, and a double-ruled order form. With the forum module enabled the forum follows: letters to the editor with the writer in the margin and an initial on the opening letter.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-meridian-1.3.0.zip",
+      "sha256": "15ca18cee22f06fb4db85da8b3e4c309a478830282baadff5fd0a3c38cd22bb4"
+    },
+    {
       "id": "muhely",
       "version": "1.0.0",
       "name": "Műhely",
@@ -145,6 +257,20 @@
       ],
       "asset": "theme-muhely-1.0.0.zip",
       "sha256": "1ae7ac5c2df854270771433197bc714b5d6447bf112409b9bcdce3c1607c43d5"
+    },
+    {
+      "id": "muhely",
+      "version": "1.1.0",
+      "name": "Műhely",
+      "description": "PC specialist shop and service-centre theme: a bright, trustworthy computer store mixed with a repair bench. Candy pink leads (made for a pink logo), with graphite ink and electric cyan, lime and amber as the workshop's status colours. A scrolling deals-style ticker of the newest headlines runs under the navbar, category labels are price tags with a punched hole and a shine sweep and carry a service-ticket LED that cycles received, diagnosing, repairing and ready, listing rows are perforated service tickets with mono ticket numbers, cards lift and glow like products on a shelf, section headers start with a Torx screw head and a run of ribbon cable, the reading progress is a four-colour status bar along the navbar, article tables are spec sheets, the table of contents is a technician's checklist, blockquotes are amber workshop notes and the footer is an anti-static workbench mat with rulers and an LCD clock. The listing headers carry PCB traces with travelling signal pulses. With the webshop module enabled the shop is restyled too: shelf-style product cards with price tags and pulsing in-stock LEDs, a spec-sheet product page, a receipt-like cart and service-ticket orders. A bright shop (light) and a night workshop (dark) scheme; accent colour (DW pink, icon pack colour, cyan, lime or amber), animation level, background pattern (PCB traces, anti-static grid or none), card style, corner radius, price-tag style, the ticker and density are adjustable, and every animation stops under reduced motion. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: categories are parts drawers, topics are job tickets with a status LED and replies are worksheets.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-muhely-1.1.0.zip",
+      "sha256": "6a8f72b75bcdb0d5213898e464ec80dbe36fca6bf8d50fdc600b04deb348f74b"
     },
     {
       "id": "napilap",
@@ -167,6 +293,20 @@
       "modules": [],
       "asset": "theme-napilap-1.1.0.zip",
       "sha256": "204c7012f15ba46d75c64e121c046df1856e0242c2fd06c30c117a322948a887"
+    },
+    {
+      "id": "napilap",
+      "version": "1.3.0",
+      "name": "Napilap",
+      "description": "Broadsheet daily-newspaper front page: a serif nameplate with a date line, a dense multi-column grid separated by thin column rules, a two-column lead story, text-first secondary stories with small thumbnails and a headlines-only briefs column. Off-white newsprint by day, a dark night edition by night. Accent colour, logo and icons come from the active icon pack. With the webshop module enabled the shop gets the look too: classified-advertisement product boxes with black price bars and a cut-out order coupon. With the forum module enabled the forum follows: the readers' page, with topics in ruled columns and replies as signed letters.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-napilap-1.3.0.zip",
+      "sha256": "477de9901dacee8ed4e9e468a5dce2322632465926c5bfe09959f4684e5fedc5"
     },
     {
       "id": "nexus",
@@ -213,6 +353,20 @@
       "sha256": "e50ff6d016b2c688ab0a399dac442aba33280969f8edb5686813de7569399dd3"
     },
     {
+      "id": "nexus",
+      "version": "1.3.0",
+      "name": "Nexus",
+      "description": "Modern gaming-media look: near-black navy surfaces, rounded bento cards with hairline borders, eyebrow labels, a scrolling live ticker, a numbered top-5 list and an accent taken from your icon pack. Ships its own home page layout, including the reader's personal \"For you\" block. Dark colour scheme. Card corners, ticker speed and the ambient accent glow are adjustable. With the webshop module enabled the shop gets the look too: a bento product grid with a wide spotlight tile, a tiled data sheet and a glowing checkout. With the forum module enabled the forum follows: a bento wall of categories with a wide spotlight tile and a reply counter on every topic card.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-nexus-1.3.0.zip",
+      "sha256": "77d31116b6d2b7256668add45d7c973f4407c49b9a9acff6e9ea069dff68faf7"
+    },
+    {
       "id": "nexus-light",
       "version": "1.0.0",
       "name": "Nexus Light",
@@ -222,6 +376,21 @@
       "modules": [],
       "asset": "theme-nexus-light-1.0.0.zip",
       "sha256": "948cc7ab36fb291a40fc5da03b31586f9e0e3919fe8b4d500e09677abd7ad1b5",
+      "extends": "nexus"
+    },
+    {
+      "id": "nexus-light",
+      "version": "1.2.0",
+      "name": "Nexus Light",
+      "description": "The Nexus bento layout in daylight: cool off-white canvas, white cards with soft shadows instead of glows, a light live ticker and a deep navy frame that keeps every logo readable. Inherits the Nexus home page and card templates; readers can switch to the original dark Nexus palette. With the webshop module enabled the shop gets the look too: the Nexus bento product grid on white, with a dark spotlight tile and a dark total bar. With the forum module enabled the forum follows: white bento tiles with the spotlight category and the topic header on deep navy.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-nexus-light-1.2.0.zip",
+      "sha256": "312383cd295f1f223ae19a1c5932848aaf7b5fde5b3024a206f8349b4b114e84",
       "extends": "nexus"
     },
     {
@@ -247,6 +416,20 @@
       "sha256": "00f92fafb1d2336ec7fb6627f3acb8399a5c4ed3b2d720ca8d4e09931fbc3582"
     },
     {
+      "id": "overdrive",
+      "version": "1.3.0",
+      "name": "Overdrive",
+      "description": "Modern dark gaming theme: deep navy surfaces, a glowing accent taken from your icon pack, angled corners, a flowing gradient rail and subtle motion (staggered reveals, hover glow, shimmer buttons, reading progress bar). All animation respects reduced-motion. Glow strength, the angled corner cut and the background grid are adjustable. With the webshop module enabled the shop gets the look too: angled product cards with a speed-cut price plate, a stock gauge and a neon-railed checkout. With the forum module enabled the forum follows: quest cards with cut corners and an energy rail, and players with a hexagonal crest.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-overdrive-1.3.0.zip",
+      "sha256": "0f16ec7e1ebec3c48bff2c92efe4d543db2ead5e213f185d7edc73ae9d2f3fd4"
+    },
+    {
       "id": "papir",
       "version": "1.0.0",
       "name": "Papír",
@@ -267,6 +450,20 @@
       "modules": [],
       "asset": "theme-papir-1.1.0.zip",
       "sha256": "c42804f765c258412744255cb92b45b8a5968f49c0f2a6cca4705bad05342256"
+    },
+    {
+      "id": "papir",
+      "version": "1.3.0",
+      "name": "Papír",
+      "description": "Quiet newspaper theme on warm paper: a full-width, multi-column front page whose column count grows with the screen (a two-column lead story, hairline column rules, serif small-caps section heads, a most-read column) with small, lazy-loaded black-and-white pictures between the stories. Listings flow in ruled newspaper columns, the article page spans the screen with the text in the main column beside the sidebar. Serif type, no shadows, no animations, light on slow connections. Warm paper-white and warm dark grey schemes. With the webshop module enabled the shop gets the look too: a price list in ruled newspaper columns with small black-and-white pictures, leader dots and a plain order slip. With the forum module enabled the forum follows: a published correspondence with dotted leaders and the writers in the margin.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-papir-1.3.0.zip",
+      "sha256": "dd588600eb91d127a951a045e1f4f8cb487dfa306bc2bd30ed4be47279551321"
     },
     {
       "id": "szenzor",
@@ -302,6 +499,20 @@
       "sha256": "11c82b4c4a1d146f08708806ba693994ec5cd8b12efa7839ea7e6d72f436f76b"
     },
     {
+      "id": "szenzor",
+      "version": "1.4.0",
+      "name": "Szenzor",
+      "description": "Product-launch look for smartphone, tablet and wearable news, in two platform styles. iOS (default): a frosted-glass navbar with a slim phone-style status bar on top and the logo sitting in a black Dynamic-Island pill, squircle cards with soft layered shadows, hero pictures framed like a device screen (thin dark bezel with a camera island), app-icon category chips, spec-sheet capsules for the date and reading time and iOS-style grouped lists. Android (Material You): tonal, accent-tinted surfaces instead of glass, 12-28px corners, a punch-hole camera, Android status-bar icons, the logo in a tonal container, outlined 8px Material chips with flat leading dots, circular icons, pill-shaped list indicators and a Google Sans / Roboto font stack. Both have widget-like sidebar boxes, message-bubble comments and a dock-shaped footer, in a crisp light scheme and a true OLED-black dark scheme; corner roundness, glass blur, device frame (phone, tablet or none), accent glow and density are adjustable, and the status bar clock shows the reader's live local time (or the classic 9:41, or nothing), optionally with Swatch Internet Time (@000–@999) in the middle. With the webshop module enabled the shop gets the look too: products on a phone screen, tinted price pills, a grouped-settings data sheet and a wallet-pass checkout, on both platforms. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: the messages app, with chat bubbles for the replies and grouped settings lists for the boards.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-szenzor-1.4.0.zip",
+      "sha256": "03ed499c3501ec6364d82a8505eb785ee18a77c2a295d2f2c45afc9b5fcff0f1"
+    },
+    {
       "id": "sztori",
       "version": "1.0.0",
       "name": "Sztori",
@@ -311,6 +522,20 @@
       "modules": [],
       "asset": "theme-sztori-1.0.0.zip",
       "sha256": "e02149c7316f8da77c7c04718c26120d527427a3d09e7379f75ee6b8ddeaad64"
+    },
+    {
+      "id": "sztori",
+      "version": "1.2.0",
+      "name": "Sztori",
+      "description": "Bright, playful creator-app look for influencer, YouTuber, TikToker, streamer and creator-economy news: a clean white feed on a soft candy gradient mesh, the logo in a dark capsule with a story ring, and a front page that opens with a horizontal stories strip (every new article as a round bubble in a gradient ring, the newest with a pulsing LIVE badge), rounded pill tabs, the lead story as a big social post next to a Trending list, vertical 9:16 reel cards, a grid of post cards with author rows, verified-style checks and @handles, and the sections as story highlights. Author pages become creator profiles with a big ringed avatar, @handle and honest profile chips; listings are post rows, hashtag chips, emoji sticker section labels, a gradient-ringed article hero with a caption-style meta row and comment bubbles. Rounded friendly headings fill the screen on every page. The light scheme is a sunny white feed; the dark scheme is the night mode of a social app with glowing gradients. Gradient palette (Candy, Sunset, Ocean, Lime, icon pack colour), story rings, post card shape, corner roundness and sticker labels are adjustable. With the webshop module enabled the shop gets the look too: shoppable posts with the maker in a story ring, a tilted price sticker on the picture and comment-bubble reviews. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: categories as story bubbles and the thread as a comment stream with stickers.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-sztori-1.2.0.zip",
+      "sha256": "0786b4a383a9650e33b91269c54ad495f91ea2a63777826f7f36c88f4644d98a"
     },
     {
       "id": "terminal",
@@ -335,6 +560,20 @@
       "sha256": "cd57aec345e167c20a261e915b729ee7145b51243fdf8401481fb5894d56b188"
     },
     {
+      "id": "terminal",
+      "version": "1.3.0",
+      "name": "Terminál",
+      "description": "Monospace, high-contrast theme for IT audiences: ASCII-flavoured dashed and double rules, prompt glyphs before section titles, [ BRACKETED ] category labels and square corners. The icon pack colour works as the terminal highlight. Classic dark terminal and green-bar paper light schemes. With the webshop module enabled the shop gets the look too: a directory-listing product list with status codes, dotted data sheets and a command-line checkout. With the forum module enabled the forum follows: a mailing list with From and Date lines, quotes marked with > and a directory listing of boards.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-terminal-1.3.0.zip",
+      "sha256": "b692c7cb33b384457c2985da96b3857001270ccd5f3f7c69be966e591c32430e"
+    },
+    {
       "id": "tuesday",
       "version": "1.0.0",
       "name": "Tuesday",
@@ -344,6 +583,20 @@
       "modules": [],
       "asset": "theme-tuesday-1.0.0.zip",
       "sha256": "278ea27277117b290c7eb94bcc3f361506a442fed6c514064f8b85f7fbad539d"
+    },
+    {
+      "id": "tuesday",
+      "version": "1.2.0",
+      "name": "Tuesday",
+      "description": "Hand-painted look: soft watercolour washes bleeding through the cards on grainy cold-press paper, and thick wax-crayon / dry-brush strokes with ragged, speckled edges as the decoration: painted section labels, brush-stroke category chips, crayon rules and underlines, deckled picture edges, a torn edge under the navbar and a big sweeping stroke on the listing headers and in the footer. A near-black dark scheme with lavender paint and a warm watercolour-paper light scheme; paint colour, texture strength, stroke style (brush or crayon), card corners and picture edges are adjustable. With the webshop module enabled the shop gets the look too: prices written on a swipe of paint, deckled product pictures and watercolour washes behind the names. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: notes on the studio wall, with authors in a blot of paint and reply counts on a brush stroke.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-tuesday-1.2.0.zip",
+      "sha256": "06b82806eb02cd59125dc7eb3b70553fa493542cd4701f8adbab0a1f63d9a60c"
     },
     {
       "id": "uriember",
@@ -357,6 +610,20 @@
       "sha256": "373bed3735f727c4d6e17c0d8b12259cd91b0e66ccfd052b46011249b5656a34"
     },
     {
+      "id": "uriember",
+      "version": "1.2.0",
+      "name": "Úriember",
+      "description": "Glossy men's lifestyle magazine for style, watches, cars, grooming, whisky, travel and culture: a full-screen cover story with the headline set over the picture in a high-contrast didone face, a magazine masthead, a thin brass frame and numbered cover lines (\"In this issue\"), then numbered issue-style sections (N° 01, N° 02 ...) with feature spreads, refined cards with letter-spaced small-caps kickers, a ranked most-read column with large numerals and an index of departments. Articles get elegant drop caps, pull-quotes under a metal rule, thin double rules and generous whitespace. A dark espresso-and-charcoal scheme with a subtle leather grain and a warm ivory-paper light scheme in ink black; the metal accent (brass, gold, silver, copper or the icon pack colour), the texture (none, leather or tweed), the headline face (didone, slab or geometric sans), the drop caps and the cover height are adjustable. With the webshop module enabled the shop gets the look too: a lookbook of tall numbered plates with centred captions, a menu-style data sheet and an invitation-style checkout. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: the guest book of the club, with numbered rooms and entries signed with a monogram.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-uriember-1.2.0.zip",
+      "sha256": "9193e23e05b90c2fbc6367a83adcd21218a50993d7776d8608355ab259307b13"
+    },
+    {
       "id": "vandor",
       "version": "1.0.0",
       "name": "Vándor",
@@ -368,6 +635,20 @@
       "sha256": "5d728e8ce6d2fe942d6845445fdd813617d7ada03d09f811e86e1051d163d499"
     },
     {
+      "id": "vandor",
+      "version": "1.2.0",
+      "name": "Vándor",
+      "description": "Sunny, photo-first travel magazine look on warm sand and sea-foam: a big destination mosaic on the front page whose lead story is pinned under a boarding pass (destination, traveller, departure and a dashed tear-off stub), the latest stories as postcards on paper with perforated stamp edges and postmarks, the most-read list as an airport departure board and the sections as round passport stamps. Elegant humanist serif headings, boarding-pass category chips with punched notches, ticket-shaped listing rows, dotted flight-path dividers with a little plane, an itinerary-style table of contents and a wavy coastline above the footer. Generous rounded imagery fills the screen on every page. The light scheme is a bright Mediterranean afternoon; the dark scheme is a night flight over a deep ocean navy with warm reading-lamp accents and a faint starfield. Palette (Mediterranean, Nordic, Desert, Tropical), picture corner radius, card style (postcard or clean), stamp decorations and hero height are adjustable. With the webshop module enabled the shop gets the look too: luggage-tag product cards with an airmail edge, a departure-board cart and a boarding-pass checkout. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: replies as postcards with the sender's stamp and postmark, and topics on a departure board.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-vandor-1.2.0.zip",
+      "sha256": "683dfc0cda64734b83b4abe438bce333efd363b69e3904152e8ba31935f9608d"
+    },
+    {
       "id": "vetites",
       "version": "1.0.0",
       "name": "Vetítés",
@@ -377,6 +658,20 @@
       "modules": [],
       "asset": "theme-vetites-1.0.0.zip",
       "sha256": "c20ea6ad397ca318ab2be30d9ab70245a59ce79177cf5e89bfa827bb362aa253"
+    },
+    {
+      "id": "vetites",
+      "version": "1.2.0",
+      "name": "Vetítés",
+      "description": "Cinematic look for film, TV series and streaming news and reviews: a near-black screening room lit by a soft projector beam and a vignette, a big letterboxed (2.39:1, black bars) hero still with the headline set over it like an opening title, streaming-catalogue shelves of 2:3 poster cards that fill even a 4K screen, a Top 5 row with huge outlined numerals, film-strip perforations as section dividers, ticket-stub category chips with notched edges, marquee-bulb labels used sparingly and tall condensed poster headings. A dark screening-room scheme and a warm light premiere-poster scheme; accent colour (marquee gold, popcorn red or the icon pack colour), card shape (poster or widescreen), projector glow, film-strip dividers and the letterbox bars are adjustable. With the webshop module enabled the shop gets the look too: film-poster product cards with a ticket-stub price, an end-credits data sheet and a cinema-ticket checkout. Links, buttons, logo and icons come from the active icon pack. With the forum module enabled the forum follows: topics as tear-off tickets and speakers standing in the projector beam.",
+      "author": "DDO",
+      "min_app_version": "0.7.23",
+      "modules": [
+        "forum",
+        "webshop"
+      ],
+      "asset": "theme-vetites-1.2.0.zip",
+      "sha256": "245a9e01e4850f98f36911a4a63549200ee9ab3f69951ed09fcff9daa8d41386"
     }
   ]
 }

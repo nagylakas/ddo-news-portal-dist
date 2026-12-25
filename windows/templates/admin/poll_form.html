@@ -1,19 +1,119 @@
 {{define "admin-poll-form"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4 py-3"><a href="/admin/polls" class="btn btn-outline-secondary mb-3"><i class="bi bi-arrow-left"></i> {{t .Lang "common.back"}}</a><h2>{{if .Poll.ID.IsZero}}{{t .Lang "poll.create"}}{{else}}{{t .Lang "poll.edit"}}{{end}}</h2>
-{{if .Error}}<div class="alert alert-danger">{{.Error}}</div>{{end}}{{if .VotesLocked}}<div class="alert alert-info">{{t .Lang "poll.locked"}}</div>{{end}}
-<form method="post" id="poll-form"><div class="card border-0 shadow-sm"><div class="card-body row g-3">
-<div class="col-12"><label class="form-label">{{t .Lang "poll.question"}}</label><input class="form-control" name="title" maxlength="200" required value="{{.Poll.Title}}"></div>
-<div class="col-12"><label class="form-label">{{t .Lang "poll.description"}}</label><textarea class="form-control" name="description" maxlength="1000" rows="3">{{.Poll.Description}}</textarea></div>
-<div class="col-12"><div id="poll-preview" class="poll-card"><h3></h3><p></p><div class="poll-preview-options"></div></div></div>
-<div class="col-12"><label class="form-label">{{t .Lang "poll.options"}}</label><div id="poll-options">{{range .Poll.Options}}<div class="input-group mb-2"><input class="form-control" name="options" maxlength="200" required value="{{.Text}}" {{if $.VotesLocked}}readonly{{end}}>{{if not $.VotesLocked}}<button type="button" class="btn btn-outline-secondary option-up">↑</button><button type="button" class="btn btn-outline-secondary option-down">↓</button><button type="button" class="btn btn-outline-danger remove-option">×</button>{{end}}</div>{{end}}</div>{{if not .VotesLocked}}<button type="button" id="add-option" class="btn btn-sm btn-outline-primary">+ {{t .Lang "poll.add_option"}}</button>{{end}}</div>
-<div class="col-md-4"><label class="form-label">{{t .Lang "poll.mode"}}</label>{{if .VotesLocked}}<input type="hidden" name="mode" value="{{.Poll.Mode}}"><input class="form-control" disabled value="{{.Poll.Mode}}">{{else}}<select class="form-select" name="mode" id="poll-mode"><option value="single" {{if eq .Poll.Mode "single"}}selected{{end}}>{{t .Lang "poll.single"}}</option><option value="multiple" {{if eq .Poll.Mode "multiple"}}selected{{end}}>{{t .Lang "poll.multiple"}}</option></select>{{end}}</div>
-<div class="col-md-2"><label class="form-label">{{t .Lang "poll.minimum"}}</label><input class="form-control" type="number" min="1" name="min_choices" value="{{.Poll.MinChoices}}" {{if .VotesLocked}}readonly{{end}}></div><div class="col-md-2"><label class="form-label">{{t .Lang "poll.maximum"}}</label><input class="form-control" type="number" min="1" name="max_choices" value="{{.Poll.MaxChoices}}" {{if .VotesLocked}}readonly{{end}}></div>
-<div class="col-md-4"><label class="form-label">{{t .Lang "poll.starts"}}</label><input class="form-control" type="datetime-local" name="starts_at" value="{{.StartsAtValue}}"></div><div class="col-md-4"><label class="form-label">{{t .Lang "poll.ends"}}</label><input class="form-control" type="datetime-local" name="ends_at" required value="{{.EndsAtValue}}"></div>
-{{if eq .Poll.Status "draft"}}<div class="col-12 form-check ms-2"><input class="form-check-input" type="checkbox" name="active" value="1" id="active"><label class="form-check-label" for="active">{{t .Lang "poll.activate_on_save"}}</label></div>{{end}}
-{{if not .Poll.ID.IsZero}}<div class="col-12"><label class="form-label">Markdown</label><div class="input-group"><textarea class="form-control font-monospace" id="poll-code" rows="3" readonly>```poll
+{{$new := .Poll.ID.IsZero}}
+{{template "admin-header" (adminPage . "polls" (or .SavedTitle (and (not $new) .Poll.Title) (t .Lang "poll.create")))}}
+<div class="admin-page">
+    {{if $new}}{{template "admin-page-header" dict "Title" (t .Lang "poll.create")}}{{else}}{{template "admin-page-header" dict "Title" (t .Lang "poll.edit") "Actions" (list (dict "URL" (printf "/admin/polls/results/%s" .Poll.ID.Hex) "Label" (t .Lang "poll.results") "Icon" "bar-chart"))}}{{end}}
+    {{template "admin-flash" dict "Lang" .Lang "FlashMessage" .Flash "ErrorMessage" .Error}}
+    {{if .VotesLocked}}<div class="alert alert-info"><i class="bi bi-lock" aria-hidden="true"></i><div>{{t .Lang "poll.locked"}}</div></div>{{end}}
+
+    <div class="row g-4">
+        <form method="post" id="poll-form" class="col-xl-8" data-unsaved-guard{{if .Unsaved}} data-unsaved="true"{{end}}>
+            <section class="card mb-4">
+                <div class="card-header"><h2>{{t .Lang "poll.section_question"}}</h2></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="poll_title">{{t .Lang "poll.question"}} <span class="text-danger" aria-hidden="true">*</span></label>
+                        <input class="form-control" id="poll_title" name="title" maxlength="200" required value="{{.Poll.Title}}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="poll_description">{{t .Lang "poll.description"}}</label>
+                        <textarea class="form-control" id="poll_description" name="description" maxlength="1000" rows="3">{{.Poll.Description}}</textarea>
+                    </div>
+                    <fieldset>
+                        <legend class="form-label">{{t .Lang "poll.options"}} <span class="text-danger" aria-hidden="true">*</span></legend>
+                        <div id="poll-options">
+                            {{range .Poll.Options}}{{template "admin-poll-option" dict "Lang" $.Lang "Text" .Text "Locked" $.VotesLocked}}
+                            {{end}}
+                        </div>
+                        {{if not .VotesLocked}}<button type="button" id="add-option" class="btn btn-sm btn-outline-secondary"><i class="bi bi-plus-lg" aria-hidden="true"></i>{{t .Lang "poll.add_option"}}</button>{{end}}
+                    </fieldset>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "poll.section_rules"}}</h2></div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="poll-mode">{{t .Lang "poll.mode"}}</label>
+                            {{if .VotesLocked}}
+                            <input type="hidden" name="mode" value="{{.Poll.Mode}}"><input class="form-control" id="poll-mode" disabled value="{{t .Lang (printf "poll.%s" .Poll.Mode)}}">
+                            {{else}}
+                            <select class="form-select" name="mode" id="poll-mode"><option value="single"{{if eq .Poll.Mode "single"}} selected{{end}}>{{t .Lang "poll.single"}}</option><option value="multiple"{{if eq .Poll.Mode "multiple"}} selected{{end}}>{{t .Lang "poll.multiple"}}</option></select>
+                            {{end}}
+                        </div>
+                        <div class="col-6 col-md-4" data-poll-limit>
+                            <label class="form-label" for="poll_min">{{t .Lang "poll.min_choices"}}</label>
+                            <input class="form-control" type="number" min="1" id="poll_min" name="min_choices" value="{{.Poll.MinChoices}}"{{if .VotesLocked}} readonly{{end}}>
+                        </div>
+                        <div class="col-6 col-md-4" data-poll-limit>
+                            <label class="form-label" for="poll_max">{{t .Lang "poll.max_choices"}}</label>
+                            <input class="form-control" type="number" min="1" id="poll_max" name="max_choices" value="{{.Poll.MaxChoices}}"{{if .VotesLocked}} readonly{{end}}>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-0">
+                        <div class="col-md-6">
+                            <label class="form-label" for="poll_starts">{{t .Lang "poll.starts"}}</label>
+                            <input class="form-control" type="datetime-local" id="poll_starts" name="starts_at" value="{{.StartsAtValue}}">
+                            <div class="form-text">{{t .Lang "poll.starts_hint"}}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="poll_ends">{{t .Lang "poll.ends"}} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input class="form-control" type="datetime-local" id="poll_ends" name="ends_at" required value="{{.EndsAtValue}}">
+                            <div class="form-text">{{t .Lang "poll.ends_hint"}}</div>
+                        </div>
+                    </div>
+                    {{/* After a refused save the poll already carries the wanted status but is still a draft or not stored at all. */}}
+                    {{if or $new .Draft (eq .Poll.Status "draft")}}
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" name="active" value="1" id="active"{{if eq .Poll.Status "active"}} checked{{end}}>
+                        <label class="form-check-label" for="active">{{t .Lang "poll.activate_on_save"}}</label>
+                        <div class="form-text">{{t .Lang "poll.activate_hint"}}</div>
+                    </div>
+                    {{end}}
+                </div>
+            </section>
+
+            <div class="admin-form-actions">
+                <button type="submit" class="btn btn-primary">{{t .Lang "common.save"}}</button>
+                <a href="/admin/polls" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
+            </div>
+        </form>
+
+        <div class="col-xl-4">
+            <section class="card mb-4">
+                <div class="card-header"><h2>{{t .Lang "poll.preview"}}</h2></div>
+                <div id="poll-preview" class="card-body"><h3 class="h5"></h3><p></p><div class="poll-preview-options"></div></div>
+            </section>
+            {{if not $new}}
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "poll.embed"}}</h2></div>
+                <div class="card-body">
+                    <p class="form-text mt-0" id="poll-code-hint">{{t .Lang "poll.embed_hint"}}</p>
+                    <textarea class="form-control font-monospace" id="poll-code" rows="3" readonly aria-label="{{t .Lang "poll.embed"}}" aria-describedby="poll-code-hint">```poll
 {{.Poll.ID.Hex}}
-```</textarea><button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('poll-code').value)">{{t .Lang "poll.copy"}}</button></div></div>{{end}}
-<div class="col-12"><button class="btn btn-primary"><i class="bi bi-save"></i> {{t .Lang "common.save"}}</button></div></div></div></form></div>
-<script>(function(){var form=document.getElementById('poll-form'),box=document.getElementById('poll-options'),preview=document.getElementById('poll-preview');function draw(){preview.querySelector('h3').textContent=form.elements.title.value||'…';preview.querySelector('p').textContent=form.elements.description.value;var target=preview.querySelector('.poll-preview-options');target.innerHTML='';box.querySelectorAll('input[name=options]').forEach(function(input){if(!input.value)return;var row=document.createElement('div');row.className='form-check';row.innerHTML='<input class="form-check-input" type="radio" disabled><label class="form-check-label"></label>';row.querySelector('label').textContent=input.value;target.appendChild(row)})}document.getElementById('add-option')?.addEventListener('click',function(){var d=document.createElement('div');d.className='input-group mb-2';d.innerHTML='<input class="form-control" name="options" maxlength="200" required><button type="button" class="btn btn-outline-secondary option-up">↑</button><button type="button" class="btn btn-outline-secondary option-down">↓</button><button type="button" class="btn btn-outline-danger remove-option">×</button>';box.appendChild(d);draw()});box.addEventListener('click',function(e){var row=e.target.closest('.input-group');if(!row)return;if(e.target.classList.contains('remove-option'))row.remove();if(e.target.classList.contains('option-up')&&row.previousElementSibling)row.parentNode.insertBefore(row,row.previousElementSibling);if(e.target.classList.contains('option-down')&&row.nextElementSibling)row.parentNode.insertBefore(row.nextElementSibling,row);draw()});form.addEventListener('input',draw);draw()})();</script>
-{{template "admin-footer" .}}{{end}}
+```</textarea>
+                    <div class="d-flex align-items-center gap-3 mt-2">
+                        <button class="btn btn-sm btn-outline-secondary" type="button" data-poll-copy="{{.Poll.ID.Hex}}"><i class="bi bi-clipboard" aria-hidden="true"></i>{{t .Lang "poll.copy"}}</button>
+                        <span class="small" role="status" id="poll-copy-status" data-copied="{{t .Lang "poll.copied"}}" data-error="{{t .Lang "poll.copy_error"}}"></span>
+                    </div>
+                </div>
+            </section>
+            {{end}}
+        </div>
+    </div>
+</div>
+<template id="poll-option-template">{{template "admin-poll-option" dict "Lang" .Lang "Text" "" "Locked" false}}</template>
+<script src="/static/js/poll-admin.js?v={{assetVersion}}"></script>
+{{template "admin-footer" .}}
+{{end}}
+
+{{/* One answer of the poll. Also the blank that poll-admin.js copies for a new answer. */}}
+{{define "admin-poll-option"}}<div class="input-group mb-2">
+    <input class="form-control" name="options" maxlength="200" required value="{{.Text}}" aria-label="{{t .Lang "poll.answer"}}"{{if .Locked}} readonly{{end}}>
+    {{if not .Locked}}
+    <button type="button" class="btn btn-outline-secondary option-up" title="{{t .Lang "poll.option_up"}}" aria-label="{{t .Lang "poll.option_up"}}"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+    <button type="button" class="btn btn-outline-secondary option-down" title="{{t .Lang "poll.option_down"}}" aria-label="{{t .Lang "poll.option_down"}}"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+    <button type="button" class="btn btn-outline-danger remove-option" title="{{t .Lang "poll.option_remove"}}" aria-label="{{t .Lang "poll.option_remove"}}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    {{end}}
+</div>{{end}}

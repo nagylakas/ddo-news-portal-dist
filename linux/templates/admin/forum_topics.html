@@ -1,34 +1,56 @@
 {{define "admin/forum_topics"}}
-{{template "admin-header" .}}
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Fórum témák</h1>
-        <a href="/admin/forum" class="btn btn-outline-secondary">Vissza</a>
+{{template "admin-header" (adminPage . "forum-topics")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.forum_topics") "Subtitle" (t .Lang "forum.topics_sub")}}
+    {{template "admin-flash" .}}
+
+    {{if .Topics}}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">{{t .Lang "forum.col_topic"}}</th>
+                        <th scope="col">{{t .Lang "common.status"}}</th>
+                        <th scope="col">{{t .Lang "forum.col_category"}}</th>
+                        <th scope="col" class="text-end">{{t .Lang "forum.col_replies"}}</th>
+                        <th scope="col">{{t .Lang "forum.col_last"}}</th>
+                        <th scope="col"><span class="visually-hidden">{{t .Lang "common.actions"}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Topics}}{{$url := print "/admin/forum/topics/" .ID.Hex}}
+                    <tr>
+                        <td class="admin-col-name">
+                            <a class="admin-row-title" href="/forum/topic/{{.Slug}}" target="_blank" rel="noopener">{{.Title}}</a>
+                            <div class="admin-row-meta"><span>{{.CreatedByName}}</span>{{if not .ReplyCount}}<span class="text-warning">{{t $.Lang "forum.no_reply"}}</span>{{end}}</div>
+                        </td>
+                        <td>{{template "admin-forum-status" dict "Lang" $.Lang "Topic" .}}</td>
+                        <td>{{.CategoryName}}</td>
+                        <td class="text-end">{{.ReplyCount}}</td>
+                        <td class="text-muted text-nowrap">{{adminDateTime .LastPostAt}}{{if .LastPostUser}}<div class="small">{{.LastPostUser}}</div>{{end}}</td>
+                        <td>
+                            {{$pin := t $.Lang (or (and .Pinned "forum.unpin") "forum.pin")}}{{$lock := t $.Lang (or (and (eq .Status "locked") "forum.unlock") "forum.lock")}}{{$hide := t $.Lang (or (and (eq .Status "hidden") "forum.unhide") "forum.hide")}}
+                            <div class="admin-row-actions">
+                                <form method="POST" action="{{$url}}/{{if .Pinned}}unpin{{else}}pin{{end}}"><button type="submit" class="btn btn-sm btn-outline-secondary" title="{{$pin}}" aria-label="{{$pin}}: {{.Title}}"><i class="bi {{if .Pinned}}bi-pin-angle-fill text-warning{{else}}bi-pin-angle{{end}}" aria-hidden="true"></i></button></form>
+                                {{/* Locking a hidden topic would bring it back to the forum. */}}
+                                {{if ne .Status "hidden"}}<form method="POST" action="{{$url}}/{{if eq .Status "locked"}}open{{else}}lock{{end}}"><button type="submit" class="btn btn-sm btn-outline-secondary" title="{{$lock}}" aria-label="{{$lock}}: {{.Title}}"><i class="bi {{if eq .Status "locked"}}bi-unlock{{else}}bi-lock{{end}}" aria-hidden="true"></i></button></form>{{end}}
+                                <form method="POST" action="{{$url}}/{{if eq .Status "hidden"}}open{{else}}hide{{end}}"{{if ne .Status "hidden"}} data-confirm="{{t $.Lang "forum.hide_ask"}}" data-confirm-ok="{{$hide}}"{{end}}><button type="submit" class="btn btn-sm btn-outline-secondary" title="{{$hide}}" aria-label="{{$hide}}: {{.Title}}"><i class="bi {{if eq .Status "hidden"}}bi-eye{{else}}bi-eye-slash{{end}}" aria-hidden="true"></i></button></form>
+                            </div>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{if or .HasPrev .HasNext}}<div class="card-footer admin-list-footer"><span></span>{{template "admin-market-pager" dict "Lang" .Lang "Base" "/admin/forum/topics?page=" "Page" .CurrentPage "HasPrev" .HasPrev "HasNext" .HasNext}}</div>{{end}}
     </div>
-    {{if .FlashMessage}}<div class="alert alert-success">{{.FlashMessage}}</div>{{end}}
-    {{if .ErrorMessage}}<div class="alert alert-danger">{{.ErrorMessage}}</div>{{end}}
-    <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table align-middle mb-0">
-            <thead><tr><th>Téma</th><th>Kategória</th><th>Állapot</th><th>Aktivitás</th><th></th></tr></thead>
-            <tbody>
-                {{range .Topics}}
-                <tr>
-                    <td><a href="/forum/topic/{{.Slug}}" target="_blank">{{.Title}}</a><br><small class="text-muted">{{.CreatedByName}}</small></td>
-                    <td>{{.CategoryName}}</td>
-                    <td>{{.Status}}{{if .Pinned}} · kiemelt{{end}}</td>
-                    <td>{{adminDateTime .LastPostAt}}<br><small>{{.LastPostUser}}</small></td>
-                    <td class="text-end">
-                        <form method="POST" action="/admin/forum/topics/{{.ID.Hex}}/{{if .Pinned}}unpin{{else}}pin{{end}}" class="d-inline"><button class="btn btn-sm btn-outline-secondary" type="submit">{{if .Pinned}}Kiemelés le{{else}}Kiemel{{end}}</button></form>
-                        <form method="POST" action="/admin/forum/topics/{{.ID.Hex}}/{{if eq .Status "locked"}}open{{else}}lock{{end}}" class="d-inline"><button class="btn btn-sm btn-outline-primary" type="submit">{{if eq .Status "locked"}}Nyit{{else}}Zár{{end}}</button></form>
-                        <form method="POST" action="/admin/forum/topics/{{.ID.Hex}}/{{if eq .Status "hidden"}}open{{else}}hide{{end}}" class="d-inline"><button class="btn btn-sm btn-outline-warning" type="submit">{{if eq .Status "hidden"}}Visszaállít{{else}}Rejt{{end}}</button></form>
-                    </td>
-                </tr>
-                {{else}}
-                <tr><td colspan="5" class="text-center text-muted py-4">Nincs téma.</td></tr>
-                {{end}}
-            </tbody>
-        </table>
-    </div></div>
+    {{else}}
+    {{template "admin-empty" dict "Icon" "chat-square-text" "Title" (t .Lang "forum.no_topics") "Text" (t .Lang "forum.no_topics_text")}}
+    {{end}}
 </div>
 {{template "admin-footer" .}}
 {{end}}
+
+{{/* State of a topic. Arguments: Lang, Topic. */}}
+{{define "admin-forum-status"}}{{$status := .Topic.Status}}<span class="badge {{if eq $status "open"}}text-bg-success{{else if eq $status "locked"}}text-bg-secondary{{else}}text-bg-warning{{end}}">{{if eq $status "open"}}{{t .Lang "forum.status_open"}}{{else if eq $status "locked"}}{{t .Lang "forum.status_locked"}}{{else if eq $status "hidden"}}{{t .Lang "forum.status_hidden"}}{{else}}{{$status}}{{end}}</span>{{if .Topic.Pinned}} <span class="badge text-bg-info">{{t .Lang "forum.pinned"}}</span>{{end}}{{end}}
