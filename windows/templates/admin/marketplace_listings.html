@@ -1,121 +1,92 @@
 {{define "admin/marketplace_listings"}}
-{{template "admin-header" .}}
+{{template "admin-header" (adminPage . "marketplace-listings")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.mkt_listings") "Subtitle" (t .Lang "mkt.list_lead")}}
+    {{template "admin-flash" .}}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h1 class="h3 mb-1">{{t .Lang "mkt.listings_title"}}</h1>
-        <p class="text-muted mb-0">{{t .Lang "mkt.listings_sub"}}</p>
-    </div>
-    <a href="/admin/marketplace" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left"></i> {{t .Lang "mkt.dashboard_title"}}
-    </a>
-</div>
+    <nav aria-label="{{t .Lang "mkt.list_filter"}}">
+        <ul class="nav nav-pills">
+            {{range list "" "active" "reserved" "sold" "hidden" "draft" "expired"}}
+            <li class="nav-item"><a class="nav-link{{if eq $.StatusFilter .}} active{{end}}"{{if eq $.StatusFilter .}} aria-current="page"{{end}} href="/admin/marketplace/listings{{if .}}?status={{.}}{{end}}">{{t $.Lang (print "mkt.filter_" (or . "all"))}}</a></li>
+            {{end}}
+        </ul>
+    </nav>
 
-{{template "admin-flash" .}}
-
-<div class="card mb-4">
-    <div class="card-body">
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-sm {{if eq .StatusFilter ""}}btn-primary{{else}}btn-outline-primary{{end}}" href="/admin/marketplace/listings">{{t .Lang "mkt.filter_all"}}</a>
-            <a class="btn btn-sm {{if eq .StatusFilter "active"}}btn-primary{{else}}btn-outline-primary{{end}}" href="/admin/marketplace/listings?status=active">{{t .Lang "mkt.filter_active"}}</a>
-            <a class="btn btn-sm {{if eq .StatusFilter "reserved"}}btn-primary{{else}}btn-outline-primary{{end}}" href="/admin/marketplace/listings?status=reserved">{{t .Lang "mkt.filter_reserved"}}</a>
-            <a class="btn btn-sm {{if eq .StatusFilter "sold"}}btn-primary{{else}}btn-outline-primary{{end}}" href="/admin/marketplace/listings?status=sold">{{t .Lang "mkt.filter_sold"}}</a>
-            <a class="btn btn-sm {{if eq .StatusFilter "hidden"}}btn-primary{{else}}btn-outline-primary{{end}}" href="/admin/marketplace/listings?status=hidden">{{t .Lang "mkt.filter_hidden"}}</a>
-            <a class="btn btn-sm {{if eq .StatusFilter "draft"}}btn-primary{{else}}btn-outline-primary{{end}}" href="/admin/marketplace/listings?status=draft">{{t .Lang "mkt.filter_draft"}}</a>
-            <a class="btn btn-sm {{if eq .StatusFilter "expired"}}btn-primary{{else}}btn-outline-primary{{end}}" href="/admin/marketplace/listings?status=expired">{{t .Lang "mkt.filter_expired"}}</a>
-        </div>
-    </div>
-</div>
-
-<div class="card">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>{{t .Lang "mkt.col_listing"}}</th>
-                    <th>{{t .Lang "mkt.col_category"}}</th>
-                    <th>{{t .Lang "mkt.col_price"}}</th>
-                    <th>{{t .Lang "mkt.col_status"}}</th>
-                    <th class="text-end">{{t .Lang "mkt.col_actions"}}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {{range .Listings}}
-                <tr>
-                    <td>
-                        <div class="d-flex align-items-center gap-3">
-                            {{if .CoverImage}}
-                            <img src="{{.CoverImage}}" alt="" class="rounded object-fit-cover" style="width: 64px; height: 48px;">
-                            {{else}}
-                            <div class="rounded bg-light border d-flex align-items-center justify-content-center text-muted" style="width: 64px; height: 48px;">
-                                <i class="bi bi-image"></i>
-                            </div>
-                            {{end}}
-                            <div>
-                                <div class="fw-semibold">
-                                    {{if eq .Status "active"}}
-                                    <a href="/marketplace/listing/{{.Slug}}" target="_blank" rel="noopener">{{.Title}}</a>
-                                    {{else}}
-                                    {{.Title}}
-                                    {{end}}
+    {{if .Listings}}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">{{t .Lang "mkt.col_listing"}}</th>
+                        <th scope="col">{{t .Lang "common.status"}}</th>
+                        <th scope="col">{{t .Lang "mkt.col_category"}}</th>
+                        <th scope="col" class="text-end">{{t .Lang "mkt.col_price"}}</th>
+                        <th scope="col">{{t .Lang "common.updated"}}</th>
+                        <th scope="col"><span class="visually-hidden">{{t .Lang "mkt.col_actions"}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Listings}}{{$id := .ID.Hex}}
+                    <tr>
+                        <td class="admin-col-name">
+                            <div class="d-flex align-items-center gap-3">
+                                {{if .CoverImage}}<img src="{{.CoverImage}}" alt="" class="admin-thumb d-none d-sm-block" loading="lazy" decoding="async">{{else}}<span class="admin-thumb d-none d-sm-inline-grid" aria-hidden="true"><i class="bi bi-image"></i></span>{{end}}
+                                <div class="min-w-0">
+                                    {{if eq .Status "active"}}<a class="admin-row-title" href="/marketplace/listing/{{.Slug}}" target="_blank" rel="noopener">{{.Title}}</a>{{else}}<span class="admin-row-title">{{.Title}}</span>{{end}}
+                                    <div class="admin-row-meta">{{if .SellerName}}<span>{{.SellerName}}</span>{{end}}{{if .Negotiable}}<span>{{t $.Lang "mkt.list_negotiable"}}</span>{{end}}</div>
                                 </div>
-                                <div class="small text-muted">{{.SellerName}} &middot; {{t $.Lang "mkt.updated"}} {{adminDateTime .UpdatedAt}}</div>
                             </div>
-                        </div>
-                    </td>
-                    <td>{{.CategoryName}}</td>
-                    <td class="text-nowrap">
-                        <div>{{.ListPriceFormatted}}</div>
-                        {{if .Negotiable}}<span class="badge text-bg-success mt-1">Alkudható</span>{{end}}
-                    </td>
-                    <td><span class="badge bg-secondary">{{.StatusLabel}}</span></td>
-                    <td class="text-end">
-                        <div class="d-flex flex-wrap justify-content-end gap-2">
-                            {{template "admin-marketplace-status-form" dict "ID" .ID.Hex "Status" "active" "Label" (t $.Lang "mkt.status_active") "Class" "btn-outline-success"}}
-                            {{template "admin-marketplace-status-form" dict "ID" .ID.Hex "Status" "reserved" "Label" (t $.Lang "mkt.status_reserved") "Class" "btn-outline-warning"}}
-                            {{template "admin-marketplace-status-form" dict "ID" .ID.Hex "Status" "sold" "Label" (t $.Lang "mkt.status_sold") "Class" "btn-outline-secondary"}}
-                            {{template "admin-marketplace-status-form" dict "ID" .ID.Hex "Status" "hidden" "Label" (t $.Lang "mkt.status_hidden") "Class" "btn-outline-danger"}}
-                        </div>
-                    </td>
-                </tr>
-                {{else}}
-                <tr>
-                    <td colspan="5" class="text-center text-muted py-5">{{t .Lang "mkt.no_listings"}}</td>
-                </tr>
-                {{end}}
-            </tbody>
-        </table>
+                        </td>
+                        <td>{{template "admin-marketplace-status" dict "Lang" $.Lang "Status" .Status}}</td>
+                        <td>{{if .CategoryName}}{{.CategoryName}}{{else}}<span class="text-muted">—</span>{{end}}</td>
+                        <td class="text-end text-nowrap">{{if le .PriceHUF 0}}{{t $.Lang "mkt.list_free"}}{{else}}{{.ListPriceFormatted}}{{end}}</td>
+                        <td class="text-muted text-nowrap">{{adminDateTime .UpdatedAt}}</td>
+                        <td>
+                            <div class="admin-row-actions">
+                                {{if eq .Status "active"}}<a href="/marketplace/listing/{{.Slug}}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary" title="{{t $.Lang "mkt.list_open"}}" aria-label="{{t $.Lang "mkt.list_open"}}: {{.Title}}"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>{{end}}
+                                <div class="dropdown">
+                                    {{/* Fixed positioning lets the menu leave the scrolling table frame. */}}
+                                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="{{t $.Lang "mkt.list_change"}}: {{.Title}}" title="{{t $.Lang "mkt.list_change"}}">{{t $.Lang "common.status"}}</button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>{{template "admin-marketplace-status-form" dict "ID" $id "Status" "active" "Icon" (or (and (eq .Status "active") "arrow-clockwise") "check-circle") "Label" (t $.Lang (or (and (eq .Status "active") "mkt.list_renew") "mkt.list_set_active"))}}</li>
+                                        {{if ne .Status "reserved"}}<li>{{template "admin-marketplace-status-form" dict "ID" $id "Status" "reserved" "Icon" "bookmark" "Label" (t $.Lang "mkt.list_set_reserved")}}</li>{{end}}
+                                        {{if ne .Status "sold"}}<li>{{template "admin-marketplace-status-form" dict "ID" $id "Status" "sold" "Icon" "bag-check" "Label" (t $.Lang "mkt.list_set_sold")}}</li>{{end}}
+                                        {{if ne .Status "hidden"}}<li>{{template "admin-marketplace-status-form" dict "ID" $id "Status" "hidden" "Icon" "eye-slash" "Label" (t $.Lang "mkt.list_hide")}}</li>{{end}}
+                                    </ul>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{if or .HasPrev .HasNext}}<div class="card-footer admin-list-footer"><span></span>{{template "admin-market-pager" dict "Lang" .Lang "Base" (print "/admin/marketplace/listings?" (or (and .StatusFilter (print "status=" .StatusFilter "&")) "") "page=") "Page" .CurrentPage "HasPrev" .HasPrev "HasNext" .HasNext}}</div>{{end}}
     </div>
+    {{else if or .StatusFilter .HasPrev}}
+    {{template "admin-empty" dict "Icon" "funnel" "Title" (t .Lang "mkt.list_no_match") "Text" (t .Lang "mkt.list_no_match_text") "URL" "/admin/marketplace/listings" "Label" (t .Lang "mkt.start_all_listings")}}
+    {{else}}
+    {{template "admin-empty" dict "Icon" "tags" "Title" (t .Lang "mkt.list_empty") "Text" (t .Lang "mkt.list_empty_text")}}
+    {{end}}
 </div>
-
-{{if or .HasPrev .HasNext}}
-<nav class="mt-4" aria-label="Marketplace hirdetés lapozás">
-    <ul class="pagination justify-content-center">
-        <li class="page-item {{if not .HasPrev}}disabled{{end}}">
-            {{if .StatusFilter}}
-            <a class="page-link" href="/admin/marketplace/listings?status={{.StatusFilter}}&page={{subtract .CurrentPage 1}}">{{t .Lang "mkt.prev"}}</a>
-            {{else}}
-            <a class="page-link" href="/admin/marketplace/listings?page={{subtract .CurrentPage 1}}">{{t .Lang "mkt.prev"}}</a>
-            {{end}}
-        </li>
-        <li class="page-item disabled"><span class="page-link">{{.CurrentPage}}. oldal</span></li>
-        <li class="page-item {{if not .HasNext}}disabled{{end}}">
-            {{if .StatusFilter}}
-            <a class="page-link" href="/admin/marketplace/listings?status={{.StatusFilter}}&page={{add .CurrentPage 1}}">{{t .Lang "mkt.next"}}</a>
-            {{else}}
-            <a class="page-link" href="/admin/marketplace/listings?page={{add .CurrentPage 1}}">{{t .Lang "mkt.next"}}</a>
-            {{end}}
-        </li>
-    </ul>
-</nav>
-{{end}}
-
 {{template "admin-footer" .}}
 {{end}}
 
-{{define "admin-marketplace-status-form"}}
-<form method="POST" action="/admin/marketplace/listings/{{.ID}}/status" class="d-inline">
-    <input type="hidden" name="status" value="{{.Status}}">
-    <button type="submit" class="btn btn-sm {{.Class}}">{{.Label}}</button>
-</form>
+{{define "admin-marketplace-status-form"}}<form method="POST" action="/admin/marketplace/listings/{{.ID}}/status"><input type="hidden" name="status" value="{{.Status}}"><button type="submit" class="dropdown-item"><i class="bi bi-{{.Icon}}" aria-hidden="true"></i>{{.Label}}</button></form>{{end}}
+
+{{define "admin-marketplace-status"}}<span class="badge {{if eq .Status "active"}}text-bg-success{{else if eq .Status "reserved"}}text-bg-info{{else if eq .Status "draft"}}text-bg-warning{{else if eq .Status "hidden"}}text-bg-danger{{else}}text-bg-secondary{{end}}">{{template "admin-marketplace-status-text" .}}</span>{{end}}
+
+{{define "admin-marketplace-status-text"}}{{if eq .Status "active" "reserved" "sold" "hidden" "draft" "expired"}}{{t .Lang (print "mkt.filter_" .Status)}}{{else}}{{.Status}}{{end}}{{end}}
+
+{{/* Page switcher for lists whose length is not known (marketplace and forum). Arguments: Lang, Base (URL up to and
+     including "page="), Page, HasPrev, HasNext. */}}
+{{define "admin-market-pager"}}
+<nav aria-label="{{t .Lang "admin.pager"}}">
+    <ul class="pagination mb-0">
+        {{if .HasPrev}}<li class="page-item"><a class="page-link" rel="prev" href="{{.Base}}{{subtract .Page 1}}" aria-label="{{t .Lang "admin.pager_prev"}}"><i class="bi bi-chevron-left" aria-hidden="true"></i></a></li>{{else}}<li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left" aria-hidden="true"></i></span></li>{{end}}
+        <li class="page-item active"><span class="page-link" aria-current="page">{{printf (t .Lang "mkt.page_label") .Page}}</span></li>
+        {{if .HasNext}}<li class="page-item"><a class="page-link" rel="next" href="{{.Base}}{{add .Page 1}}" aria-label="{{t .Lang "admin.pager_next"}}"><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>{{else}}<li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right" aria-hidden="true"></i></span></li>{{end}}
+    </ul>
+</nav>
 {{end}}

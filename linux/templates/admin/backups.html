@@ -1,48 +1,126 @@
 {{define "admin/backups"}}
-{{template "admin-header" .}}
-<div class="container-fluid py-4">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-            <h4 class="mb-1 fw-bold"><i class="bi bi-database-check me-2 text-primary"></i>{{t .Lang "backup.title"}}</h4>
-            <p class="text-muted mb-0">{{t .Lang "backup.subtitle"}}</p>
-        </div>
-    </div>
+{{template "admin-header" (adminPage . "backups")}}
+<div class="admin-page admin-page--narrow">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.backups") "Subtitle" (t .Lang "backup.page_subtitle")}}
+    {{template "admin-flash" .}}
 
     {{if not .Available}}
-    <div class="alert alert-danger"><i class="bi bi-database-x me-2"></i>{{t .Lang "backup.unavailable"}}</div>
+    <div class="alert alert-danger" role="alert"><i class="bi bi-database-x" aria-hidden="true"></i><div>{{t .Lang "backup.unavailable"}}</div></div>
     {{else}}
-    {{if .LastError}}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>{{t .Lang "backup.last_error"}}: {{.LastError}}</div>{{end}}
+    <div class="alert alert-danger{{if not .LastError}} d-none{{end}}" id="backupError" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{if .LastError}}{{t .Lang "backup.last_error"}}: {{.LastError}}{{end}}</div></div>
 
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body p-4 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+    {{if not .CanDownload}}<div class="alert alert-info"><i class="bi bi-lock" aria-hidden="true"></i><div>{{t .Lang "backup.admin_only"}}</div></div>{{end}}
+
+    <div class="card mb-3">
+        <div class="card-header"><h2>{{t .Lang "backup.manual_title"}}</h2></div>
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
-                <h5 class="fw-semibold mb-1"><i class="bi bi-save me-2 text-primary"></i>{{t .Lang "backup.manual_title"}}</h5>
-                <p class="text-muted mb-0">{{t .Lang "backup.manual_text"}}</p>
-                {{if .Manual}}<div class="small text-muted mt-2">{{t .Lang "backup.created"}}: {{adminDateTime .Manual.CreatedAt}} &middot; {{.Manual.Size}} &middot; {{t .Lang "backup.expires"}}: {{adminDateTime .Manual.ExpiresAt}}</div>{{end}}
+                <p class="mb-0">{{t .Lang "backup.manual_text"}}</p>
+                {{if .Manual}}<div class="admin-row-meta"><span>{{t .Lang "backup.created"}}: {{adminDateTime .Manual.CreatedAt}}</span><span>{{t .Lang "backup.size"}}: {{.Manual.Size}}</span><span>{{t .Lang "backup.expires"}}: {{adminDateTime .Manual.ExpiresAt}}</span></div>{{end}}
             </div>
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-                {{if .Manual}}<a class="btn btn-outline-primary" href="/admin/backups/download/{{.Manual.ID}}"><i class="bi bi-download me-1"></i>{{t .Lang "backup.download"}}</a>{{end}}
-                <button class="btn btn-primary" type="button" id="createBackupBtn" onclick="createBackup()" {{if .Running}}disabled{{end}}><i class="bi bi-plus-circle me-1"></i>{{if .Running}}{{t .Lang "backup.running"}}{{else}}{{t .Lang "backup.create"}}{{end}}</button>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="button" id="createBackupBtn" data-running="{{t .Lang "backup.running"}}" data-failed="{{t .Lang "backup.failed"}}" {{if .Running}}disabled data-active{{end}}><span class="spinner-border spinner-border-sm{{if not .Running}} d-none{{end}}" aria-hidden="true"></span><span data-label>{{if .Running}}{{t .Lang "backup.running"}}{{else}}{{t .Lang "backup.create"}}{{end}}</span></button>
+                {{if and .Manual .CanDownload}}<button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#backupDownloadModal" data-backup-id="{{.Manual.ID}}"><i class="bi bi-download" aria-hidden="true"></i>{{t .Lang "backup.download"}}</button>{{end}}
             </div>
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
-            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
-                <div><h5 class="fw-semibold mb-1"><i class="bi bi-calendar-week me-2 text-primary"></i>{{t .Lang "backup.automatic_title"}}</h5><p class="text-muted mb-0">{{t .Lang "backup.automatic_text"}}</p></div>
-                <span class="badge bg-light text-secondary border">{{t .Lang "backup.automatic_schedule"}}</span>
-            </div>
-            {{if .Automatic}}
-            <div class="table-responsive"><table class="table table-sm table-striped align-middle mb-0"><thead><tr><th>{{t .Lang "backup.created"}}</th><th>{{t .Lang "backup.size"}}</th><th class="text-end">{{t .Lang "common.actions"}}</th></tr></thead><tbody>{{range .Automatic}}<tr><td>{{adminDateTime .CreatedAt}}</td><td>{{.Size}}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/admin/backups/download/{{.ID}}"><i class="bi bi-download me-1"></i>{{t $.Lang "backup.download"}}</a></td></tr>{{end}}</tbody></table></div>
-            {{else}}<div class="text-muted py-3">{{t .Lang "backup.none"}}</div>{{end}}
+    <div class="card">
+        <div class="card-header"><h2>{{t .Lang "backup.automatic_title"}}</h2></div>
+        <div class="card-body"><p class="mb-0">{{t .Lang "backup.automatic_schedule"}}. {{t .Lang "backup.automatic_text"}}</p></div>
+        {{if .Automatic}}
+        <div class="table-responsive border-top">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th scope="col">{{t .Lang "backup.created"}}</th><th scope="col">{{t .Lang "backup.size"}}</th><th scope="col"><span class="visually-hidden">{{t .Lang "common.actions"}}</span></th></tr></thead>
+                <tbody>
+                    {{range .Automatic}}
+                    <tr>
+                        <td>{{adminDateTime .CreatedAt}}</td>
+                        <td class="text-nowrap">{{.Size}}</td>
+                        <td><div class="admin-row-actions">{{if $.CanDownload}}<button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#backupDownloadModal" data-backup-id="{{.ID}}"><i class="bi bi-download" aria-hidden="true"></i>{{t $.Lang "backup.download"}}</button>{{end}}</div></td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
         </div>
+        {{else}}
+        <div class="card-body pt-0 text-muted">{{t .Lang "backup.none"}}</div>
+        {{end}}
     </div>
     {{end}}
 </div>
+{{if .CanDownload}}
+<div class="modal fade" id="backupDownloadModal" tabindex="-1" aria-labelledby="backupDownloadTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" method="POST" id="backupDownloadForm" action="/admin/backups">
+            <div class="modal-header"><h2 class="modal-title h5" id="backupDownloadTitle">{{t .Lang "backup.download_title"}}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{t .Lang "common.close"}}"></button></div>
+            <div class="modal-body">
+                <p>{{t .Lang "backup.download_text"}}</p>
+                <label class="form-label" for="backupPassword">{{t .Lang "backup.password"}}</label>
+                <input type="password" class="form-control" id="backupPassword" name="password" autocomplete="current-password" required>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{t .Lang "common.cancel"}}</button><button type="submit" class="btn btn-primary"><i class="bi bi-download" aria-hidden="true"></i>{{t .Lang "backup.download"}}</button></div>
+        </form>
+    </div>
+</div>
+{{end}}
 <script>
-function createBackup(){var button=document.getElementById('createBackupBtn');button.disabled=true;fetch('/admin/backups/create',{method:'POST',headers:{'Accept':'application/json'}}).then(function(response){return response.json().then(function(data){if(!response.ok)throw new Error(data.error||'backup');return data;});}).then(function(){button.innerHTML='<i class="bi bi-arrow-repeat me-1"></i>{{t .Lang "backup.running"}}';pollBackup();}).catch(function(error){button.disabled=false;alert(error.message);});}
-function pollBackup(){fetch('/admin/backups/status',{cache:'no-store'}).then(function(response){return response.json();}).then(function(status){if(status.running){setTimeout(pollBackup,1500);return;}if(status.error){alert(status.error);}window.location.reload();}).catch(function(){setTimeout(pollBackup,2000);});}
+(function () {
+    var modal = document.getElementById('backupDownloadModal');
+    if (!modal) { return; }
+    var form = document.getElementById('backupDownloadForm'), password = document.getElementById('backupPassword');
+    modal.addEventListener('show.bs.modal', function (event) {
+        password.value = '';
+        form.action = '/admin/backups/download/' + encodeURIComponent(event.relatedTarget.getAttribute('data-backup-id'));
+    });
+    modal.addEventListener('shown.bs.modal', function () { password.focus(); });
+    // The browser saves the archive and stays on this page, so the window has to close itself.
+    form.addEventListener('submit', function () {
+        setTimeout(function () { bootstrap.Modal.getInstance(modal).hide(); password.value = ''; }, 0);
+    });
+}());
+(function () {
+    var button = document.getElementById('createBackupBtn');
+    if (!button) { return; }
+    var label = button.querySelector('[data-label]'), spinner = button.querySelector('.spinner-border');
+    var idleLabel = label.textContent;
+
+    function show(running) {
+        button.disabled = running;
+        spinner.classList.toggle('d-none', !running);
+        label.textContent = running ? button.dataset.running : idleLabel;
+    }
+    function fail(text) {
+        var box = document.getElementById('backupError');
+        box.querySelector('div').textContent = text;
+        box.classList.remove('d-none');
+    }
+    // The page shows the finished archive, or the error, after the reload.
+    function poll() {
+        fetch('/admin/backups/status', { cache: 'no-store' })
+            .then(function (response) { return response.json(); })
+            .then(function (status) {
+                if (status.running) { setTimeout(poll, 1500); } else { location.reload(); }
+            })
+            .catch(function () { setTimeout(poll, 2000); });
+    }
+
+    if (button.hasAttribute('data-active')) { poll(); }
+    button.addEventListener('click', function () {
+        show(true);
+        fetch('/admin/backups/create', { method: 'POST', headers: { Accept: 'application/json' } })
+            .then(function (response) {
+                return response.json().then(function (data) {
+                    if (!response.ok) { throw new Error(data.error || ''); }
+                });
+            })
+            .then(poll)
+            .catch(function (error) {
+                show(false);
+                fail(button.dataset.failed + (error.message ? ' ' + error.message : ''));
+            });
+    });
+}());
 </script>
 {{template "admin-footer" .}}
 {{end}}

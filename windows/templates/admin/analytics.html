@@ -1,350 +1,191 @@
 {{define "admin/analytics"}}
-{{template "admin-header" .}}
-
-<div class="container-fluid px-4" id="analyticsRoot"
-     data-timezone="{{.Timezone}}"
-     data-enabled="{{if .Enabled}}1{{else}}0{{end}}">
-
-    {{template "admin-flash" .}}
-
-    <!-- Page header + period controls -->
-    <div class="d-flex flex-column flex-xl-row justify-content-between align-items-start align-items-xl-center gap-3 mb-4">
-        <div>
-            <h4 class="mb-0 fw-bold">
-                <i class="bi bi-graph-up-arrow me-2 text-primary"></i>{{t .Lang "an.title"}}
-            </h4>
-            <p class="text-muted mb-0 mt-1 small">
-                {{t .Lang "an.subtitle"}}
-                <span class="ms-2 badge text-bg-light border">
-                    <i class="bi bi-clock me-1"></i>{{.Timezone}}
-                </span>
-                {{if gt .RetentionDays 0}}
-                <span class="ms-1 badge text-bg-light border">
-                    <i class="bi bi-archive me-1"></i>{{.RetentionDays}} {{t .Lang "an.days_retention"}}
-                </span>
-                {{end}}
-            </p>
-        </div>
-
+{{template "admin-header" (adminPage . "analytics")}}
+<div class="admin-page" id="analyticsRoot" data-timezone="{{.Timezone}}" data-enabled="{{if .Enabled}}1{{else}}0{{end}}">
+    {{$subtitle := printf "%s. %s: %s" (t .Lang "an.subtitle") (t .Lang "an.timezone") .Timezone}}
+    {{if gt .RetentionDays 0}}{{$subtitle = printf "%s, %d %s" $subtitle .RetentionDays (t .Lang "an.days_retention")}}{{end}}
+    <div class="admin-an-top">
+        {{template "admin-page-header" (dict "Title" (t .Lang "nav.analytics") "Subtitle" (printf "%s." $subtitle))}}
         {{if .Enabled}}
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <div class="btn-group btn-group-sm" role="group" id="anRangeGroup">
-                <button type="button" class="btn btn-outline-secondary" data-range="today">{{t .Lang "an.range_today"}}</button>
-                <button type="button" class="btn btn-outline-secondary" data-range="yesterday">{{t .Lang "an.range_yesterday"}}</button>
-                <button type="button" class="btn btn-outline-secondary active" data-range="7d">{{t .Lang "an.range_7d"}}</button>
-                <button type="button" class="btn btn-outline-secondary" data-range="28d">{{t .Lang "an.range_28d"}}</button>
-                <button type="button" class="btn btn-outline-secondary" data-range="90d">{{t .Lang "an.range_90d"}}</button>
-                <button type="button" class="btn btn-outline-secondary" data-range="mtd">{{t .Lang "an.range_mtd"}}</button>
-                <button type="button" class="btn btn-outline-secondary" data-range="ytd">{{t .Lang "an.range_ytd"}}</button>
-                <button type="button" class="btn btn-outline-secondary" data-range="12mo">{{t .Lang "an.range_12mo"}}</button>
-            </div>
-            <div class="input-group input-group-sm" style="width:auto;">
-                <span class="input-group-text"><i class="bi bi-calendar-range"></i></span>
-                <input type="date" class="form-control" id="anCustomFrom" aria-label="{{t .Lang "an.custom_from"}}">
-                <input type="date" class="form-control" id="anCustomTo" aria-label="{{t .Lang "an.custom_to"}}">
-                <button class="btn btn-outline-secondary" type="button" id="anCustomApply">{{t .Lang "an.apply"}}</button>
-            </div>
-            <div class="btn-group btn-group-sm">
-                <button class="btn btn-outline-secondary" type="button" id="anRefresh" title="{{t .Lang "an.refresh"}}">
-                    <i class="bi bi-arrow-clockwise"></i>
-                </button>
-                <a class="btn btn-outline-secondary" id="anExport" href="#" title="{{t .Lang "an.export"}}">
-                    <i class="bi bi-download"></i>
-                </a>
-            </div>
+        <div class="admin-page-header__actions">
+            <button type="button" class="btn btn-outline-secondary" id="anRefresh"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>{{t .Lang "an.refresh"}}</button>
+            <a class="btn btn-outline-secondary" id="anExport" href="/admin/analytics/export" title="{{t .Lang "an.export_hint"}}"><i class="bi bi-download" aria-hidden="true"></i>{{t .Lang "an.export"}}</a>
         </div>
         {{end}}
     </div>
+    {{template "admin-flash" .}}
 
     {{if not .Enabled}}
-    <div class="alert alert-warning">
-        <i class="bi bi-exclamation-triangle me-2"></i>{{t .Lang "an.disabled"}}
-    </div>
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{t .Lang "an.disabled"}}</div></div>
     {{else}}
 
-    <!-- Active filters -->
-    <div id="anFilters" class="d-flex flex-wrap gap-2 mb-3 d-none"></div>
-
-    <!-- Realtime strip -->
-    <div class="card border-0 shadow-sm mb-4 an-realtime">
-        <div class="card-body py-3">
-            <div class="row g-3 align-items-center">
-                <div class="col-12 col-lg-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="an-pulse"></span>
-                        <div>
-                            <div class="text-muted small">{{t .Lang "an.active_now"}}</div>
-                            <div class="fw-bold fs-2 lh-1" id="anActiveVisitors">–</div>
-                            <div class="text-muted" style="font-size:.72rem;">{{t .Lang "an.last_30_min"}}</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-lg-4">
-                    <div class="text-muted small mb-1">{{t .Lang "an.views_per_minute"}}</div>
-                    <div id="anRealtimeChart" class="an-chart an-chart-sm"></div>
-                </div>
-                <div class="col-12 col-lg-5">
-                    <div class="text-muted small mb-1">{{t .Lang "an.active_pages"}}</div>
-                    <div id="anRealtimePages" class="an-barlist an-barlist-compact"></div>
-                </div>
-            </div>
+    <div class="admin-an-period">
+        <div class="btn-group" role="group" id="anRangeGroup" aria-label="{{t .Lang "an.period"}}">
+            <button type="button" class="btn btn-outline-secondary" data-range="today" aria-pressed="false">{{t .Lang "an.range_today"}}</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="yesterday" aria-pressed="false">{{t .Lang "an.range_yesterday"}}</button>
+            <button type="button" class="btn btn-outline-secondary active" data-range="7d" aria-pressed="true">{{t .Lang "an.range_7d"}}</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="28d" aria-pressed="false">{{t .Lang "an.range_28d"}}</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="90d" aria-pressed="false">{{t .Lang "an.range_90d"}}</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="mtd" aria-pressed="false">{{t .Lang "an.range_mtd"}}</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="ytd" aria-pressed="false">{{t .Lang "an.range_ytd"}}</button>
+            <button type="button" class="btn btn-outline-secondary" data-range="12mo" aria-pressed="false">{{t .Lang "an.range_12mo"}}</button>
+        </div>
+        <div class="admin-an-dates">
+            <input type="date" class="form-control" id="anCustomFrom" aria-label="{{t .Lang "an.custom_from"}}" title="{{t .Lang "an.custom_from"}}">
+            <span aria-hidden="true">–</span>
+            <input type="date" class="form-control" id="anCustomTo" aria-label="{{t .Lang "an.custom_to"}}" title="{{t .Lang "an.custom_to"}}">
+            <button class="btn btn-outline-secondary" type="button" id="anCustomApply">{{t .Lang "an.apply"}}</button>
         </div>
     </div>
 
-    <!-- KPI cards -->
-    <div class="row g-3 mb-4" id="anKpis">
-        <div class="col-6 col-lg-3 col-xxl" data-metric="visitors">
-            <div class="card border-0 shadow-sm h-100 an-kpi is-selected">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <span class="text-muted small">{{t .Lang "an.visitors"}}</span>
-                        <span class="an-delta" data-role="delta"></span>
-                    </div>
-                    <div class="fw-bold fs-3 lh-1 mt-1" data-role="value">–</div>
-                    <div class="an-spark mt-2" data-role="spark"></div>
-                </div>
-            </div>
+    <div id="anError" class="alert alert-danger d-none" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><div>{{t .Lang "an.load_error"}}</div></div>
+    <div id="anFilters" class="admin-selection d-none" role="status"></div>
+
+    <section class="card mb-4 admin-an-now" aria-label="{{t .Lang "an.active_now"}}">
+        <div>
+            <p><i class="admin-an-pulse" aria-hidden="true"></i>{{t .Lang "an.active_now"}}</p>
+            <strong id="anActiveVisitors">–</strong>
+            <small>{{t .Lang "an.last_30_min"}}</small>
         </div>
-        <div class="col-6 col-lg-3 col-xxl" data-metric="views">
-            <div class="card border-0 shadow-sm h-100 an-kpi">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <span class="text-muted small">{{t .Lang "an.views"}}</span>
-                        <span class="an-delta" data-role="delta"></span>
-                    </div>
-                    <div class="fw-bold fs-3 lh-1 mt-1" data-role="value">–</div>
-                    <div class="an-spark mt-2" data-role="spark"></div>
-                </div>
-            </div>
+        <div>
+            <p>{{t .Lang "an.views_per_minute"}}</p>
+            <div id="anRealtimeChart"></div>
+            <div class="admin-an-minutes__axis"><small>{{t .Lang "an.minutes_ago"}}</small><small>{{t .Lang "an.now"}}</small></div>
         </div>
-        <div class="col-6 col-lg-3 col-xxl" data-metric="sessions">
-            <div class="card border-0 shadow-sm h-100 an-kpi">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <span class="text-muted small">{{t .Lang "an.sessions"}}</span>
-                        <span class="an-delta" data-role="delta"></span>
-                    </div>
-                    <div class="fw-bold fs-3 lh-1 mt-1" data-role="value">–</div>
-                    <div class="an-spark mt-2" data-role="spark"></div>
-                </div>
-            </div>
+        <div>
+            <p>{{t .Lang "an.active_pages"}}</p>
+            <div id="anRealtimePages"></div>
         </div>
-        <div class="col-6 col-lg-3 col-xxl" data-metric="views_per_session">
-            <div class="card border-0 shadow-sm h-100 an-kpi an-kpi-static">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <span class="text-muted small">{{t .Lang "an.views_per_session"}}</span>
-                        <span class="an-delta" data-role="delta"></span>
-                    </div>
-                    <div class="fw-bold fs-3 lh-1 mt-1" data-role="value">–</div>
-                    <div class="text-muted mt-2" style="font-size:.72rem;">{{t .Lang "an.views_per_session_hint"}}</div>
-                </div>
+    </section>
+
+    <div id="anKpis">
+        <section class="card mb-4">
+            <div class="admin-an-metrics" role="group" aria-label="{{t .Lang "an.chart_metric"}}">
+                <button type="button" class="admin-an-metric is-selected" data-metric="visitors" aria-pressed="true">
+                    <span>{{t .Lang "an.visitors"}}</span>
+                    <span class="admin-an-value"><strong data-role="value">–</strong><b class="admin-an-delta" data-role="delta"></b></span>
+                    <span class="admin-an-spark" data-role="spark"></span>
+                </button>
+                <button type="button" class="admin-an-metric" data-metric="views" aria-pressed="false">
+                    <span>{{t .Lang "an.views"}}</span>
+                    <span class="admin-an-value"><strong data-role="value">–</strong><b class="admin-an-delta" data-role="delta"></b></span>
+                    <span class="admin-an-spark" data-role="spark"></span>
+                </button>
+                <button type="button" class="admin-an-metric" data-metric="sessions" aria-pressed="false">
+                    <span>{{t .Lang "an.sessions"}}</span>
+                    <span class="admin-an-value"><strong data-role="value">–</strong><b class="admin-an-delta" data-role="delta"></b></span>
+                    <span class="admin-an-spark" data-role="spark"></span>
+                </button>
             </div>
-        </div>
-        <div class="col-6 col-lg-3 col-xxl" data-metric="avg_engagement">
-            <div class="card border-0 shadow-sm h-100 an-kpi an-kpi-static">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <span class="text-muted small">{{t .Lang "an.avg_time"}}</span>
-                        <span class="an-delta" data-role="delta"></span>
+            <div class="card-body">
+                <div class="admin-an-charthead">
+                    <h2 id="anChartTitle">{{t .Lang "an.visitors"}}</h2>
+                    <span class="admin-an-legend"><i></i>{{t .Lang "an.current_period"}} <span id="anPeriod"></span></span>
+                    <span class="admin-an-legend is-previous" id="anLegendPrevious"><i></i>{{t .Lang "an.previous_period"}} <span id="anPreviousPeriod"></span></span>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="anCompare" checked>
+                        <label class="form-check-label" for="anCompare">{{t .Lang "an.compare"}}</label>
                     </div>
-                    <div class="fw-bold fs-3 lh-1 mt-1" data-role="value">–</div>
-                    <div class="text-muted mt-2" style="font-size:.72rem;">{{t .Lang "an.avg_time_hint"}}</div>
                 </div>
+                <div id="anMainChart" class="admin-an-chart"></div>
+                <details class="admin-an-details">
+                    <summary>{{t .Lang "an.as_table"}}</summary>
+                    <div id="anChartTable" class="table-responsive"></div>
+                </details>
             </div>
-        </div>
-        <div class="col-6 col-lg-3 col-xxl" data-metric="engagement_rate">
-            <div class="card border-0 shadow-sm h-100 an-kpi an-kpi-static">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <span class="text-muted small">{{t .Lang "an.engagement_rate"}}</span>
-                        <span class="an-delta" data-role="delta"></span>
-                    </div>
-                    <div class="fw-bold fs-3 lh-1 mt-1" data-role="value">–</div>
-                    <div class="text-muted mt-2" style="font-size:.72rem;">{{t .Lang "an.engagement_rate_hint"}}</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3 col-xxl" data-metric="bounce_rate">
-            <div class="card border-0 shadow-sm h-100 an-kpi an-kpi-static">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <span class="text-muted small">{{t .Lang "an.bounce_rate"}}</span>
-                        <span class="an-delta" data-role="delta" data-invert="1"></span>
-                    </div>
-                    <div class="fw-bold fs-3 lh-1 mt-1" data-role="value">–</div>
-                    <div class="text-muted mt-2" style="font-size:.72rem;">{{t .Lang "an.bounce_rate_hint"}}</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3 col-xxl" data-metric="outbound">
-            <div class="card border-0 shadow-sm h-100 an-kpi an-kpi-static">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <span class="text-muted small">{{t .Lang "an.outbound"}}</span>
-                        <span class="an-delta" data-role="delta"></span>
-                    </div>
-                    <div class="fw-bold fs-3 lh-1 mt-1" data-role="value">–</div>
-                    <div class="text-muted mt-2" style="font-size:.72rem;">{{t .Lang "an.outbound_hint"}}</div>
-                </div>
-            </div>
-        </div>
+        </section>
+
+        <section class="admin-stats mb-4" aria-label="{{t .Lang "an.engagement"}}">
+            <div class="admin-stat" data-metric="views_per_session"><span>{{t .Lang "an.views_per_session"}}</span><div class="admin-an-value"><strong data-role="value">–</strong><b class="admin-an-delta" data-role="delta"></b></div><small>{{t .Lang "an.views_per_session_hint"}}</small></div>
+            <div class="admin-stat" data-metric="avg_engagement"><span>{{t .Lang "an.avg_time"}}</span><div class="admin-an-value"><strong data-role="value">–</strong><b class="admin-an-delta" data-role="delta"></b></div><small>{{t .Lang "an.avg_time_hint"}}</small></div>
+            <div class="admin-stat" data-metric="engagement_rate"><span>{{t .Lang "an.engagement_rate"}}</span><div class="admin-an-value"><strong data-role="value">–</strong><b class="admin-an-delta" data-role="delta"></b></div><small>{{t .Lang "an.engagement_rate_hint"}}</small></div>
+            <div class="admin-stat" data-metric="bounce_rate"><span>{{t .Lang "an.bounce_rate"}}</span><div class="admin-an-value"><strong data-role="value">–</strong><b class="admin-an-delta" data-role="delta" data-invert="1"></b></div><small>{{t .Lang "an.bounce_rate_hint"}}</small></div>
+            <div class="admin-stat" data-metric="outbound"><span>{{t .Lang "an.outbound"}}</span><div class="admin-an-value"><strong data-role="value">–</strong><b class="admin-an-delta" data-role="delta"></b></div><small>{{t .Lang "an.outbound_hint"}}</small></div>
+        </section>
     </div>
 
-    <!-- Main trend chart -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2 border-0 pt-3">
-            <span class="fw-semibold" id="anChartTitle">{{t .Lang "an.visitors"}}</span>
-            <div class="d-flex align-items-center gap-3">
-                <span class="an-legend"><i class="an-legend-dot"></i>{{t .Lang "an.current_period"}}</span>
-                <span class="an-legend an-legend-prev"><i class="an-legend-dot"></i>{{t .Lang "an.previous_period"}}</span>
-                <div class="form-check form-switch mb-0">
-                    <input class="form-check-input" type="checkbox" id="anCompare" checked>
-                    <label class="form-check-label small text-muted" for="anCompare">{{t .Lang "an.compare"}}</label>
+    <div class="admin-an-grid mb-4">
+        <section class="card">
+            <div class="card-header admin-an-head">
+                <h2>{{t .Lang "an.acquisition"}}</h2>
+                <div class="nav nav-tabs card-header-tabs" role="group" aria-label="{{t .Lang "an.acquisition"}}" data-target="anAcquisition">
+                    <button type="button" class="nav-link admin-an-tab active" data-key="channels" aria-pressed="true">{{t .Lang "an.channels"}}</button>
+                    <button type="button" class="nav-link admin-an-tab" data-key="referrers" aria-pressed="false">{{t .Lang "an.referrers"}}</button>
+                    <button type="button" class="nav-link admin-an-tab" data-key="utm_sources" aria-pressed="false">{{t .Lang "an.utm_source"}}</button>
+                    <button type="button" class="nav-link admin-an-tab" data-key="utm_campaigns" aria-pressed="false">{{t .Lang "an.utm_campaign"}}</button>
                 </div>
             </div>
-        </div>
-        <div class="card-body pt-0">
-            <div id="anMainChart" class="an-chart an-chart-lg"></div>
-        </div>
+            <div id="anAcquisition" class="table-responsive"></div>
+        </section>
+        <section class="card">
+            <div class="card-header admin-an-head">
+                <h2>{{t .Lang "an.pages"}}</h2>
+                <div class="nav nav-tabs card-header-tabs" role="group" aria-label="{{t .Lang "an.pages"}}" data-target="anPages">
+                    <button type="button" class="nav-link admin-an-tab active" data-key="pages" aria-pressed="true">{{t .Lang "an.top_pages"}}</button>
+                    <button type="button" class="nav-link admin-an-tab" data-key="entry_pages" aria-pressed="false">{{t .Lang "an.entry_pages"}}</button>
+                    <button type="button" class="nav-link admin-an-tab" data-key="exit_pages" aria-pressed="false">{{t .Lang "an.exit_pages"}}</button>
+                </div>
+            </div>
+            <div id="anPages" class="table-responsive"></div>
+        </section>
+        <section class="card">
+            <div class="card-header"><h2>{{t .Lang "an.devices"}}</h2></div>
+            <div class="admin-an-devices">
+                <div id="anDeviceDonut"></div>
+                <div id="anDevices" class="table-responsive"></div>
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-header admin-an-head">
+                <h2>{{t .Lang "an.technology"}}</h2>
+                <div class="nav nav-tabs card-header-tabs" role="group" aria-label="{{t .Lang "an.technology"}}" data-target="anTech">
+                    <button type="button" class="nav-link admin-an-tab active" data-key="browsers" aria-pressed="true">{{t .Lang "an.browsers"}}</button>
+                    <button type="button" class="nav-link admin-an-tab" data-key="os" aria-pressed="false">{{t .Lang "an.os"}}</button>
+                </div>
+            </div>
+            <div id="anTech" class="table-responsive"></div>
+        </section>
+        <section class="card">
+            <div class="card-header admin-an-head">
+                <h2>{{t .Lang "an.geography"}}</h2>
+                <div class="nav nav-tabs card-header-tabs" role="group" aria-label="{{t .Lang "an.geography"}}" data-target="anGeo">
+                    <button type="button" class="nav-link admin-an-tab active" data-key="countries" aria-pressed="true">{{t .Lang "an.countries"}}</button>
+                    <button type="button" class="nav-link admin-an-tab" data-key="languages" aria-pressed="false">{{t .Lang "an.languages"}}</button>
+                </div>
+            </div>
+            <div id="anGeo" class="table-responsive"></div>
+        </section>
+        <section class="card">
+            <div class="card-header admin-an-head">
+                <h2>{{t .Lang "an.editorial"}}</h2>
+                <div class="nav nav-tabs card-header-tabs" role="group" aria-label="{{t .Lang "an.editorial"}}" data-target="anEditorial">
+                    <button type="button" class="nav-link admin-an-tab active" data-key="categories" aria-pressed="true">{{t .Lang "an.categories"}}</button>
+                    <button type="button" class="nav-link admin-an-tab" data-key="authors" aria-pressed="false">{{t .Lang "an.authors"}}</button>
+                    <button type="button" class="nav-link admin-an-tab" data-key="page_types" aria-pressed="false">{{t .Lang "an.page_types"}}</button>
+                </div>
+            </div>
+            <div id="anEditorial" class="table-responsive"></div>
+        </section>
     </div>
 
-    <!-- Acquisition + content -->
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-xl-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-transparent border-0 pt-3 pb-0">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <span class="fw-semibold"><i class="bi bi-signpost-split me-2 text-primary"></i>{{t .Lang "an.acquisition"}}</span>
-                        <div class="an-tabs" data-target="anAcquisition">
-                            <button class="an-tab active" data-key="channels">{{t .Lang "an.channels"}}</button>
-                            <button class="an-tab" data-key="referrers">{{t .Lang "an.referrers"}}</button>
-                            <button class="an-tab" data-key="utm_sources">{{t .Lang "an.utm_source"}}</button>
-                            <button class="an-tab" data-key="utm_campaigns">{{t .Lang "an.utm_campaign"}}</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div id="anAcquisition" class="an-barlist"></div>
+    <div class="admin-an-grid">
+        <section class="card">
+            <div class="card-header"><h2>{{t .Lang "an.heatmap"}}</h2></div>
+            <div class="card-body">
+                <div id="anHeatmap" class="admin-an-heatmap"></div>
+                <div class="admin-an-heatfoot">
+                    <span id="anHeatPeak"></span>
+                    <span class="admin-an-scale">{{t .Lang "an.fewer"}}<i class="admin-an-l1"></i><i class="admin-an-l2"></i><i class="admin-an-l3"></i><i class="admin-an-l4"></i>{{t .Lang "an.more"}}</span>
                 </div>
             </div>
-        </div>
-        <div class="col-12 col-xl-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-transparent border-0 pt-3 pb-0">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <span class="fw-semibold"><i class="bi bi-file-earmark-text me-2 text-primary"></i>{{t .Lang "an.pages"}}</span>
-                        <div class="an-tabs" data-target="anPages">
-                            <button class="an-tab active" data-key="pages">{{t .Lang "an.top_pages"}}</button>
-                            <button class="an-tab" data-key="entry_pages">{{t .Lang "an.entry_pages"}}</button>
-                            <button class="an-tab" data-key="exit_pages">{{t .Lang "an.exit_pages"}}</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div id="anPages" class="an-barlist"></div>
-                </div>
-            </div>
-        </div>
+        </section>
+        <section class="card">
+            <div class="card-header"><h2>{{t .Lang "an.outbound_links"}}</h2></div>
+            <div id="anOutbound" class="table-responsive"></div>
+        </section>
     </div>
 
-    <!-- Audience + technology -->
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-xl-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-transparent border-0 pt-3 pb-0">
-                    <span class="fw-semibold"><i class="bi bi-phone me-2 text-primary"></i>{{t .Lang "an.devices"}}</span>
-                </div>
-                <div class="card-body">
-                    <div id="anDeviceDonut" class="an-donut mb-3"></div>
-                    <div id="anDevices" class="an-barlist an-barlist-compact"></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-xl-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-transparent border-0 pt-3 pb-0">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <span class="fw-semibold"><i class="bi bi-window me-2 text-primary"></i>{{t .Lang "an.technology"}}</span>
-                        <div class="an-tabs" data-target="anTech">
-                            <button class="an-tab active" data-key="browsers">{{t .Lang "an.browsers"}}</button>
-                            <button class="an-tab" data-key="os">{{t .Lang "an.os"}}</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div id="anTech" class="an-barlist"></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-xl-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-transparent border-0 pt-3 pb-0">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <span class="fw-semibold"><i class="bi bi-globe2 me-2 text-primary"></i>{{t .Lang "an.geography"}}</span>
-                        <div class="an-tabs" data-target="anGeo">
-                            <button class="an-tab active" data-key="countries">{{t .Lang "an.countries"}}</button>
-                            <button class="an-tab" data-key="languages">{{t .Lang "an.languages"}}</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div id="anGeo" class="an-barlist"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Editorial performance -->
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-xl-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-transparent border-0 pt-3 pb-0">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <span class="fw-semibold"><i class="bi bi-collection me-2 text-primary"></i>{{t .Lang "an.editorial"}}</span>
-                        <div class="an-tabs" data-target="anEditorial">
-                            <button class="an-tab active" data-key="categories">{{t .Lang "an.categories"}}</button>
-                            <button class="an-tab" data-key="authors">{{t .Lang "an.authors"}}</button>
-                            <button class="an-tab" data-key="page_types">{{t .Lang "an.page_types"}}</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div id="anEditorial" class="an-barlist"></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-xl-8">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-transparent border-0 pt-3 pb-0">
-                    <span class="fw-semibold"><i class="bi bi-calendar3 me-2 text-primary"></i>{{t .Lang "an.heatmap"}}</span>
-                    <span class="text-muted small ms-2">{{t .Lang "an.heatmap_hint"}}</span>
-                </div>
-                <div class="card-body">
-                    <div id="anHeatmap" class="an-heatmap"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Outbound links -->
-    <div class="row g-3 mb-4">
-        <div class="col-12">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-transparent border-0 pt-3 pb-0">
-                    <span class="fw-semibold"><i class="bi bi-box-arrow-up-right me-2 text-primary"></i>{{t .Lang "an.outbound_links"}}</span>
-                </div>
-                <div class="card-body">
-                    <div id="anOutbound" class="an-barlist"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="anLoading" class="an-loading d-none">
-        <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
-        <span class="small text-muted">{{t .Lang "an.loading"}}</span>
-    </div>
+    <div id="anLoading" class="admin-an-loading d-none" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span>{{t .Lang "an.loading"}}</div>
+    <div id="anTip" class="admin-an-tip d-none" aria-hidden="true"></div>
 
     <script>
         window.analyticsI18n = {
@@ -398,12 +239,16 @@
                 webshop: {{t .Lang "an.pt_webshop"}},
                 other: {{t .Lang "an.pt_other"}}
             },
+            unknown: {{t .Lang "an.unknown"}},
+            filterBy: {{t .Lang "an.filter_by"}},
+            time: {{t .Lang "an.col_when"}},
+            now: {{t .Lang "an.now"}},
+            busiest: {{t .Lang "an.busiest"}},
             locale: {{if eq .Lang "hu"}}"hu-HU"{{else}}"en-GB"{{end}}
         };
     </script>
-    <script src="/static/js/admin-analytics.js"></script>
+    <script src="/static/js/admin-analytics.js?v={{assetVersion}}"></script>
     {{end}}
 </div>
-
 {{template "admin-footer" .}}
 {{end}}

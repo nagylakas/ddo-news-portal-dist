@@ -1,295 +1,220 @@
 {{define "admin/page_create"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4 py-3">
-    <div class="d-flex align-items-center mb-3">
-        <a href="/admin/pages" class="btn btn-outline-secondary me-3">
-            <i class="bi bi-arrow-left"></i> {{t .Lang "common.back"}}
-        </a>
-        <h2 class="mb-0">{{t .Lang "page.create_title"}}</h2>
-    </div>
-
-    {{if .ErrorMessage}}
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        {{.ErrorMessage}}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    {{end}}
-
-    {{template "admin/page_form" dict "Lang" .Lang "Page" nil "ParentOptions" .ParentOptions "Layouts" .Layouts "BannerSlots" .BannerSlots "Categories" .Categories "URLPrefix" .URLPrefix "S3Enabled" .S3Enabled "S3BaseURL" .S3BaseURL "Action" "/admin/pages/create" "IsEdit" false}}
+{{template "admin-header" (adminPage . "pages" (t .Lang "nav.create_page"))}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.create_page")}}
+    {{template "admin-flash" .}}
+    {{template "admin/page_form" dict "Lang" .Lang "Page" .Draft "Stored" nil "ParentOptions" .ParentOptions "Layouts" .Layouts "BannerSlots" .BannerSlots "Categories" .Categories "URLPrefix" .URLPrefix "S3Enabled" .S3Enabled "S3BaseURL" .S3BaseURL "Action" "/admin/pages/create" "IsEdit" false "Unsaved" .Unsaved "PublishAt" .PublishAt "UpdateSlug" false}}
 </div>
+{{template "admin/page_form_scripts" .}}
 {{template "admin-footer" .}}
 {{end}}
 
+{{/* The fields of the page editor, laid out like the article editor (create.html). .Page holds the values
+     to show: nil on a new page, what was typed after a refused save. .Stored is the saved page, nil on a new one. */}}
 {{define "admin/page_form"}}
-<form action="{{.Action}}" method="POST" class="row g-4">
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body">
+{{$page := .Page}}{{$stored := .Stored}}{{$lang := .Lang}}
+<form action="{{.Action}}" method="POST" data-unsaved-guard{{if .Unsaved}} data-unsaved="true"{{end}}>
+    <div class="admin-editor">
+        <div class="admin-editor__main">
+            <section class="card"><div class="card-body">
                 <div class="mb-3">
-                    <label for="title" class="form-label fw-semibold">{{t .Lang "page.field_title"}} <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="title" name="title" required
-                           value="{{if .Page}}{{.Page.Title}}{{end}}">
+                    <label for="title" class="form-label">{{t $lang "page.field_title"}} <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control form-control-lg" id="title" name="title" required value="{{with $page}}{{.Title}}{{end}}">
                 </div>
-
                 <div class="mb-3">
-                    <label for="summary" class="form-label fw-semibold">{{t .Lang "page.field_summary"}}</label>
-                    <textarea class="form-control" id="summary" name="summary" rows="2">{{if .Page}}{{.Page.Summary}}{{end}}</textarea>
-                    <div class="form-text">{{t .Lang "page.summary_hint"}}</div>
+                    <label for="summary" class="form-label">{{t $lang "page.field_summary"}}</label>
+                    <textarea class="form-control" id="summary" name="summary" rows="2" aria-describedby="summary_help">{{with $page}}{{.Summary}}{{end}}</textarea>
+                    <div class="form-text" id="summary_help">{{t $lang "editor.page_summary_hint"}}</div>
                 </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">{{t .Lang "page.field_content"}} <span class="text-danger">*</span></label>
-                    <div class="md-toolbar mb-1 d-flex gap-1 flex-wrap align-items-center">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="mdWrap('content','**','**')" title="{{t .Lang "article.md_bold"}}"><b>B</b></button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary fst-italic" onclick="mdWrap('content','*','*')" title="{{t .Lang "article.md_italic"}}">I</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="mdLine('content','## ')" title="{{t .Lang "article.md_h2"}}">H2</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="mdLine('content','### ')" title="{{t .Lang "article.md_h3"}}">H3</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="mdLine('content','- ')" title="{{t .Lang "article.md_list"}}">&#8226;</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="mdInsertLink('content')" title="{{t .Lang "article.md_link"}}">&#128279;</button>
-                        <span class="text-muted">|</span>
-                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="pageBlockInsert('article')">{{t .Lang "page.block_article"}}</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="pageBlockInsert('youtube')">{{t .Lang "page.block_youtube"}}</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="pageBlockInsert('map')">{{t .Lang "page.block_map"}}</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="pageBlockInsert('button')">{{t .Lang "page.block_button"}}</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="pageBlockInsert('gallery')">{{t .Lang "page.block_gallery"}}</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="pageBlockInsert('banner')">{{t .Lang "page.block_banner"}}</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="pageBlockInsert('articles')">{{t .Lang "page.block_articles"}}</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="pageBlockInsert('poll')">{{t .Lang "nav.polls"}}</button>
-                        <div class="ms-auto">
-                            <button type="button" class="btn btn-sm btn-outline-primary" id="btn-preview-page" onclick="togglePreview('content','md-preview-page','btn-preview-page')">&#128065; {{t .Lang "common.preview"}}</button>
-                        </div>
+                <div>
+                    <label for="content" class="form-label">{{t $lang "article.field_content"}} <span class="text-danger">*</span></label>
+                    <div class="md-toolbar" role="group" aria-label="{{t $lang "editor.toolbar"}}">
+                        {{template "admin/md_tools" .}}
+                        <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="btn-preview-page" data-md-preview="content" data-label-edit="{{t $lang "editor.back_to_text"}}" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i><span>{{t $lang "common.preview"}}</span></button>
+                        <span class="admin-md__row">
+                            <span class="admin-md__label">{{t $lang "editor.insert_block"}}</span>
+                            <button type="button" class="btn btn-sm" onclick="pageBlockInsert('article')">{{t $lang "page.block_article"}}</button>
+                            <button type="button" class="btn btn-sm" onclick="pageBlockInsert('articles')">{{t $lang "editor.block_article_list"}}</button>
+                            <button type="button" class="btn btn-sm" onclick="pageBlockInsert('gallery')">{{t $lang "page.block_gallery"}}</button>
+                            <button type="button" class="btn btn-sm" onclick="pageBlockInsert('youtube')">{{t $lang "page.block_youtube"}}</button>
+                            <button type="button" class="btn btn-sm" onclick="pageBlockInsert('map')">{{t $lang "page.block_map"}}</button>
+                            <button type="button" class="btn btn-sm" onclick="pageBlockInsert('button')">{{t $lang "page.block_button"}}</button>
+                            <button type="button" class="btn btn-sm" onclick="pageBlockInsert('poll')">{{t $lang "editor.insert_poll"}}</button>
+                            <button type="button" class="btn btn-sm" onclick="pageBlockInsert('banner')">{{t $lang "page.block_banner"}}</button>
+                        </span>
                     </div>
                     <div class="md-editor-wrap">
-                        <textarea class="form-control font-monospace" id="content" name="content" rows="22" required
-                                  oninput="livePreview('content','md-preview-page')">{{if .Page}}{{.Page.Content}}{{end}}</textarea>
-                        <div id="md-preview-page" class="md-preview d-none article-content border rounded p-3 bg-white"></div>
+                        <textarea class="form-control font-monospace" id="content" name="content" rows="22" required aria-describedby="content_help">{{with $page}}{{.Content}}{{end}}</textarea>
+                        <div id="md-preview-page" class="md-preview d-none"></div>
                     </div>
-                    <div class="form-text">{{t .Lang "page.content_hint"}}</div>
+                    <div class="form-text" id="content_help">{{t $lang "editor.page_content_hint"}}</div>
                 </div>
-            </div>
+            </div></section>
         </div>
 
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body">
-                <h5 class="card-title mb-3"><i class="bi bi-search me-2"></i>{{t .Lang "page.seo_section"}}</h5>
-                <div class="mb-3">
-                    <label for="seo_title" class="form-label">{{t .Lang "page.field_seo_title"}}</label>
-                    <input type="text" class="form-control" id="seo_title" name="seo_title"
-                           value="{{if .Page}}{{.Page.SEOTitle}}{{end}}">
+        <div class="admin-editor__side">
+            <section class="card">
+                <div class="card-header d-flex justify-content-between align-items-center"><h2>{{t $lang "editor.publishing"}}</h2>{{with $stored}}{{if .Published}}<span class="badge text-bg-success">{{t $lang "common.published"}}</span>{{else}}<span class="badge text-bg-warning">{{t $lang "common.draft"}}</span>{{end}}{{end}}</div>
+                <div class="card-body">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="published" name="published" role="switch" aria-describedby="published_help" {{with $page}}{{if .Published}}checked{{end}}{{end}}>
+                        <label class="form-check-label" for="published">{{t $lang "editor.publish"}}</label>
+                    </div>
+                    <div class="form-text mb-3" id="published_help">{{t $lang "editor.page_publish_hint"}}</div>
+                    {{/* Not prefilled: a time sent with the form publishes the page, whatever the switch says. A refused save
+                         shows the time that was typed. */}}
+                    <label for="publish_at" class="form-label">{{t $lang "article.field_publish_at"}}</label>
+                    <input type="datetime-local" class="form-control" id="publish_at" name="publish_at"{{with .PublishAt}} value="{{.}}"{{end}} aria-describedby="publish_at_help">
+                    <div class="form-text" id="publish_at_help">{{t $lang "editor.page_publish_at_hint"}}</div>
                 </div>
-                <div class="mb-3">
-                    <label for="seo_description" class="form-label">{{t .Lang "page.field_seo_description"}}</label>
-                    <textarea class="form-control" id="seo_description" name="seo_description" rows="2">{{if .Page}}{{.Page.SEODescription}}{{end}}</textarea>
-                </div>
-                <div class="mb-0">
-                    <label for="og_image" class="form-label">{{t .Lang "page.field_og_image"}}</label>
-                    <div class="input-group">
-                        <input type="text" class="form-control" id="og_image" name="og_image"
-                               value="{{if .Page}}{{.Page.OGImage}}{{end}}" placeholder="https://example.com/image.jpg">
-                        {{if .S3Enabled}}
-                        <button type="button" class="btn btn-outline-secondary" onclick="openPageMediaPicker()"><i class="bi bi-images me-1"></i>{{t .Lang "media.pick_from_library"}}</button>
-                        <button type="button" class="btn btn-outline-secondary" onclick="uploadPageImage()"><i class="bi bi-upload me-1"></i>{{t .Lang "media.upload_to_library"}}</button>
+                {{with $stored}}
+                <ul class="admin-facts border-top">
+                    {{if not .PublishedAt.IsZero}}<li><div><span>{{t $lang "common.published"}}</span><span>{{adminDateTime .PublishedAt}}</span></div></li>{{end}}
+                    <li><div><span>{{t $lang "common.updated"}}</span><span>{{adminDateTime .UpdatedAt}}</span></div></li>
+                </ul>
+                {{end}}
+            </section>
+
+            <section class="card">
+                <div class="card-header"><h2>{{t $lang "page.settings_section"}}</h2></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="parent_id" class="form-label">{{t $lang "page.field_parent"}}</label>
+                        <select class="form-select" id="parent_id" name="parent_id">
+                            <option value="">{{t $lang "editor.parent_none"}}</option>
+                            {{$currentParent := ""}}
+                            {{with $page}}{{if .ParentID}}{{$currentParent = .ParentID.Hex}}{{end}}{{end}}
+                            {{range .ParentOptions}}
+                            <option value="{{.ID.Hex}}" {{if eq .ID.Hex $currentParent}}selected{{end}}>{{.Path}}</option>
+                            {{end}}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="slug" class="form-label">{{t $lang "editor.address"}}</label>
+                        <input type="text" class="form-control" id="slug" name="slug" value="{{with $page}}{{.Slug}}{{end}}"{{if not $stored}} placeholder="{{t $lang "page.slug_auto"}}"{{end}} aria-describedby="slug_help">
+                        {{if $stored}}
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="update_slug" name="update_slug"{{if .UpdateSlug}} checked{{end}}>
+                            <label class="form-check-label" for="update_slug">{{t $lang "editor.update_address"}}</label>
+                        </div>
+                        <div class="form-text" id="slug_help">{{t $lang "editor.current_address"}} <code>{{.URLPrefix}}/{{$stored.Path}}</code></div>
+                        {{else}}
+                        <div class="form-text" id="slug_help">{{t $lang "page.slug_hint"}}</div>
                         {{end}}
                     </div>
-                    {{if .S3Enabled}}<input type="file" id="page_media_file" accept="image/*" hidden onchange="doUploadPageImage(this)">{{end}}
-                    <div class="mt-2" id="page_og_preview_wrap" {{if .Page}}{{if not .Page.OGImage}}style="display:none"{{end}}{{else}}style="display:none"{{end}}>
-                        <img id="page_og_preview" src="{{if .Page}}{{secureURL .Page.OGImage}}{{end}}" class="rounded" style="max-width:100%;max-height:160px" alt="">
+                    <div class="mb-3">
+                        <label for="layout" class="form-label">{{t $lang "page.field_layout"}}</label>
+                        <select class="form-select" id="layout" name="layout">
+                            {{$currentLayout := "default"}}
+                            {{with $page}}{{$currentLayout = .Layout}}{{end}}
+                            {{range .Layouts}}
+                            <option value="{{.}}" {{if eq . $currentLayout}}selected{{end}}>{{t $lang (print "page.layout_" .)}}</option>
+                            {{end}}
+                        </select>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="show_in_nav" name="show_in_nav" role="switch" {{with $page}}{{if .ShowInNav}}checked{{end}}{{end}}>
+                        <label class="form-check-label" for="show_in_nav">{{t $lang "page.show_in_nav"}}</label>
+                    </div>
+                    <div>
+                        <label for="menu_order" class="form-label">{{t $lang "page.field_menu_order"}}</label>
+                        <input type="number" class="form-control" id="menu_order" name="menu_order" value="{{if $page}}{{$page.MenuOrder}}{{else}}0{{end}}" aria-describedby="menu_order_help">
+                        <div class="form-text" id="menu_order_help">{{t $lang "editor.menu_order_hint"}}</div>
                     </div>
                 </div>
-            </div>
+            </section>
+        </div>
+
+        <div class="admin-editor__more">
+            <section class="card">
+                <div class="card-header"><h2>{{t $lang "editor.search_title"}}</h2></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="seo_title" class="form-label">{{t $lang "article.seo_title_short"}}</label>
+                        <input type="text" class="form-control" id="seo_title" name="seo_title" value="{{with $page}}{{.SEOTitle}}{{end}}" aria-describedby="seo_title_help">
+                        <div class="form-text" id="seo_title_help">{{t $lang "editor.page_seo_title_hint"}}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="seo_description" class="form-label">{{t $lang "article.seo_desc_short"}}</label>
+                        <textarea class="form-control" id="seo_description" name="seo_description" rows="2" aria-describedby="seo_description_help">{{with $page}}{{.SEODescription}}{{end}}</textarea>
+                        <div class="form-text" id="seo_description_help">{{t $lang "editor.page_meta_hint"}}</div>
+                    </div>
+                    <div class="admin-image-row" data-image-field data-picker="pageMediaPickerModal" data-media-category="page">
+                        {{$image := ""}}{{with $page}}{{$image = .OGImage}}{{end}}
+                        <div class="admin-image" id="page_og_preview_wrap"><i class="bi bi-image" aria-hidden="true"></i><img id="page_og_preview" data-image-preview{{if $image}} src="{{secureURL $image}}"{{else}} hidden{{end}} alt=""></div>
+                        <div>
+                            <label for="og_image" class="form-label">{{t $lang "editor.share_image"}}</label>
+                            <input type="text" class="form-control" id="og_image" name="og_image" data-image-input value="{{$image}}" placeholder="https://" aria-describedby="og_image_help">
+                            <div class="form-text" id="og_image_help">{{t $lang "editor.share_image_hint"}}</div>
+                            {{if .S3Enabled}}
+                            <div class="admin-image__buttons">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-image-pick><i class="bi bi-images" aria-hidden="true"></i>{{t $lang "editor.image_pick"}}</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-image-upload><i class="bi bi-upload" aria-hidden="true"></i>{{t $lang "editor.image_upload"}}</button>
+                                <input type="file" id="page_media_file" data-image-file accept="image/*" hidden>
+                            </div>
+                            {{end}}
+                            <div class="form-text" data-image-status role="status"></div>
+                            <div class="form-text text-warning" data-image-warning></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
     </div>
-
-    <div class="col-lg-4">
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body">
-                <h5 class="card-title mb-3"><i class="bi bi-gear me-2"></i>{{t .Lang "page.settings_section"}}</h5>
-
-                <div class="mb-3">
-                    <label for="parent_id" class="form-label">{{t .Lang "page.field_parent"}}</label>
-                    <select class="form-select" id="parent_id" name="parent_id">
-                        <option value="">{{t .Lang "page.parent_none"}}</option>
-                        {{$currentParent := ""}}
-                        {{if .Page}}{{if .Page.ParentID}}{{$currentParent = .Page.ParentID.Hex}}{{end}}{{end}}
-                        {{range .ParentOptions}}
-                        <option value="{{.ID.Hex}}" {{if eq .ID.Hex $currentParent}}selected{{end}}>{{.Path}}</option>
-                        {{end}}
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label for="layout" class="form-label">{{t .Lang "page.field_layout"}}</label>
-                    <select class="form-select" id="layout" name="layout">
-                        {{$currentLayout := "default"}}
-                        {{if .Page}}{{$currentLayout = .Page.Layout}}{{end}}
-                        {{range .Layouts}}
-                        <option value="{{.}}" {{if eq . $currentLayout}}selected{{end}}>{{.}}</option>
-                        {{end}}
-                    </select>
-                </div>
-
-                {{if .Page}}
-                <div class="mb-3">
-                    <label for="slug" class="form-label">{{t .Lang "page.field_slug"}}</label>
-                    <input type="text" class="form-control" id="slug" name="slug" value="{{.Page.Slug}}">
-                    <div class="form-check mt-1">
-                        <input class="form-check-input" type="checkbox" id="update_slug" name="update_slug">
-                        <label class="form-check-label small" for="update_slug">{{t .Lang "page.update_slug"}}</label>
-                    </div>
-                    <div class="form-text small">{{t .Lang "page.current_url"}} <code>{{.URLPrefix}}/{{.Page.Path}}</code></div>
-                </div>
-                {{else}}
-                <div class="mb-3">
-                    <label for="slug" class="form-label">{{t .Lang "page.field_slug"}}</label>
-                    <input type="text" class="form-control" id="slug" name="slug" placeholder="{{t .Lang "page.slug_auto"}}">
-                    <div class="form-text small">{{t .Lang "page.slug_hint"}}</div>
-                </div>
-                {{end}}
-
-                <div class="mb-3">
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="published" name="published" role="switch"
-                               {{if .Page}}{{if .Page.Published}}checked{{end}}{{end}}>
-                        <label class="form-check-label fw-semibold" for="published">{{t .Lang "page.published"}}</label>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label for="publish_at" class="form-label">{{t .Lang "page.field_publish_at"}}</label>
-                    <input type="datetime-local" class="form-control" id="publish_at" name="publish_at"
-                           value="{{if .Page}}{{if not .Page.PublishedAt.IsZero}}{{rfc3339 .Page.PublishedAt}}{{end}}{{end}}">
-                    <div class="form-text small">{{t .Lang "page.publish_at_hint"}}</div>
-                </div>
-
-                <hr>
-
-                <div class="mb-3">
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="show_in_nav" name="show_in_nav" role="switch"
-                               {{if .Page}}{{if .Page.ShowInNav}}checked{{end}}{{end}}>
-                        <label class="form-check-label" for="show_in_nav">{{t .Lang "page.show_in_nav"}}</label>
-                    </div>
-                </div>
-
-                <div class="mb-0">
-                    <label for="menu_order" class="form-label">{{t .Lang "page.field_menu_order"}}</label>
-                    <input type="number" class="form-control" id="menu_order" name="menu_order"
-                           value="{{if .Page}}{{.Page.MenuOrder}}{{else}}0{{end}}">
-                </div>
-            </div>
-        </div>
-
-        <div class="d-grid gap-2">
-            <button type="submit" class="btn btn-primary btn-lg">
-                <i class="bi bi-check-lg me-2"></i>{{if .IsEdit}}{{t .Lang "common.save_changes"}}{{else}}{{t .Lang "page.create_btn"}}{{end}}
-            </button>
-            <a href="/admin/pages" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
-        </div>
+    <div class="admin-form-actions">
+        <button type="submit" class="btn btn-primary">{{if .IsEdit}}{{t $lang "common.save_changes"}}{{else}}{{t $lang "editor.save_new_page"}}{{end}}</button>
+        <a href="/admin/pages" class="btn btn-outline-secondary">{{t $lang "common.cancel"}}</a>
     </div>
 </form>
-
-{{if .S3Enabled}}
-<div class="modal fade" id="pageMediaPickerModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title">{{t .Lang "media.pick_title"}}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-        <div class="modal-body"><div id="page_media_grid" class="row g-2"></div></div>
-    </div></div>
-</div>
-<script>
-(function () {
-    var imageInput = document.getElementById('og_image');
-    var grid = document.getElementById('page_media_grid');
-    var picker;
-    var labels = {empty: {{js (t .Lang "media.pick_empty")}}, uploadError: {{js (t .Lang "media.upload_error_label")}}, exists: {{js (t .Lang "media.already_exists")}}};
-    function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
-    function secure(u) { return !u || /^(https?:\/\/|\/)/.test(u) ? u : 'https://' + u; }
-    function preview(u) {
-        var wrap = document.getElementById('page_og_preview_wrap');
-        var img = document.getElementById('page_og_preview');
-        u = secure((u || '').trim());
-        wrap.style.display = u ? '' : 'none'; img.src = u;
-    }
-    window.openPageMediaPicker = function () {
-        picker = bootstrap.Modal.getOrCreateInstance(document.getElementById('pageMediaPickerModal'));
-        grid.innerHTML = '<div class="col-12 text-muted">Loading...</div>';
-        fetch('/admin/media/picker').then(function (r) { return r.json(); }).then(function (data) {
-            var items = data && data.all ? data.all : [];
-            grid.innerHTML = items.length ? items.map(function (item) {
-                var url = secure(item.url), label = item.title || item.filename || '';
-                return '<div class="col-6 col-md-3 col-lg-2"><button type="button" class="card h-100 w-100 text-start page-media-item" data-url="' + esc(url) + '"><img src="' + esc(url) + '" class="card-img-top" style="height:80px;object-fit:cover" alt=""><span class="card-body p-1"><small class="text-muted text-truncate d-block">' + esc(label) + '</small></span></button></div>';
-            }).join('') : '<div class="col-12 text-muted">' + esc(labels.empty) + '</div>';
-        }).catch(function () { grid.innerHTML = '<div class="col-12 text-danger">' + esc(labels.uploadError) + '</div>'; });
-        picker.show();
-    };
-    grid.addEventListener('click', function (event) {
-        var item = event.target.closest('.page-media-item'); if (!item) return;
-        imageInput.value = item.dataset.url; preview(item.dataset.url); picker.hide();
-    });
-    window.uploadPageImage = function () { document.getElementById('page_media_file').click(); };
-    window.doUploadPageImage = function (input) {
-        if (!input.files || !input.files[0]) return;
-        var body = new FormData(); body.append('image', input.files[0]); body.append('category', 'page');
-        fetch('/admin/media/upload?json=1', {method: 'POST', body: body}).then(function (r) { return r.json(); }).then(function (data) {
-            if (!data.url) throw new Error(data.error || labels.uploadError);
-            imageInput.value = secure(data.url); preview(imageInput.value);
-            if (data.existing) alert(labels.exists);
-        }).catch(function (error) { alert(error.message || labels.uploadError); });
-        input.value = '';
-    };
-    imageInput.addEventListener('input', function () { preview(imageInput.value); });
-    preview(imageInput.value);
-}());
-</script>
 {{end}}
 
-<!-- Page block picker modal -->
-<div class="modal fade" id="page-block-modal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+{{define "admin/page_form_scripts"}}
+{{if .S3Enabled}}{{template "admin/media_modal" dict "Lang" .Lang "ID" "pageMediaPickerModal" "GridID" "page_media_grid"}}{{end}}
+<div class="modal fade" id="page-block-modal" tabindex="-1" aria-hidden="true" aria-labelledby="page-block-title">
+    <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title" id="page-block-title"></h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{t .Lang "common.close"}}"></button>
             </div>
             <div class="modal-body"></div>
         </div>
     </div>
 </div>
-
 <script>
 window.pageBlocksConfig = {
     bannerSlots: [
-        {{range $i, $s := .BannerSlots}}{{if $i}},{{end}}{"id": {{js $s.ID}}, "label": {{js $s.Label}}}{{end}}
+        {{range $i, $s := .BannerSlots}}{{if $i}},{{end}}{"id": {{$s.ID}}, "label": {{t $.Lang (print "banner.slot." $s.ID)}}}{{end}}
     ],
     categories: [
-        {{range $i, $c := .Categories}}{{if $i}},{{end}}{"name": {{js $c.Name}}, "slug": {{js $c.Slug}}}{{end}}
+        {{range $i, $c := .Categories}}{{if $i}},{{end}}{"name": {{$c.Name}}, "slug": {{$c.Slug}}}{{end}}
     ],
     i18n: {
-        search_articles:   "{{t .Lang "page.pick_search_articles"}}",
-        no_results:        "{{t .Lang "page.pick_no_results"}}",
-        search_error:      "{{t .Lang "page.pick_search_error"}}",
-        gallery_hint:      "{{t .Lang "page.pick_gallery_hint"}}",
-        insert_selected:   "{{t .Lang "page.pick_insert"}}",
-        loading:           "{{t .Lang "page.pick_loading"}}",
-        media_empty:       "{{t .Lang "media.pick_empty"}}",
-        block_article:     "{{t .Lang "page.block_article"}}",
-        block_gallery:     "{{t .Lang "page.block_gallery"}}",
-        block_banner:      "{{t .Lang "page.block_banner"}}",
-        block_articles:    "{{t .Lang "page.block_articles"}}",
-        banner_slot_prompt:"{{t .Lang "page.pick_banner_slot_prompt"}}",
-        no_categories:     "{{t .Lang "page.pick_no_categories"}}",
-        field_category:    "{{t .Lang "page.field_category"}}",
-        field_limit:       "{{t .Lang "page.field_limit"}}",
-        youtube_prompt:    "{{t .Lang "page.pick_youtube_prompt"}}",
-        youtube_invalid:   "{{t .Lang "page.pick_youtube_invalid"}}",
-        map_prompt:        "{{t .Lang "page.pick_map_prompt"}}",
-        map_invalid:       "{{t .Lang "page.pick_map_invalid"}}",
-        button_text_prompt:"{{t .Lang "page.pick_button_text"}}",
-        button_url_prompt: "{{t .Lang "page.pick_button_url"}}"
+        search_articles:    {{t .Lang "page.pick_search_articles"}},
+        no_results:         {{t .Lang "page.pick_no_results"}},
+        search_error:       {{t .Lang "page.pick_search_error"}},
+        insert_selected:    {{t .Lang "page.pick_insert"}},
+        block_article:      {{t .Lang "page.block_article"}},
+        block_banner:       {{t .Lang "page.block_banner"}},
+        block_articles:     {{t .Lang "editor.block_article_list"}},
+        block_youtube:      {{t .Lang "page.block_youtube"}},
+        block_map:          {{t .Lang "page.block_map"}},
+        block_button:       {{t .Lang "page.block_button"}},
+        banner_slot:        {{t .Lang "editor.pick_banner_slot"}},
+        no_categories:      {{t .Lang "page.pick_no_categories"}},
+        field_category:     {{t .Lang "page.field_category"}},
+        field_limit:        {{t .Lang "page.field_limit"}},
+        youtube_label:      {{t .Lang "editor.pick_youtube"}},
+        youtube_invalid:    {{t .Lang "editor.pick_youtube_invalid"}},
+        map_label:          {{t .Lang "editor.pick_map"}},
+        map_hint:           {{t .Lang "editor.pick_map_hint"}},
+        map_invalid:        {{t .Lang "editor.pick_map_invalid"}},
+        button_text:        {{t .Lang "editor.pick_button_text"}},
+        button_url:         {{t .Lang "editor.pick_button_url"}},
+        button_url_hint:    {{t .Lang "editor.pick_button_url_hint"}}
     }
 };
 </script>
-<script src="/static/js/md-editor.js"></script>
-<script src="/static/js/poll-picker.js"></script>
-<script src="/static/js/gallery-picker.js"></script>
-<script src="/static/js/page-blocks.js"></script>
+{{template "admin/editor_scripts" dict "Lang" .Lang "S3BaseURL" .S3BaseURL}}
+<script src="/static/js/page-blocks.js?v={{assetVersion}}"></script>
 {{end}}

@@ -1,128 +1,84 @@
 {{define "admin/themes"}}
-{{template "admin-header" .}}
-{{template "admin/pack-store-styles"}}
-<div class="container-fluid py-4 px-4 px-lg-5">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
-        <div>
-            <h4 class="mb-1 fw-bold"><i class="bi bi-brush me-2 text-primary"></i>{{t .Lang "nav.themes"}}</h4>
-            <p class="text-muted mb-0">{{t .Lang "themes.intro"}}</p>
-        </div>
-        <form method="POST" action="/admin/themes/refresh">
-            <button class="btn btn-outline-primary"><i class="bi bi-arrow-clockwise me-1"></i>{{t .Lang "themes.refresh"}}</button>
-        </form>
-    </div>
+{{template "admin-header" (adminPage . "themes")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.themes") "Subtitle" (t .Lang "themes.intro")}}
+    {{template "admin-flash" .}}
+    {{if .CatalogWarning}}<div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{.CatalogWarning}}</div></div>{{end}}
 
-    {{if .ErrorMessage}}<div class="alert alert-danger">{{.ErrorMessage}}</div>{{end}}
-    {{if .FlashMessage}}<div class="alert alert-success">{{.FlashMessage}}</div>{{end}}
-
-    {{with .ActiveTheme}}
-    <div class="ip-summary p-3 mb-3 d-flex align-items-center gap-3" style="border-left:.6rem solid {{$.PrimaryColor}} !important">
-        <div class="ip-summary-swatch" style="background:{{$.PrimaryColor}}"><i class="bi bi-brush"></i></div>
-        <div class="flex-grow-1">
-            <div class="text-uppercase small fw-bold text-muted">{{t $.Lang "themes.current"}}</div>
-            <div class="fs-4 fw-bold lh-1">{{.Name}}</div>
-            <div class="small text-muted mt-1"><code>{{.ID}}</code>{{if not .Builtin}} · v{{.InstalledVersion}}{{end}}{{if .Author}} · {{t $.Lang "themes.by"}} {{.Author}}{{end}}</div>
-        </div>
-        {{if .Builtin}}<span class="ip-builtin"><i class="bi bi-lock-fill"></i>{{t $.Lang "themes.builtin"}}</span>{{end}}
-        <a class="btn btn-sm btn-outline-primary" href="/admin/appearance"><i class="bi bi-sliders me-1"></i>{{t $.Lang "themes.customize"}}</a>
-        {{if .UpdateAvailable}}<span class="badge text-bg-warning">{{t $.Lang "themes.update_available"}}</span>{{end}}
-    </div>
-    {{else}}
-    <div class="alert alert-secondary d-flex align-items-center gap-2 mb-3"><i class="bi bi-info-circle"></i>{{t .Lang "themes.no_active"}}</div>
-    {{end}}
-
-    {{if .CatalogWarning}}<div class="alert alert-warning d-flex align-items-center gap-2"><i class="bi bi-exclamation-triangle"></i>{{.CatalogWarning}}</div>{{end}}
-    <div class="card border-0 shadow-sm mb-3">
-        <div class="card-body d-flex flex-column flex-lg-row gap-3 gap-lg-4 align-items-lg-center">
-            <div class="flex-grow-1 small">
-                <div class="fw-semibold mb-1"><i class="bi bi-cloud-check me-1 text-primary"></i>{{t .Lang "themes.catalog_status"}}</div>
-                <div class="text-muted">{{if .CatalogUpdatedAt.IsZero}}{{t .Lang "themes.catalog_never"}}{{else}}{{t .Lang "themes.catalog_updated"}}: {{adminDateTime .CatalogUpdatedAt}}{{end}} · {{t .Lang "themes.catalog_auto_hint"}}</div>
-            </div>
-            <div class="flex-grow-1 small">
-                <div class="fw-semibold mb-1"><i class="bi bi-arrow-repeat me-1 text-primary"></i>{{t .Lang "themes.auto_update"}}
-                    {{if .AutoUpdateEnabled}}<span class="badge text-bg-success ms-1">{{t .Lang "themes.auto_update_on"}}</span>{{else}}<span class="badge text-bg-secondary ms-1">{{t .Lang "themes.auto_update_off"}}</span>{{end}}
-                </div>
-                <div class="text-muted">{{t .Lang "themes.auto_update_hint"}}</div>
-                {{if and .AutoUpdateEnabled (not .AutoUpdateNextRun.IsZero)}}<div class="text-muted mt-1">{{t .Lang "themes.auto_update_next"}}: {{adminDateTime .AutoUpdateNextRun}}</div>{{end}}
-                {{if not .AutoUpdateLastRun.IsZero}}<div class="text-muted mt-1">{{t .Lang "themes.auto_update_last"}}: {{adminDateTime .AutoUpdateLastRun}} — {{.AutoUpdateLastResult}}</div>{{end}}
-            </div>
-            <form method="POST" action="/admin/themes/auto-update" class="flex-shrink-0">
+    <div class="admin-store-info">
+        <section class="card"><div class="card-body">
+            <h2 class="card-title">{{t .Lang "packs.current_theme"}}</h2>
+            {{with .ActiveTheme}}
+            <p><strong class="fs-5">{{.Name}}</strong>
+                <span class="admin-row-meta">{{if .Builtin}}<span>{{t $.Lang "themes.builtin"}}</span>{{else}}<span>v{{.InstalledVersion}}</span>{{end}}{{if .Author}}<span>{{t $.Lang "themes.by"}} {{.Author}}</span>{{end}}</span></p>
+            <a class="btn btn-outline-secondary btn-sm mt-auto" href="/admin/appearance">{{t $.Lang "themes.customize"}}</a>
+            {{else}}
+            <p>{{t .Lang "themes.no_active"}}</p>
+            {{end}}
+        </div></section>
+        <section class="card"><div class="card-body">
+            <h2 class="card-title">{{t .Lang "packs.catalog_title"}}</h2>
+            <p>{{if .CatalogUpdatedAt.IsZero}}{{t .Lang "packs.empty_title"}}{{else}}{{t .Lang "packs.catalog_updated"}} {{adminDateTime .CatalogUpdatedAt}}{{end}}</p>
+            <p class="form-text">{{t .Lang "packs.catalog_hint"}}</p>
+            <form method="POST" action="/admin/themes/refresh"><button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>{{t .Lang "themes.refresh"}}</button></form>
+        </div></section>
+        <section class="card"><div class="card-body">
+            <h2 class="card-title">{{t .Lang "themes.auto_update"}} <span class="badge {{if .AutoUpdateEnabled}}text-bg-success{{else}}text-bg-secondary{{end}}">{{if .AutoUpdateEnabled}}{{t .Lang "themes.auto_update_on"}}{{else}}{{t .Lang "themes.auto_update_off"}}{{end}}</span></h2>
+            {{if and .AutoUpdateEnabled (not .AutoUpdateNextRun.IsZero)}}<p>{{t .Lang "themes.auto_update_next"}}: {{adminDateTime .AutoUpdateNextRun}}</p>{{end}}
+            {{if not .AutoUpdateLastRun.IsZero}}<p>{{t .Lang "themes.auto_update_last"}}: {{adminDateTime .AutoUpdateLastRun}}{{if .AutoUpdateLastResult}} ({{.AutoUpdateLastResult}}){{end}}</p>{{end}}
+            <p class="form-text">{{t .Lang "packs.auto_help"}}</p>
+            <form method="POST" action="/admin/themes/auto-update">
                 {{if .AutoUpdateEnabled}}
-                <input type="hidden" name="enabled" value="0">
-                <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pause-circle me-1"></i>{{t .Lang "themes.auto_update_disable"}}</button>
+                <input type="hidden" name="enabled" value="0"><button type="submit" class="btn btn-outline-secondary btn-sm">{{t .Lang "themes.auto_update_disable"}}</button>
                 {{else}}
-                <input type="hidden" name="enabled" value="1">
-                <button class="btn btn-sm btn-primary"><i class="bi bi-play-circle me-1"></i>{{t .Lang "themes.auto_update_enable"}}</button>
+                <input type="hidden" name="enabled" value="1"><button type="submit" class="btn btn-outline-primary btn-sm">{{t .Lang "themes.auto_update_enable"}}</button>
                 {{end}}
             </form>
-        </div>
+        </div></section>
     </div>
 
-    <div class="ip-filters d-flex flex-wrap gap-2 mb-3" role="group">
-        <button type="button" class="btn btn-sm btn-primary" data-filter="all">{{t .Lang "themes.filter_all"}} <span class="badge text-bg-light ms-1">{{len .Themes}}</span></button>
-        <button type="button" class="btn btn-sm btn-outline-primary" data-filter="installed">{{t .Lang "themes.installed"}} <span class="badge text-bg-light ms-1">{{.InstalledCount}}</span></button>
-        <button type="button" class="btn btn-sm btn-outline-primary" data-filter="available">{{t .Lang "themes.not_installed"}} <span class="badge text-bg-light ms-1">{{.NotInstalledCount}}</span></button>
-        {{if .UpdateCount}}<button type="button" class="btn btn-sm btn-outline-warning" data-filter="update">{{t .Lang "themes.update_available"}} <span class="badge text-bg-warning ms-1">{{.UpdateCount}}</span></button>{{end}}
-    </div>
-
-    <div class="ip-grid">
+    {{template "admin/pack-store-filters" dict "Lang" .Lang "Total" (len .Themes) "Installed" .InstalledCount "Available" .NotInstalledCount "Updates" .UpdateCount}}
+    <p id="packFilterEmpty" role="status" hidden>{{t .Lang "packs.none_shown"}}</p>
+    <div class="admin-packs">
         {{range .Themes}}
-        <div class="ip-card{{if .Installed}} is-installed{{end}}{{if .Active}} is-active{{end}}" style="--pc:{{$.PrimaryColor}}"
-            data-installed="{{if .Installed}}1{{else}}0{{end}}" data-update="{{if .UpdateAvailable}}1{{else}}0{{end}}"{{if .Active}} aria-current="true"{{end}}>
-            <div class="ip-card-band">{{if .Active}}<i class="bi bi-check-lg"></i>{{t $.Lang "themes.active"}}{{end}}</div>
-            {{if .Active}}<span class="ip-check"><i class="bi bi-check-lg"></i></span>{{end}}
-            <div class="ip-preview">{{if .HasPreview}}<img src="/admin/themes/preview?id={{.ID}}&version={{.InstalledVersion}}" alt="" loading="lazy">{{else}}<i class="bi bi-window-stack"></i>{{end}}</div>
-            <div class="ip-card-body">
-                <div class="min-w-0">
-                    <h5 class="ip-name">{{.Name}}</h5>
-                    <div class="ip-id"><code>{{.ID}}</code>{{if .Author}} · {{t $.Lang "themes.by"}} {{.Author}}{{end}}</div>
+        <article class="card admin-pack ip-card{{if .Installed}} is-installed{{end}}{{if .Active}} is-active{{end}}" data-installed="{{if .Installed}}1{{else}}0{{end}}" data-update="{{if .UpdateAvailable}}1{{else}}0{{end}}"{{if .Active}} aria-current="true"{{end}}>
+            <div class="admin-pack__preview">{{if .HasPreview}}<img src="/admin/themes/preview?id={{.ID}}&version={{.InstalledVersion}}" alt="" loading="lazy">{{else}}<i class="bi bi-window-stack" aria-hidden="true"></i>{{end}}</div>
+            <div class="card-body">
+                <div class="admin-pack__head">
+                    <div class="min-w-0">
+                        <h2>{{.Name}}</h2>
+                        <div class="admin-row-meta">{{if .Builtin}}<span title="{{t $.Lang "themes.builtin_hint"}}"><i class="bi bi-lock-fill" aria-hidden="true"></i> {{t $.Lang "themes.builtin"}}</span>{{else}}<span>v{{if .Installed}}{{.InstalledVersion}}{{else}}{{.Version}}{{end}}</span>{{end}}{{if .Author}}<span>{{t $.Lang "themes.by"}} {{.Author}}</span>{{end}}</div>
+                    </div>
+                    {{if .Active}}<span class="badge text-bg-success">{{t $.Lang "themes.active"}}</span>{{else if .Installed}}<span class="badge text-bg-secondary">{{t $.Lang "themes.installed"}}</span>{{end}}
                 </div>
-                <p class="ip-desc" title="{{.Description}}">{{.Description}}</p>
-                <div class="ip-chips">
-                    <span class="ip-chip is-core" title="{{t $.Lang "themes.core_scope"}}"><i class="bi bi-window me-1"></i>{{t $.Lang "themes.core_scope"}}</span>
-                    {{$schemes := .EffectiveSchemes}}{{if eq (len $schemes) 2}}<span class="ip-chip is-core"><i class="bi bi-circle-half me-1"></i>{{t $.Lang "themes.scheme.both"}}</span>{{else if eq (index $schemes 0) "dark"}}<span class="ip-chip is-core"><i class="bi bi-moon-stars me-1"></i>{{t $.Lang "themes.scheme.dark"}}</span>{{end}}
-                    {{if .Options}}<span class="ip-chip is-core"><i class="bi bi-sliders me-1"></i>{{len .Options}} {{t $.Lang "themes.options_count"}}</span>{{end}}
-                    {{if .Extends}}<span class="ip-chip"><i class="bi bi-diagram-2 me-1"></i>{{t $.Lang "themes.extends"}} <code>{{.Extends}}</code></span>{{end}}
-                    {{if .IsActiveParent}}<span class="ip-chip"><i class="bi bi-lock me-1"></i>{{t $.Lang "themes.parent_of_active"}}</span>{{end}}
-                </div>
-                <div class="ip-chips">
-                    {{if .Modules}}<span class="text-muted">{{t $.Lang "themes.modules_label"}}:</span>
-                    {{range .Modules}}<span class="ip-chip">{{t $.Lang (print "themes.module." .)}}</span>{{end}}
-                    {{else}}<span class="text-muted">{{t $.Lang "themes.modules_none"}}</span>{{end}}
-                </div>
-                <div class="ip-meta">
-                    {{if .Builtin}}
-                    <span class="ip-builtin" title="{{t $.Lang "themes.builtin_hint"}}"><i class="bi bi-lock-fill"></i>{{t $.Lang "themes.builtin"}}</span>
-                    {{else if .Installed}}
-                    <span class="badge bg-secondary-subtle text-secondary-emphasis border">v{{.InstalledVersion}}</span>
-                    {{if .UpdateAvailable}}<span class="badge text-bg-warning">&rarr; v{{.Version}}</span>{{end}}
-                    {{else}}
-                    <span class="badge text-bg-light border text-muted">v{{.Version}} · {{t $.Lang "themes.not_installed"}}</span>
-                    {{end}}
-                    {{if .Incompatible}}<span class="badge text-bg-danger" title="{{.MinAppVersion}}">{{t $.Lang "themes.incompatible"}} ({{.MinAppVersion}})</span>{{end}}
-                </div>
-                <div class="ip-actions">
+                {{if .Description}}<p class="admin-pack__text" title="{{.Description}}">{{.Description}}</p>{{end}}
+                <ul class="admin-pack__facts">
+                    {{$schemes := .EffectiveSchemes}}{{if eq (len $schemes) 2}}<li>{{t $.Lang "packs.schemes"}} {{t $.Lang "themes.scheme.both"}}</li>{{else if eq (index $schemes 0) "dark"}}<li>{{t $.Lang "packs.schemes"}} {{t $.Lang "themes.scheme.dark"}}</li>{{end}}
+                    {{if .Options}}<li>{{t $.Lang "packs.options"}} {{len .Options}}</li>{{end}}
+                    {{if .Modules}}<li>{{t $.Lang "packs.modules"}} {{range $i, $module := .Modules}}{{if $i}}, {{end}}{{t $.Lang (print "themes.module." $module)}}{{end}}</li>{{end}}
+                    {{if .Extends}}<li>{{t $.Lang "themes.extends"}} <code>{{.Extends}}</code></li>{{end}}
+                    {{if .IsActiveParent}}<li>{{t $.Lang "themes.parent_of_active"}}</li>{{end}}
+                </ul>
+                {{if .UpdateAvailable}}<div><span class="badge text-bg-warning">{{t $.Lang "packs.version_new"}} v{{.Version}}</span></div>{{end}}
+                {{if .Incompatible}}<div><span class="badge text-bg-danger">{{t $.Lang "themes.incompatible"}} (v{{.MinAppVersion}})</span></div>{{end}}
+                <div class="admin-pack__actions">
                     {{if and (not .Builtin) (not .Installed) (not .Incompatible)}}
-                    <form method="POST" action="/admin/themes/install"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="version" value="{{.Version}}"><button class="btn btn-primary btn-sm"><i class="bi bi-download me-1"></i>{{t $.Lang "themes.install"}}</button></form>
+                    <form method="POST" action="/admin/themes/install"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="version" value="{{.Version}}"><button type="submit" class="btn btn-outline-primary btn-sm" aria-label="{{t $.Lang "themes.install"}}: {{.Name}}">{{t $.Lang "themes.install"}}</button></form>
                     {{else if and .UpdateAvailable (not .Incompatible)}}
-                    <form method="POST" action="/admin/themes/install"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="version" value="{{.Version}}"><button class="btn btn-warning btn-sm"><i class="bi bi-arrow-up-circle me-1"></i>{{t $.Lang "themes.update"}}</button></form>
+                    <form method="POST" action="/admin/themes/install"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="version" value="{{.Version}}"><button type="submit" class="btn btn-outline-primary btn-sm" aria-label="{{t $.Lang "themes.update"}}: {{.Name}}">{{t $.Lang "themes.update"}}</button></form>
                     {{end}}
-                    {{if .Installed}}
-                    {{if .Active}}
-                    <button class="btn btn-sm text-white" style="background:{{$.PrimaryColor}}" disabled><i class="bi bi-check-circle-fill me-1"></i>{{t $.Lang "themes.active"}}</button>
-                    {{else}}
-                    <form method="POST" action="/admin/themes/activate"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="version" value="{{if .Builtin}}{{.Version}}{{else}}{{.InstalledVersion}}{{end}}"><button class="btn btn-outline-success btn-sm"><i class="bi bi-check2-circle me-1"></i>{{t $.Lang "themes.activate"}}</button></form>
-                    {{end}}
+                    {{if and .Installed (not .Active)}}
+                    <form method="POST" action="/admin/themes/activate"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="version" value="{{if .Builtin}}{{.Version}}{{else}}{{.InstalledVersion}}{{end}}"><button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="{{t $.Lang "themes.activate"}}: {{.Name}}">{{t $.Lang "themes.activate"}}</button></form>
                     {{end}}
                     {{if .CanDelete}}
-                    <form method="POST" action="/admin/themes/delete" style="flex:0 0 auto" onsubmit="return confirm('{{t $.Lang "themes.delete_confirm"}}')"><input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-outline-danger btn-sm" title="{{t $.Lang "themes.delete"}}"><i class="bi bi-trash"></i></button></form>
+                    <form method="POST" action="/admin/themes/delete" class="admin-pack__delete" data-confirm="{{t $.Lang "themes.delete_confirm"}}"><input type="hidden" name="id" value="{{.ID}}"><button type="submit" class="btn btn-outline-danger btn-sm" title="{{t $.Lang "themes.delete"}}" aria-label="{{t $.Lang "themes.delete"}}: {{.Name}}"><i class="bi bi-trash" aria-hidden="true"></i></button></form>
                     {{end}}
                 </div>
             </div>
-        </div>
+        </article>
         {{end}}
     </div>
 </div>
-{{template "admin/pack-store-filters"}}
+{{template "admin/pack-store-script"}}
 {{template "admin-footer" .}}
 {{end}}

@@ -2,7 +2,7 @@
 <div class="card h-100 shadow-sm">
     {{if .Product.ImageURLs}}
     <a href="/webshop/product/{{.Product.Slug}}">
-        <img src="{{index .Product.ImageURLs 0}}" class="card-img-top" alt="{{.Product.Name}}" style="object-fit:cover;height:220px;">
+        <img src="{{index .Product.ImageURLs 0}}" class="card-img-top" alt="{{.Product.Name}}" loading="lazy" style="object-fit:cover;height:220px;">
     </a>
     {{end}}
     <div class="card-body d-flex flex-column">
@@ -22,15 +22,64 @@
 </div>
 {{end}}
 
+{{/* The products of a list with order and pages. Page = the page data, Empty = text without a match. */}}
+{{define "webshop/product-list"}}
+{{$pager := .Page.Pager}}
+{{if .Page.ErrorMessage}}<div class="alert alert-danger">{{.Page.ErrorMessage}}</div>
+{{else if not .Page.ProductCards}}<div class="alert alert-info mb-0">{{.Empty}}</div>
+{{else}}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <span class="small text-muted">{{if gt $pager.Pages 1}}{{$pager.From}}–{{$pager.To}}. termék, összesen {{$pager.Total}}{{else}}{{$pager.Total}} termék{{end}}</span>
+    {{if $pager.Sorts}}
+    <div class="dropdown">
+        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-sort-down me-1"></i>Rendezés: {{$pager.SortLabel}}</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            {{range $pager.Sorts}}<li><a class="dropdown-item{{if .Active}} active{{end}}" href="{{.URL}}" rel="nofollow"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a></li>
+            {{end}}
+        </ul>
+    </div>
+    {{end}}
+</div>
+<div class="row g-3">
+    {{range .Page.ProductCards}}
+    <div class="col-12 col-md-6 col-xl-4">
+        {{template "webshop/product-card" .}}
+    </div>
+    {{end}}
+</div>
+{{if gt $pager.Pages 1}}
+<nav class="mt-4" aria-label="Terméklista oldalai">
+    <ul class="pagination justify-content-center flex-wrap mb-0">
+        <li class="page-item{{if not $pager.Prev}} disabled{{end}}">{{if $pager.Prev}}<a class="page-link" href="{{$pager.Prev}}" rel="prev" aria-label="Előző oldal">&lsaquo;</a>{{else}}<span class="page-link" aria-hidden="true">&lsaquo;</span>{{end}}</li>
+        {{range $pager.Links}}
+        {{if .Gap}}<li class="page-item disabled"><span class="page-link">…</span></li>
+        {{else if .Current}}<li class="page-item active" aria-current="page"><span class="page-link">{{.Number}}</span></li>
+        {{else}}<li class="page-item"><a class="page-link" href="{{.URL}}" aria-label="{{.Number}}. oldal">{{.Number}}</a></li>{{end}}
+        {{end}}
+        <li class="page-item{{if not $pager.Next}} disabled{{end}}">{{if $pager.Next}}<a class="page-link" href="{{$pager.Next}}" rel="next" aria-label="Következő oldal">&rsaquo;</a>{{else}}<span class="page-link" aria-hidden="true">&rsaquo;</span>{{end}}</li>
+    </ul>
+</nav>
+{{end}}
+{{end}}
+{{end}}
+
 {{define "webshop/product-filters"}}
 {{if .Filters.Category}}
 <form method="GET" action="{{.Filters.Action}}" class="card border-0 shadow-sm mb-3">
     <div class="card-body">
         {{if .Filters.Manufacturer}}<input type="hidden" name="category" value="{{.Filters.Category.Slug}}">{{end}}
+        {{if .Filters.Sort}}<input type="hidden" name="sort" value="{{.Filters.Sort}}">{{end}}
         <div class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label class="form-label small fw-semibold" for="filter_q">Keresés</label>
                 <input class="form-control form-control-sm" id="filter_q" name="q" value="{{.Filters.Query}}" placeholder="Terméknév, SKU...">
+            </div>
+            <div class="col-md-4 col-xl-3">
+                <label class="form-label small fw-semibold" for="filter_price">Bruttó ár</label>
+                <div class="input-group input-group-sm">
+                    <input class="form-control" id="filter_price" name="price_min" type="number" min="0" step="any" value="{{.Filters.PriceMin}}" placeholder="min" aria-label="Legalacsonyabb ár">
+                    <input class="form-control" name="price_max" type="number" min="0" step="any" value="{{.Filters.PriceMax}}" placeholder="max" aria-label="Legmagasabb ár">
+                </div>
             </div>
             {{range .Filters.SpecInputs}}
             {{$input := .}}
@@ -98,6 +147,13 @@
             </div>
         </div>
     </div>
+    {{if .Legal}}
+    <div class="card border-0 shadow-sm mt-3">
+        <div class="card-body py-3 px-3">
+            <a href="/webshop/terms" class="small text-decoration-none"><i class="bi bi-file-earmark-text me-2"></i>Vásárlási feltételek és elállás</a>
+        </div>
+    </div>
+    {{end}}
 </aside>
 {{end}}
 

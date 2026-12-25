@@ -1,0 +1,57 @@
+{{define "admin/webshop_legal"}}
+{{template "admin-header" (adminPage . "webshop-legal")}}
+<div class="admin-page admin-page--narrow">
+    {{template "admin-page-header" dict "Title" (t .Lang "ws.legal_title") "Subtitle" (t .Lang "ws.legal_sub") "Actions" (and .Legal (list (dict "URL" "/webshop/terms" "Label" (t .Lang "ws.legal_view") "Icon" "box-arrow-up-right" "NewTab" true)))}}
+    {{template "admin-flash" .}}
+    {{if .Legal}}
+    <div class="alert alert-info"><i class="bi bi-info-circle" aria-hidden="true"></i><div>{{t .Lang "ws.legal_current"}}: <strong>{{.Legal.Version}}</strong> ({{adminDateTime .Legal.CreatedAt}}{{with .Legal.CreatedBy}}, {{.}}{{end}}). {{t .Lang "ws.legal_versions_hint"}}</div></div>
+    {{else}}
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{t .Lang "ws.legal_missing_hint"}}</div></div>
+    {{end}}
+    <form method="POST" action="/admin/webshop/legal" data-unsaved-guard{{if .Unsaved}} data-unsaved="true"{{end}}>
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        <input type="hidden" name="version" value="{{if .Legal}}{{.Legal.Version}}{{else}}0{{end}}">
+        <section class="card mb-4">
+            <div class="card-header"><h2>{{t .Lang "ws.legal_basics"}}</h2></div>
+            <div class="card-body"><div class="row g-3">
+                <div class="col-lg-6">
+                    <label class="form-label" for="seller">{{t .Lang "ws.legal_seller"}} <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="seller" name="seller" rows="5" maxlength="1000" required>{{.LegalForm.Seller}}</textarea>
+                    <div class="form-text">{{t .Lang "ws.legal_seller_hint"}}</div>
+                </div>
+                <div class="col-lg-6">
+                    <label class="form-label" for="return_address">{{t .Lang "ws.legal_return_address"}}</label>
+                    <textarea class="form-control" id="return_address" name="return_address" rows="5" maxlength="1000">{{.LegalForm.ReturnAddress}}</textarea>
+                    <div class="form-text">{{t .Lang "ws.legal_return_address_hint"}}</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="withdrawal_days">{{t .Lang "ws.legal_days"}} <span class="text-danger">*</span></label>
+                    <input class="form-control" type="number" id="withdrawal_days" name="withdrawal_days" min="14" max="365" value="{{.LegalForm.WithdrawalDays}}" required>
+                    <div class="form-text">{{t .Lang "ws.legal_days_hint"}}</div>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="privacy_url">{{t .Lang "ws.legal_privacy"}}</label>
+                    <input class="form-control" type="text" id="privacy_url" name="privacy_url" maxlength="500" value="{{.LegalForm.PrivacyURL}}" placeholder="/adatkezeles">
+                    {{if .OrderIPDays}}<div class="form-text">{{t .Lang "ws.legal_privacy_ip"}} {{.OrderIPDays}}.</div>{{end}}
+                </div>
+            </div></div>
+        </section>
+        <section class="card">
+            <div class="card-header"><h2>{{t .Lang "ws.legal_texts"}}</h2></div>
+            <div class="card-body">
+                <p class="form-text mt-0">{{t .Lang "ws.legal_markdown"}}</p>
+                <div class="mb-4">
+                    <label class="form-label" for="withdrawal">{{t .Lang "ws.legal_withdrawal"}} <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="withdrawal" name="withdrawal" rows="10" maxlength="100000" required>{{.LegalForm.Withdrawal}}</textarea>
+                </div>
+                <div>
+                    <label class="form-label" for="terms">{{t .Lang "ws.legal_terms"}} <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="terms" name="terms" rows="18" maxlength="100000" required>{{.LegalForm.Terms}}</textarea>
+                </div>
+            </div>
+        </section>
+        <div class="admin-form-actions"><button class="btn btn-primary" type="submit">{{t .Lang "ws.legal_publish"}}</button></div>
+    </form>
+</div>
+{{template "admin-footer" .}}
+{{end}}

@@ -1,150 +1,64 @@
 {{define "admin/login"}}
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="{{if eq .Lang "hu"}}hu{{else}}en{{end}}" data-bs-theme="light">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{template "admin-head"}}
     <title>{{.Title}}</title>
-    <link rel="icon" type="image/x-icon" href="/branding/icons/favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="/branding/icons/icon-32x32.png">
-    <link id="bs-css" href="/static/vendor/bootstrap@5.3.2/css/bootstrap.min.css?v={{assetVersion}}" rel="stylesheet">
-    <script>
-        (function(){var l=document.getElementById('bs-css');if(!l)return;l.onerror=function(){var f=document.createElement('link');f.rel='stylesheet';f.href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css';f.integrity='sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN';f.crossOrigin='anonymous';document.head.appendChild(f);};})();
-    </script>
-    <link id="bi-css" href="/static/vendor/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css?v={{assetVersion}}" rel="stylesheet">
-    <script>
-        (function(){var l=document.getElementById('bi-css');if(!l)return;l.onerror=function(){var f=document.createElement('link');f.rel='stylesheet';f.href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css';document.head.appendChild(f);};})();
-    </script>
-    <link rel="stylesheet" href="/static/css/style.css?v={{assetVersion}}">
-    <style>
-        html, body {
-            height: 100%;
-        }
-        .login-screen {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            padding: 1.5rem;
-            {{if loginBackground}}
-            background-image: linear-gradient(to right, rgba(5, 8, 16, 0.15) 0%, rgba(5, 8, 16, 0.55) 55%, rgba(5, 8, 16, 0.85) 100%), url('{{loginBackground}}');
-            background-size: cover;
-            background-position: center;
-            {{else}}
-            background: radial-gradient(circle at 30% 20%, #1c2b4a 0%, #05070d 70%);
-            {{end}}
-        }
-        .login-card {
-            width: 100%;
-            max-width: 380px;
-            background: rgba(13, 17, 28, 0.72);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 1rem;
-            box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.45);
-            color: #fff;
-        }
-        .login-card .form-control {
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.18);
-            color: #fff;
-        }
-        .login-card .form-control:focus {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--bs-primary);
-            color: #fff;
-            box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
-        }
-        .login-card .form-control::placeholder {
-            color: rgba(255, 255, 255, 0.4);
-        }
-        .login-version-tag {
-            color: rgba(255, 255, 255, 0.55);
-        }
-        @media (max-width: 767.98px) {
-            .login-screen {
-                justify-content: center;
-                align-items: flex-end;
-                padding-bottom: 3rem;
-                background-position: left center;
-            }
-        }
-    </style>
 </head>
 
 <body class="admin-body">
-    <div class="login-screen">
-        <div class="login-card p-4 p-sm-5">
-            <div class="text-center mb-4">
-                {{if .SiteNameShort}}
-                <img src="/branding/logo.png" alt="{{.SiteNameShort}}" style="max-height:48px;max-width:100%;" class="mb-3"
-                     onerror="this.style.display='none'">
-                {{end}}
-                <h4 class="mb-0">{{t .Lang "login.title"}}</h4>
-            </div>
+    <main class="admin-login"{{if loginBackground}} style="--login-image:url('{{loginBackground}}')"{{end}}>
+        <div class="admin-login__card">
+            {{template "admin-login-head" .}}
+            <h1>{{t .Lang "login.title"}}</h1>
 
             {{if .ErrorMessage}}
-            <div class="alert alert-danger py-2">
-                <i class="bi bi-exclamation-circle me-1"></i>{{.ErrorMessage}}
-            </div>
+            <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><div>{{.ErrorMessage}}</div></div>
             {{end}}
 
             {{if .SecondFactor}}
             <div data-passkey-2fa data-begin="/admin/login/passkey/2fa/begin" data-finish="/admin/login/passkey/2fa/finish">
                 <div class="text-center mb-3">
-                    <i class="bi bi-fingerprint" style="font-size:3rem;"></i>
-                    <h5 class="mt-2 mb-1">{{t .Lang "passkey.second_factor_title"}}</h5>
-                    <div class="small login-version-tag">{{.Email}}</div>
+                    <i class="bi bi-fingerprint admin-login__icon" aria-hidden="true"></i>
+                    <h2>{{t .Lang "passkey.second_factor_title"}}</h2>
+                    <div class="text-muted">{{.Email}}</div>
                 </div>
-                <p class="small mb-3">{{t .Lang "passkey.second_factor_text"}}</p>
-                <button type="button" class="btn btn-primary w-100" data-passkey-retry>
-                    <i class="bi bi-key me-1"></i>{{t .Lang "passkey.use_passkey"}}
-                </button>
-                <a href="/admin/login" class="btn btn-outline-light w-100 mt-2" data-passkey-restart hidden>
-                    <i class="bi bi-arrow-counterclockwise me-1"></i>{{t .Lang "passkey.restart_login"}}
-                </a>
+                <p>{{t .Lang "passkey.second_factor_text"}}</p>
+                <button type="button" class="btn btn-primary w-100" data-passkey-retry><i class="bi bi-key" aria-hidden="true"></i>{{t .Lang "passkey.use_passkey"}}</button>
+                <a href="/admin/login" class="btn btn-outline-secondary w-100 mt-2" data-passkey-restart hidden><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>{{t .Lang "passkey.restart_login"}}</a>
                 <div data-passkey-status class="small mt-2" role="status" aria-live="polite" hidden></div>
-                <div class="text-center mt-3">
-                    <a href="/admin/login" class="small login-version-tag">{{t .Lang "passkey.cancel_login"}}</a>
-                </div>
+                <div class="text-center mt-3"><a href="/admin/login">{{t .Lang "passkey.cancel_login"}}</a></div>
             </div>
             {{else}}
             <form method="POST" action="/admin/login"{{if .PasskeysEnabled}} data-passkey-autofill{{end}}>
                 <div class="mb-3">
-                    <label for="email" class="form-label fw-semibold">{{t .Lang "login.email"}}</label>
-                    <input type="email" class="form-control" id="email" name="email"
-                           required autofocus value="{{.Email}}" autocomplete="{{if .PasskeysEnabled}}username webauthn{{else}}username{{end}}">
+                    <label for="email" class="form-label">{{t .Lang "login.email"}}</label>
+                    <input type="email" class="form-control" id="email" name="email" required autofocus value="{{.Email}}" autocomplete="{{if .PasskeysEnabled}}username webauthn{{else}}username{{end}}">
                 </div>
                 <div class="mb-4">
-                    <label for="password" class="form-label fw-semibold">{{t .Lang "login.password"}}</label>
-                    <input type="password" class="form-control" id="password" name="password"
-                           required autocomplete="current-password">
+                    <label for="password" class="form-label">{{t .Lang "login.password"}}</label>
+                    <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
                 </div>
-                <button type="submit" class="btn btn-primary w-100">
-                    <i class="bi bi-box-arrow-in-right me-1"></i>{{t .Lang "login.submit"}}
-                </button>
+                <button type="submit" class="btn btn-primary w-100">{{t .Lang "login.submit"}}</button>
             </form>
             {{if .PasskeysEnabled}}
-            <div class="d-flex align-items-center my-3 login-version-tag small">
-                <hr class="flex-grow-1 my-0"><span class="px-2">{{t .Lang "passkey.or"}}</span><hr class="flex-grow-1 my-0">
-            </div>
-            <button type="button" class="btn btn-outline-light w-100" data-passkey-login
-                    data-begin="/admin/login/passkey/begin" data-finish="/admin/login/passkey/finish">
-                <i class="bi bi-fingerprint me-1"></i>{{t .Lang "passkey.sign_in_with"}}
-            </button>
+            <div class="admin-login__or">{{t .Lang "passkey.or"}}</div>
+            <button type="button" class="btn btn-outline-secondary w-100" data-passkey-login data-begin="/admin/login/passkey/begin" data-finish="/admin/login/passkey/finish"><i class="bi bi-fingerprint" aria-hidden="true"></i>{{t .Lang "passkey.sign_in_with"}}</button>
             <div data-passkey-status class="small mt-2" role="status" aria-live="polite" hidden></div>
             {{end}}
             {{end}}
 
-            <div class="text-center mt-4 small login-version-tag">
-                {{.SiteNameLong}} &middot; v{{appVersion}}{{if appCodename}} "{{appCodename}}"{{end}}
-            </div>
+            {{template "admin-login-foot" .}}
         </div>
-    </div>
+    </main>
     {{if .PasskeysEnabled}}{{template "admin-passkey-script" .}}{{end}}
 </body>
 
 </html>
 {{end}}
+
+{{/* Top and bottom of the card on every page shown before sign-in. */}}
+{{define "admin-login-head"}}{{if .SiteNameShort}}<img class="admin-login__logo" src="/branding/logo.png" alt="{{.SiteNameShort}}" onerror="this.style.display='none'">{{end}}{{end}}
+
+{{define "admin-login-foot"}}<p class="admin-login__foot">{{.SiteNameLong}} <span>v{{appVersion}}{{if appCodename}} "{{appCodename}}"{{end}}</span></p>{{end}}

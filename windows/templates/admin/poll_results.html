@@ -1,1 +1,37 @@
-{{define "admin-poll-results"}}{{template "admin-header" .}}<div class="container-fluid px-4 py-3"><a href="/admin/polls" class="btn btn-outline-secondary mb-3">{{t .Lang "common.back"}}</a><h2>{{.Poll.Title}}</h2><p>{{t .Lang "poll.voters"}}: <strong>{{.VoterCount}}</strong></p><div class="card border-0 shadow-sm"><div class="card-body">{{range .Results}}<div class="mb-3"><div class="d-flex justify-content-between"><strong>{{.Option.Text}}</strong><span>{{.Count}} — {{printf "%.1f" .Percent}}%</span></div><div class="progress"><div class="progress-bar" style="width:{{printf "%.1f" .Percent}}%"></div></div></div>{{end}}</div></div>{{if eq .Poll.Mode "multiple"}}<p class="small text-muted mt-2">{{t .Lang "poll.multiple_note"}}</p>{{end}}</div>{{template "admin-footer" .}}{{end}}
+{{define "admin-poll-results"}}
+{{template "admin-header" (adminPage . "polls" (adminCrumb .Poll.Title (printf "/admin/polls/edit/%s" .Poll.ID.Hex)) (t .Lang "poll.results"))}}
+<div class="admin-page admin-page--narrow">
+    {{template "admin-page-header" dict "Title" (t .Lang "poll.results") "Subtitle" .Poll.Title}}
+
+    <div class="admin-stats">
+        <div class="admin-stat"><span>{{t .Lang "poll.voters"}}</span><strong>{{.VoterCount}}</strong></div>
+        <div class="admin-stat"><span>{{t .Lang "poll.mode"}}</span><strong class="fs-6 is-text">{{t .Lang (printf "poll.%s" .Poll.Mode)}}</strong></div>
+        <div class="admin-stat"><span>{{t .Lang "poll.ends"}}</span><strong class="fs-6 is-text">{{adminDateTime .Poll.EndsAt}}</strong></div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">{{t .Lang "poll.answer"}}</th>
+                        <th scope="col" class="text-end">{{t .Lang "poll.votes"}}</th>
+                        <th scope="col" class="text-end">{{t .Lang "poll.share"}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Results}}
+                    <tr>
+                        <td class="w-100"><div class="mb-1">{{.Option.Text}}</div><div class="progress admin-poll-bar" aria-hidden="true"><div class="progress-bar" style="width:{{printf "%.1f" .Percent}}%"></div></div></td>
+                        <td class="text-end">{{.Count}}</td>
+                        <td class="text-end admin-pct">{{printf "%.1f" .Percent}}%</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{if or (not .VoterCount) (eq .Poll.Mode "multiple")}}<div class="card-footer text-muted">{{if not .VoterCount}}{{t .Lang "poll.no_votes"}}{{else}}{{t .Lang "poll.multiple_note"}}{{end}}</div>{{end}}
+    </div>
+</div>
+{{template "admin-footer" .}}
+{{end}}

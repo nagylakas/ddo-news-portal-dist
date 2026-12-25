@@ -1,15 +1,64 @@
 {{define "admin-polls"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4">
-  {{template "admin-page-header" dict "Title" (t .Lang "poll.title") "Icon" "bar-chart" "Actions" (list (dict "URL" "/admin/polls/create" "Label" (t .Lang "poll.create") "Icon" "plus-lg"))}}
-  {{if .Error}}<div class="alert alert-danger">{{.Error}}</div>{{end}}
-  <form class="mb-3" method="get"><select name="status" class="form-select d-inline-block w-auto" onchange="this.form.submit()"><option value="">{{t .Lang "poll.all"}}</option><option value="draft">{{t .Lang "poll.status_draft"}}</option><option value="active">{{t .Lang "poll.status_active"}}</option><option value="closed">{{t .Lang "poll.status_closed"}}</option><option value="archived">{{t .Lang "poll.status_archived"}}</option></select></form>
-  <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>{{t .Lang "poll.question"}}</th><th>{{t .Lang "poll.status"}}</th><th>{{t .Lang "poll.ends"}}</th><th class="text-end">{{t .Lang "common.actions"}}</th></tr></thead><tbody>
-  {{range .Polls}}<tr><td><strong>{{.Title}}</strong><br><code>```poll {{.ID.Hex}} ```</code></td><td><span class="badge bg-secondary">{{t $.Lang (printf "poll.status_%s" .Status)}}</span></td><td>{{adminDateTime .EndsAt}}</td><td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="/admin/polls/edit/{{.ID.Hex}}"><i class="bi bi-pencil"></i></a> <a class="btn btn-sm btn-outline-primary" href="/admin/polls/results/{{.ID.Hex}}"><i class="bi bi-bar-chart"></i></a>
-  {{if eq .Status "draft"}}<form method="post" action="/admin/polls/action/{{.ID.Hex}}/activate" class="d-inline"><button class="btn btn-sm btn-success" title="{{t $.Lang "poll.activate"}}"><i class="bi bi-play"></i></button></form>{{end}}
-  {{if eq .Status "active"}}<form method="post" action="/admin/polls/action/{{.ID.Hex}}/close" class="d-inline"><button class="btn btn-sm btn-warning" title="{{t $.Lang "poll.close"}}"><i class="bi bi-stop"></i></button></form>{{end}}
-  {{if eq .Status "scheduled"}}<form method="post" action="/admin/polls/action/{{.ID.Hex}}/close" class="d-inline"><button class="btn btn-sm btn-warning" title="{{t $.Lang "poll.close"}}"><i class="bi bi-stop"></i></button></form>{{end}}
-  {{if eq .Status "draft"}}<form method="post" action="/admin/polls/action/{{.ID.Hex}}/delete" class="d-inline"><button class="btn btn-sm btn-outline-danger" title="{{t $.Lang "common.delete"}}" onclick="return confirm('Delete?')"><i class="bi bi-trash"></i></button></form>{{end}}
-  {{if eq .Status "closed"}}<form method="post" action="/admin/polls/action/{{.ID.Hex}}/archive" class="d-inline"><button class="btn btn-sm btn-outline-dark" title="{{t $.Lang "poll.archive"}}"><i class="bi bi-archive"></i></button></form>{{end}}</td></tr>{{else}}<tr><td colspan="4" class="text-center text-muted py-5">{{t .Lang "poll.empty"}}</td></tr>{{end}}
-  </tbody></table></div></div>
-</div>{{template "admin-footer" .}}{{end}}
+{{template "admin-header" (adminPage . "polls")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.polls") "Actions" (list (dict "URL" "/admin/polls/create" "Label" (t .Lang "poll.create") "Icon" "plus-lg" "Primary" true))}}
+    {{template "admin-flash" dict "Lang" .Lang "FlashMessage" .Flash "ErrorMessage" .Error}}
+
+    {{if or .Polls .Filter}}
+    <nav aria-label="{{t .Lang "poll.filter"}}">
+        <ul class="nav nav-tabs">
+            <li class="nav-item"><a class="nav-link{{if not .Filter}} active{{end}}" href="/admin/polls"{{if not .Filter}} aria-current="page"{{end}}>{{t .Lang "common.all"}}</a></li>
+            {{range list "draft" "active" "closed" "archived"}}<li class="nav-item"><a class="nav-link{{if eq $.Filter .}} active{{end}}" href="/admin/polls?status={{.}}"{{if eq $.Filter .}} aria-current="page"{{end}}>{{t $.Lang (printf "poll.status_%s" .)}}</a></li>
+            {{end}}
+        </ul>
+    </nav>
+    {{end}}
+
+    {{if .Polls}}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">{{t .Lang "poll.question"}}</th>
+                        <th scope="col">{{t .Lang "poll.status"}}</th>
+                        <th scope="col" class="d-none d-md-table-cell">{{t .Lang "poll.ends"}}</th>
+                        <th scope="col"><span class="visually-hidden">{{t .Lang "common.actions"}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Polls}}
+                    <tr>
+                        <td>
+                            <a class="admin-row-title" href="/admin/polls/edit/{{.ID.Hex}}">{{.Title}}</a>
+                            <div class="admin-row-meta d-md-none">{{t $.Lang "poll.ends"}}: {{adminDateTime .EndsAt}}</div>
+                        </td>
+                        <td><span class="badge {{if eq .Status "active"}}text-bg-success{{else if eq .Status "scheduled"}}text-bg-info{{else if eq .Status "draft"}}text-bg-warning{{else}}text-bg-secondary{{end}}">{{t $.Lang (printf "poll.status_%s" .Status)}}</span></td>
+                        <td class="text-muted text-nowrap d-none d-md-table-cell">{{adminDateTime .EndsAt}}</td>
+                        <td>
+                            <div class="admin-row-actions flex-wrap flex-md-nowrap">
+                                {{if eq .Status "draft"}}<form method="post" action="/admin/polls/action/{{.ID.Hex}}/activate" data-confirm="{{t $.Lang "poll.confirm_activate"}}" data-confirm-ok="{{t $.Lang "poll.activate"}}"><button type="submit" class="btn btn-sm btn-outline-secondary" title="{{t $.Lang "poll.activate"}}" aria-label="{{t $.Lang "poll.activate"}}: {{.Title}}"><i class="bi bi-play" aria-hidden="true"></i></button></form>{{end}}
+                                {{if or (eq .Status "active") (eq .Status "scheduled")}}<form method="post" action="/admin/polls/action/{{.ID.Hex}}/close" data-confirm="{{t $.Lang "poll.confirm_close"}}" data-confirm-ok="{{t $.Lang "poll.close"}}"><button type="submit" class="btn btn-sm btn-outline-secondary" title="{{t $.Lang "poll.close"}}" aria-label="{{t $.Lang "poll.close"}}: {{.Title}}"><i class="bi bi-stop" aria-hidden="true"></i></button></form>{{end}}
+                                {{if eq .Status "closed"}}<form method="post" action="/admin/polls/action/{{.ID.Hex}}/archive"><button type="submit" class="btn btn-sm btn-outline-secondary" title="{{t $.Lang "poll.archive"}}" aria-label="{{t $.Lang "poll.archive"}}: {{.Title}}"><i class="bi bi-archive" aria-hidden="true"></i></button></form>{{end}}
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-poll-copy="{{.ID.Hex}}" title="{{t $.Lang "poll.copy_code"}}" aria-label="{{t $.Lang "poll.copy_code"}}: {{.Title}}"><i class="bi bi-code-square" aria-hidden="true"></i></button>
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/polls/results/{{.ID.Hex}}" title="{{t $.Lang "poll.results"}}" aria-label="{{t $.Lang "poll.results"}}: {{.Title}}"><i class="bi bi-bar-chart" aria-hidden="true"></i></a>
+                                <a class="btn btn-sm btn-outline-secondary" href="/admin/polls/edit/{{.ID.Hex}}" title="{{t $.Lang "common.edit"}}" aria-label="{{t $.Lang "common.edit"}}: {{.Title}}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                {{if eq .Status "draft"}}<form method="post" action="/admin/polls/action/{{.ID.Hex}}/delete" data-confirm="{{t $.Lang "poll.confirm_delete"}}"><button type="submit" class="btn btn-sm btn-outline-danger" title="{{t $.Lang "common.delete"}}" aria-label="{{t $.Lang "common.delete"}}: {{.Title}}"><i class="bi bi-trash" aria-hidden="true"></i></button></form>{{end}}
+                            </div>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="visually-hidden" role="status" id="poll-copy-status" data-copied="{{t .Lang "poll.copied"}}"></div>
+    <script src="/static/js/poll-admin.js?v={{assetVersion}}"></script>
+    {{else if .Filter}}
+    {{template "admin-empty" dict "Icon" "bar-chart" "Title" (t .Lang "poll.no_match") "URL" "/admin/polls" "Label" (t .Lang "poll.show_all")}}
+    {{else}}
+    {{template "admin-empty" dict "Icon" "bar-chart" "Title" (t .Lang "poll.empty") "Text" (t .Lang "poll.empty_text") "URL" "/admin/polls/create" "Label" (t .Lang "poll.create")}}
+    {{end}}
+</div>
+{{template "admin-footer" .}}
+{{end}}

@@ -5,8 +5,8 @@
 
     const format = (date, style) => {
         const options = style === "date"
-            ? { year: "numeric", month: "long", day: "numeric" }
-            : { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
+            ? { year: "numeric", month: "short", day: "numeric" }
+            : { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
         return new Intl.DateTimeFormat(locale(), options).format(date);
     };
 

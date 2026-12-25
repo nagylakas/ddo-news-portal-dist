@@ -1,37 +1,54 @@
 {{define "admin/forum_categories"}}
-{{template "admin-header" .}}
-<div class="container-fluid">
-    {{template "admin-page-header" dict "Title" "Fórum kategóriák" "Icon" "folder2-open" "Actions" (list (dict "URL" "/admin/forum/categories/create" "Label" "Új kategória" "Icon" "plus-lg"))}}
-    {{if .FlashMessage}}<div class="alert alert-success">{{.FlashMessage}}</div>{{end}}
-    {{if .ErrorMessage}}<div class="alert alert-danger">{{.ErrorMessage}}</div>{{end}}
-    <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table align-middle mb-0">
-            <thead><tr><th>Név</th><th>Szülő</th><th>Témák</th><th>Hozzászólások</th><th>Állapot</th><th></th></tr></thead>
-            <tbody>
-                {{range .Categories}}
-                <tr>
-                    <td>
-                        <span style="{{.TreeIndentStyle}}">
-                            {{if not .IsRoot}}<i class="bi bi-arrow-return-right me-2 text-muted"></i>{{end}}<i class="bi bi-{{if .Icon}}{{.Icon}}{{else if not .IsRoot}}chat-square-text{{else}}folder{{end}} me-2"></i>{{.Name}}
-                        </span>
-                    </td>
-                    <td>{{.ParentName}}</td>
-                    <td>{{.TopicCount}}</td>
-                    <td>{{.PostCount}}</td>
-                    <td>{{if .Active}}Aktív{{else}}Inaktív{{end}}{{if not .AllowTopics}} · fejléc{{end}}</td>
-                    <td class="text-end">
-                        <a href="/admin/forum/categories/edit/{{.ID.Hex}}" class="btn btn-sm btn-outline-primary">Szerkesztés</a>
-                        <form method="POST" action="/admin/forum/categories/delete/{{.ID.Hex}}" class="d-inline">
-                            <button class="btn btn-sm btn-outline-danger" type="submit">Törlés</button>
-                        </form>
-                    </td>
-                </tr>
-                {{else}}
-                <tr><td colspan="6" class="text-center text-muted py-4">Nincs kategória.</td></tr>
-                {{end}}
-            </tbody>
-        </table>
-    </div></div>
+{{template "admin-header" (adminPage . "forum-categories")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.categories") "Subtitle" (t .Lang "forum.cats_sub") "Actions" (list (dict "URL" "/admin/forum/categories/create" "Label" (t .Lang "forum.cat_new") "Icon" "plus-lg" "Primary" true))}}
+    {{template "admin-flash" .}}
+
+    {{if .Categories}}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">{{t .Lang "forum.cat_name"}}</th>
+                        <th scope="col">{{t .Lang "common.status"}}</th>
+                        <th scope="col" class="text-end">{{t .Lang "forum.col_topics"}}</th>
+                        <th scope="col" class="text-end">{{t .Lang "forum.col_posts"}}</th>
+                        <th scope="col" class="text-end">{{t .Lang "forum.cat_order"}}</th>
+                        <th scope="col"><span class="visually-hidden">{{t .Lang "common.actions"}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Categories}}
+                    <tr>
+                        <td class="admin-col-name">
+                            <div class="admin-tree-name" style="--page-depth: {{.Depth}}">
+                                <i class="bi bi-{{if .Icon}}{{.Icon}}{{else if not .IsRoot}}chat-square-text{{else}}folder{{end}}" aria-hidden="true"></i>
+                                <div class="min-w-0">
+                                    <a class="admin-row-title" href="/admin/forum/categories/edit/{{.ID.Hex}}">{{.Name}}</a>
+                                    <div class="admin-row-meta">{{if not .AllowTopics}}<span>{{t $.Lang "forum.heading_only"}}</span>{{end}}{{if .Description}}<span>{{truncate .Description 80}}</span>{{end}}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{template "admin-market-active" dict "Lang" $.Lang "Active" .Active}}</td>
+                        <td class="text-end">{{.TopicCount}}</td>
+                        <td class="text-end">{{.PostCount}}</td>
+                        <td class="text-end">{{.DisplayOrder}}</td>
+                        <td>
+                            <div class="admin-row-actions">
+                                <a href="/admin/forum/categories/edit/{{.ID.Hex}}" class="btn btn-sm btn-outline-secondary" title="{{t $.Lang "common.edit"}}" aria-label="{{t $.Lang "common.edit"}}: {{.Name}}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                <form method="POST" action="/admin/forum/categories/delete/{{.ID.Hex}}" data-confirm="{{t $.Lang "forum.cat_delete_ask"}}"><button type="submit" class="btn btn-sm btn-outline-danger" title="{{t $.Lang "common.delete"}}" aria-label="{{t $.Lang "common.delete"}}: {{.Name}}"><i class="bi bi-trash" aria-hidden="true"></i></button></form>
+                            </div>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{else}}
+    {{template "admin-empty" dict "Icon" "folder2-open" "Title" (t .Lang "forum.no_cats") "Text" (t .Lang "forum.no_cats_text") "URL" "/admin/forum/categories/create" "Label" (t .Lang "forum.cat_first")}}
+    {{end}}
 </div>
 {{template "admin-footer" .}}
 {{end}}

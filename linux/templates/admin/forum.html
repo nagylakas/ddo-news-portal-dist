@@ -1,19 +1,55 @@
 {{define "admin/forum"}}
-{{template "admin-header" .}}
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Fórum admin</h1>
-        <div class="d-flex gap-2">
-            <a href="/admin/forum/categories" class="btn btn-outline-primary"><i class="bi bi-folder2-open me-1"></i>Kategóriák</a>
-            <a href="/admin/forum/topics" class="btn btn-primary"><i class="bi bi-chat-square-text me-1"></i>Témák</a>
+{{template "admin-header" (adminPage . "forum")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.forum") "Subtitle" (t .Lang "forum.start_sub") "Actions" (list (dict "URL" "/forum" "Label" (t .Lang "forum.open_public") "Icon" "box-arrow-up-right"))}}
+    {{template "admin-flash" .}}
+
+    <section class="admin-stats" aria-label="{{t .Lang "dash.figures"}}">
+        <a class="admin-stat" href="/admin/forum/topics"><span>{{t .Lang "forum.stat_topics"}}</span><strong>{{.TopicTotal}}</strong></a>
+        <div class="admin-stat"><span>{{t .Lang "forum.stat_posts"}}</span><strong>{{.PostTotal}}</strong></div>
+        <a class="admin-stat" href="/admin/forum/categories"><span>{{t .Lang "forum.stat_categories"}}</span><strong>{{len .Categories}}</strong></a>
+    </section>
+
+    {{if not .Categories}}
+    {{template "admin-empty" dict "Icon" "folder2-open" "Title" (t .Lang "forum.no_cats") "Text" (t .Lang "forum.no_cats_text") "URL" "/admin/forum/categories/create" "Label" (t .Lang "forum.cat_first")}}
+    {{else}}
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <section class="card">
+                <div class="card-header d-flex justify-content-between align-items-center"><h2>{{t .Lang "forum.start_latest"}}</h2><a href="/admin/forum/topics" class="btn btn-sm btn-outline-secondary">{{t .Lang "forum.start_all_topics"}}</a></div>
+                {{if .Topics}}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th scope="col">{{t .Lang "forum.col_topic"}}</th><th scope="col">{{t .Lang "common.status"}}</th><th scope="col" class="text-end">{{t .Lang "forum.col_replies"}}</th><th scope="col" class="d-none d-md-table-cell">{{t .Lang "forum.col_last"}}</th></tr></thead>
+                        <tbody>
+                            {{range .Topics}}
+                            <tr>
+                                <td><a class="admin-row-title" href="/forum/topic/{{.Slug}}" target="_blank" rel="noopener">{{.Title}}</a><div class="admin-row-meta"><span>{{.CategoryName}}</span>{{if not .ReplyCount}}<span class="text-warning">{{t $.Lang "forum.no_reply"}}</span>{{end}}</div></td>
+                                <td>{{template "admin-forum-status" dict "Lang" $.Lang "Topic" .}}</td>
+                                <td class="text-end">{{.ReplyCount}}</td>
+                                <td class="text-nowrap text-muted d-none d-md-table-cell">{{adminDateTime .LastPostAt}}</td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+                {{else}}
+                {{template "admin-empty" dict "Icon" "chat-square-text" "Title" (t .Lang "forum.no_topics") "Text" (t .Lang "forum.no_topics_text")}}
+                {{end}}
+            </section>
+        </div>
+        <div class="col-xl-4">
+            <section class="card">
+                <div class="card-header d-flex justify-content-between align-items-center"><h2>{{t .Lang "forum.start_categories"}}</h2><a href="/admin/forum/categories" class="btn btn-sm btn-outline-secondary">{{t .Lang "forum.start_manage"}}</a></div>
+                <ul class="admin-facts">
+                    {{range .Categories}}
+                    <li><div><span class="page-tree-title" style="--page-depth: {{.Depth}}">{{.Name}}{{if not .Active}}<small>{{t $.Lang "common.inactive"}}</small>{{end}}</span>{{if .AllowTopics}}<b title="{{t $.Lang "forum.col_topics"}}">{{.TopicCount}}</b>{{end}}</div></li>
+                    {{end}}
+                </ul>
+            </section>
         </div>
     </div>
-    {{if .FlashMessage}}<div class="alert alert-success">{{.FlashMessage}}</div>{{end}}
-    {{if .ErrorMessage}}<div class="alert alert-danger">{{.ErrorMessage}}</div>{{end}}
-    <div class="row g-4">
-        <div class="col-md-6"><div class="card shadow-sm border-0"><div class="card-body"><h2 class="h5">Kategóriák</h2><p class="display-6">{{len .Categories}}</p></div></div></div>
-        <div class="col-md-6"><div class="card shadow-sm border-0"><div class="card-body"><h2 class="h5">Legutóbbi témák</h2><p class="display-6">{{len .Topics}}</p></div></div></div>
-    </div>
+    {{end}}
 </div>
 {{template "admin-footer" .}}
 {{end}}

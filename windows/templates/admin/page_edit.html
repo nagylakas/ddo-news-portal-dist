@@ -1,27 +1,20 @@
 {{define "admin/page_edit"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4 py-3">
-    <div class="d-flex align-items-center mb-3">
-        <a href="/admin/pages" class="btn btn-outline-secondary me-3">
-            <i class="bi bi-arrow-left"></i> {{t .Lang "common.back"}}
-        </a>
-        <h2 class="mb-0">{{t .Lang "page.edit_title"}}</h2>
-        {{if .Page}}
-        <a href="{{.URLPrefix}}/{{.Page.Path}}" target="_blank" class="btn btn-outline-secondary ms-auto">
-            <i class="bi bi-box-arrow-up-right"></i> {{t .Lang "page.view_public"}}
-        </a>
-        {{end}}
-    </div>
-
-    {{if .ErrorMessage}}
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        {{.ErrorMessage}}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
+{{$title := t .Lang "page.edit_title"}}{{$path := ""}}{{with .Page}}{{$path = .Path}}{{if .Title}}{{$title = .Title}}{{end}}{{end}}
+{{template "admin-header" (adminPage . "pages" $title)}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "page.edit_title") "Actions" (list (dict "URL" (printf "%s/%s" .URLPrefix $path) "Label" (t .Lang "editor.open_article") "Icon" "box-arrow-up-right" "NewTab" true))}}
+    {{template "admin-flash" .}}
+    {{if .Page}}
+    {{template "admin/page_form" dict "Lang" .Lang "Page" (or .Draft .Page) "Stored" .Page "ParentOptions" .ParentOptions "Layouts" .Layouts "BannerSlots" .BannerSlots "Categories" .Categories "URLPrefix" .URLPrefix "S3Enabled" .S3Enabled "S3BaseURL" .S3BaseURL "Action" (printf "/admin/pages/edit/%s" .Page.ID.Hex) "IsEdit" true "Unsaved" .Unsaved "PublishAt" .PublishAt "UpdateSlug" .UpdateSlug}}
+    <section class="admin-danger">
+        <div>
+            <h2>{{t .Lang "editor.delete_page_title"}}</h2>
+            <p>{{t .Lang "editor.delete_page_text"}}</p>
+        </div>
+        <form action="/admin/pages/delete/{{.Page.ID.Hex}}" method="POST" data-confirm="{{t .Lang "page.confirm_delete"}}"><button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>{{t .Lang "common.delete"}}</button></form>
+    </section>
     {{end}}
-
-    {{template "admin/page_form" dict "Lang" .Lang "Page" .Page "ParentOptions" .ParentOptions "Layouts" .Layouts "BannerSlots" .BannerSlots "Categories" .Categories "URLPrefix" .URLPrefix "S3Enabled" .S3Enabled "S3BaseURL" .S3BaseURL "Action" (printf "/admin/pages/edit/%s" .Page.ID.Hex) "IsEdit" true}}
 </div>
-
+{{template "admin/page_form_scripts" .}}
 {{template "admin-footer" .}}
 {{end}}

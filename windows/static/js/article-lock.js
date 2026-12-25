@@ -70,11 +70,13 @@
     }
 
     takeover.addEventListener('click', function () {
-        if (!window.confirm(form.getAttribute('data-lock-confirm'))) { return; }
-        takeover.disabled = true;
-        send('takeover').then(apply).catch(function () {
-            showWarning(form.getAttribute('data-lock-offline'));
-        }).then(function () { takeover.disabled = false; });
+        window.adminConfirm(form.getAttribute('data-lock-confirm'), { ok: takeover.textContent.trim() }).then(function (yes) {
+            if (!yes) { return; }
+            takeover.disabled = true;
+            send('takeover').then(apply).catch(function () {
+                showWarning(form.getAttribute('data-lock-offline'));
+            }).then(function () { takeover.disabled = false; });
+        });
     });
 
     form.addEventListener('submit', function () { submitting = true; });
@@ -94,5 +96,4 @@
     document.addEventListener('visibilitychange', function () {
         if (!document.hidden) { beat(); }
     });
-    window.addEventListener('beforeunload', function () { if (timer) { window.clearInterval(timer); } });
 }());

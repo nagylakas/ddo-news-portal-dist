@@ -15,7 +15,7 @@
                     <tbody>
                         {{range .CartItems}}
                         <tr>
-                            <td><a href="/webshop/product/{{.Product.Slug}}">{{.Product.Name}}</a><div class="small text-muted">SKU: {{.Product.SKU}}</div></td>
+                            <td><a href="/webshop/product/{{.Product.Slug}}">{{.Product.Name}}</a><div class="small text-muted">SKU: {{.Product.SKU}}</div>{{with .Product.NoWithdrawalReason}}<div class="small text-warning-emphasis">Ennél a terméknél nincs elállási jog. {{.}}</div>{{end}}</td>
                             <td style="max-width:120px;">
                                 <form method="POST" action="/webshop/cart" class="d-flex gap-2">
                                     <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
@@ -64,7 +64,7 @@
                             <select name="payment_method_id" class="form-select" required>
                                 <option value="">Válassz...</option>
                                 {{range .Payments}}
-                                <option value="{{.ID.Hex}}"{{if eq .ID.Hex $.Checkout.PaymentMethodID}} selected{{end}}>{{.Name}}</option>
+                                <option value="{{.ID.Hex}}"{{if eq .ID.Hex $.Checkout.PaymentMethodID}} selected{{end}}>{{.Name}}{{if .Provider}} (kártyás fizetés a rendelés után){{end}}</option>
                                 {{end}}
                             </select>
                         </div>
@@ -88,8 +88,19 @@
                             <div>Szállítás: <span data-order-fee></span></div>
                             <div class="fs-5">Fizetendő: <strong data-order-sum></strong></div>
                         </div>
+                        {{with .Legal}}
+                        <div class="col-12 border-top pt-3">
+                            <input type="hidden" name="terms_version" value="{{.Version}}">
+                            <p class="small mb-2">Fogyasztóként a termék átvételétől számított {{.WithdrawalDays}} napon belül indoklás nélkül elállhatsz a vásárlástól. <a href="/webshop/terms#elallas" target="_blank" rel="noopener">Elállási tájékoztató</a></p>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="accept_terms" name="accept_terms" value="1" required{{if $.Checkout.AcceptTerms}} checked{{end}}>
+                                <label class="form-check-label" for="accept_terms">Elolvastam és elfogadom az <a href="/webshop/terms#aszf" target="_blank" rel="noopener">általános szerződési feltételeket</a>.</label>
+                            </div>
+                            {{with .PrivacyURL}}<p class="small text-muted mt-2 mb-0"><a href="{{.}}" target="_blank" rel="noopener">Adatkezelési tájékoztató</a></p>{{end}}
+                        </div>
+                        {{end}}
                         <div class="col-12 d-flex flex-wrap gap-3 align-items-center">
-                            <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Rendelés leadása</button>
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Megrendelés fizetési kötelezettséggel</button>
                             <a class="small" href="/webshop/addresses">Címtáram kezelése</a>
                         </div>
                     </form>

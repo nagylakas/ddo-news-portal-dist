@@ -1,101 +1,68 @@
-{{template "admin-header" .}}
-<div class="container-fluid">
-    {{template "admin-flash" .}}
-
-    {{template "admin-page-header" dict "Title" (t .Lang "media.title") "Icon" "images"}}
-
-    {{if not .S3Enabled}}
-    <div class="alert alert-warning">
-        <i class="bi bi-exclamation-triangle me-2"></i>{{t .Lang "media.s3_disabled"}}
-    </div>
-    {{end}}
+{{template "admin-header" (adminPage . "media")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.media")}}
+    {{template "admin-media-flash" .}}
 
     {{if .S3Enabled}}
-    <div class="card mb-4 shadow-sm">
-        <div class="card-body">
-            <form method="post" action="/admin/media/upload" enctype="multipart/form-data">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">{{t .Lang "media.field_title"}}</label>
-                        <input type="text" name="title" class="form-control">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">{{t .Lang "media.field_alt"}}</label>
-                        <input type="text" name="alt_text" class="form-control">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-semibold">{{t .Lang "media.upload"}}</label>
-                        <input type="file" name="image" class="form-control"
-                            accept="image/jpeg,image/png,image/webp,image/gif" required>
-                    </div>
-                    <div class="col-md-1">
-                        <button class="btn btn-primary w-100" type="submit" title="{{t .Lang " media.upload"}}">
-                            <i class="bi bi-upload"></i>
-                        </button>
-                    </div>
+    <section class="card mb-4">
+        <div class="card-header"><h2>{{t .Lang "media.upload"}}</h2></div>
+        <form method="post" action="/admin/media/upload" enctype="multipart/form-data" class="card-body">
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <label class="form-label" for="upload_image">{{t .Lang "media.file"}} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input type="file" id="upload_image" name="image" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" required>
+                    <div class="form-text">{{t .Lang "media.upload_hint"}}</div>
                 </div>
-            </form>
-        </div>
-    </div>
+                <div class="col-lg-4">
+                    <label class="form-label" for="upload_title">{{t .Lang "media.field_title"}}</label>
+                    <input type="text" id="upload_title" name="title" class="form-control">
+                </div>
+                <div class="col-lg-4">
+                    <label class="form-label" for="upload_alt">{{t .Lang "media.field_alt"}}</label>
+                    <input type="text" id="upload_alt" name="alt_text" class="form-control">
+                    <div class="form-text">{{t .Lang "media.alt_hint"}}</div>
+                </div>
+                <div class="col-12"><button class="btn btn-primary" type="submit"><i class="bi bi-upload" aria-hidden="true"></i>{{t .Lang "media.upload"}}</button></div>
+            </div>
+        </form>
+    </section>
+    {{else}}
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{t .Lang "media.s3_setup"}} <a class="alert-link" href="/admin/settings">{{t .Lang "nav.advanced_settings"}}</a></div></div>
     {{end}}
 
     {{if .Items}}
-    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3 mb-4">
-        {{range .Items}}
-        <div class="col">
-            <a href="/admin/media/{{.ID.Hex}}" class="text-decoration-none">
-                <div class="card h-100 shadow-sm">
-                    <div class="position-relative">
-                        <img src="{{secureURL .URL}}" class="card-img-top" style="height:120px;object-fit:cover;"
-                            alt="{{.AltText}}">
-                        {{if eq .Category "banner"}}
-                        <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-1" style="font-size:0.65rem;">
-                            <i class="bi bi-badge-ad me-1"></i>{{t $.Lang "media.banner_badge"}}
-                        </span>
-                        {{else if eq .Category "avatar"}}
-                        <span class="badge bg-info text-dark position-absolute top-0 end-0 m-1" style="font-size:0.65rem;">
-                            <i class="bi bi-person-circle me-1"></i>{{t $.Lang "media.avatar_badge"}}
-                        </span>
-                        {{end}}
-                    </div>
-                    <div class="card-body p-2">
-                        <p class="card-text small text-truncate mb-0 text-dark fw-semibold">
-                            {{if .Title}}{{.Title}}{{else}}{{.Filename}}{{end}}
-                        </p>
-                        <p class="card-text text-muted" style="font-size:0.7rem;">
-                            {{.MIMEType}}
-                        </p>
-                    </div>
-                </div>
+    <ul class="admin-media-grid">
+        {{range .Items}}{{$name := or .Title .Filename}}
+        <li class="admin-media-tile">
+            <a href="/admin/media/{{.ID.Hex}}" title="{{$name}}">
+                <img src="{{secureURL .URL}}" alt="{{.AltText}}" loading="lazy" decoding="async">
+                <span class="admin-media-tile__name">{{$name}}</span>
             </a>
-        </div>
+            <div class="admin-media-tile__foot">
+                <span>{{if .Width}}{{.Width}} × {{.Height}}{{else}}{{.MIMEType}}{{end}}</span>
+                {{if eq .Category "banner"}}<span class="badge text-bg-secondary">{{t $.Lang "media.banner_badge"}}</span>{{else if eq .Category "avatar"}}<span class="badge text-bg-secondary">{{t $.Lang "media.avatar_badge"}}</span>{{end}}
+                <button type="button" class="admin-iconbtn" data-copy="{{secureURL .URL}}" data-copied="{{t $.Lang "media.url_copied"}}" title="{{t $.Lang "media.copy_url"}}" aria-label="{{t $.Lang "media.copy_url"}}: {{$name}}"><i class="bi bi-clipboard" aria-hidden="true"></i></button>
+            </div>
+        </li>
         {{end}}
+    </ul>
+    <div class="admin-list-footer mt-3">
+        <span>{{.TotalCount}} {{t .Lang "media.count"}}</span>
+        {{if gt .TotalPages 1}}{{template "admin-pager" dict "Lang" .Lang "Base" "/admin/media?page=" "Page" .CurrentPage "Pages" .TotalPages}}{{end}}
     </div>
-
-    {{if gt .TotalPages 1}}
-    <nav aria-label="Page navigation">
-        <ul class="pagination justify-content-center">
-            <li class="page-item{{if not .HasPrev}} disabled{{end}}">
-                <a class="page-link" href="?page={{subtract .CurrentPage 1}}">
-                    <i class="bi bi-chevron-left"></i>
-                </a>
-            </li>
-            {{range $i := (add .TotalPages 1)}}{{end}}
-            <li class="page-item disabled">
-                <span class="page-link">{{.CurrentPage}} / {{.TotalPages}}</span>
-            </li>
-            <li class="page-item{{if not .HasNext}} disabled{{end}}">
-                <a class="page-link" href="?page={{add .CurrentPage 1}}">
-                    <i class="bi bi-chevron-right"></i>
-                </a>
-            </li>
-        </ul>
-    </nav>
-    {{end}}
-
+    <div class="visually-hidden" role="status" data-copy-status></div>
+    <script src="/static/js/admin-media.js?v={{assetVersion}}"></script>
+    {{else if .S3Enabled}}
+    {{template "admin-empty" dict "Icon" "images" "Title" (t .Lang "media.empty_title") "Text" (t .Lang "media.empty_text")}}
     {{else}}
-    <p class="text-muted">{{t .Lang "media.no_items"}}</p>
+    {{template "admin-empty" dict "Icon" "images" "Title" (t .Lang "media.empty_title") "Text" (t .Lang "media.empty_text_s3")}}
     {{end}}
-
 </div>
 {{template "admin-footer" .}}
+
+{{/* The media handlers report a success as a code; this turns the known ones into sentences. */}}
+{{define "admin-media-flash"}}
+{{$flash := .FlashMessage}}
+{{if eq $flash "uploaded"}}{{$flash = t .Lang "media.upload_success"}}{{else if eq $flash "saved"}}{{$flash = t .Lang "media.saved"}}{{else if eq $flash "deleted"}}{{$flash = t .Lang "media.deleted"}}{{else if eq $flash "already_exists"}}{{$flash = t .Lang "media.already_exists"}}{{end}}
+{{template "admin-flash" dict "Lang" .Lang "FlashMessage" $flash "ErrorMessage" .ErrorMessage}}
+{{end}}

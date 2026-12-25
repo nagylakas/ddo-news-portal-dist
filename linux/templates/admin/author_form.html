@@ -1,0 +1,58 @@
+{{/* Fields of an author. Arguments: Lang, Action, S3Enabled, IsEdit, Author (the values to show, nil for an empty form) and Unsaved (what
+     was typed, after a refused save). */}}
+{{define "admin/author_form"}}
+{{$avatar := ""}}{{if .Author}}{{$avatar = .Author.AvatarURL}}{{end}}
+<form action="{{.Action}}" method="POST" data-unsaved-guard{{if .Unsaved}} data-unsaved="true"{{end}}>
+    <div class="card"><div class="card-body">
+        <div class="mb-3">
+            <label for="name" class="form-label">{{t .Lang "author.field_name"}} <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="text" class="form-control" id="name" name="name" value="{{if .Author}}{{.Author.Name}}{{end}}" required{{if not .IsEdit}} placeholder="{{t .Lang "author.name_ph"}}"{{end}}>
+            <div class="form-text">{{if .IsEdit}}{{t .Lang "author.current_slug"}} <code>{{.Author.Slug}}</code>{{else}}{{t .Lang "author.name_hint"}}{{end}}</div>
+        </div>
+        <div class="mb-3">
+            <label for="bio" class="form-label">{{t .Lang "author.field_bio"}}</label>
+            <textarea class="form-control" id="bio" name="bio" rows="4" placeholder="{{t .Lang "author.bio_ph"}}">{{if .Author}}{{.Author.Bio}}{{end}}</textarea>
+        </div>
+        <div>
+            <label for="author_avatar_url" class="form-label">{{t .Lang "author.field_avatar"}}</label>
+            <div class="d-flex gap-3 align-items-start">
+                <div id="avatar_preview_wrap"{{if not $avatar}} hidden{{end}}><img id="avatar_preview_img"{{if $avatar}} src="{{secureURL $avatar}}"{{end}} class="admin-face admin-face--large" alt=""></div>
+                <div class="flex-grow-1 min-w-0">
+                    {{if .S3Enabled}}
+                    <input type="text" name="avatar_url" id="author_avatar_url" class="form-control" readonly value="{{$avatar}}" placeholder="{{t .Lang "author.avatar_none"}}">
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="avatar_pick_btn"><i class="bi bi-images" aria-hidden="true"></i>{{t .Lang "author.avatar_pick"}}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="avatar_upload_btn"><i class="bi bi-upload" aria-hidden="true"></i>{{t .Lang "author.avatar_upload"}}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary{{if not $avatar}} d-none{{end}}" id="avatar_remove_btn"><i class="bi bi-x-lg" aria-hidden="true"></i>{{t .Lang "author.avatar_remove"}}</button>
+                    </div>
+                    <input type="file" id="avatar_file_input" accept="image/*" hidden>
+                    <div id="avatar_upload_status" class="small mt-2" role="status"></div>
+                    <div class="form-text">{{t .Lang "author.avatar_library_hint"}}</div>
+                    {{else}}
+                    <input type="url" class="form-control" id="author_avatar_url" name="avatar_url" value="{{$avatar}}" placeholder="https://example.com/avatar.jpg">
+                    <div class="form-text">{{t .Lang "author.avatar_url_hint"}}</div>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+    </div></div>
+    <div class="admin-form-actions">
+        <button type="submit" class="btn btn-primary">{{if .IsEdit}}{{t .Lang "common.save_changes"}}{{else}}{{t .Lang "author.create_title"}}{{end}}</button>
+        <a href="/admin/authors" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
+    </div>
+</form>
+{{if .S3Enabled}}
+<div class="modal fade" id="avatarPickerModal" tabindex="-1" aria-labelledby="avatarPickerTitle" aria-hidden="true" data-empty="{{t .Lang "media.pick_empty"}}" data-error="{{t .Lang "gallery.picker_error"}}" data-loading="{{t .Lang "gallery.picker_loading"}}" data-uploading="{{t .Lang "author.avatar_uploading"}}" data-upload-done="{{t .Lang "media.upload_done"}}" data-upload-error="{{t .Lang "media.upload_error_label"}}">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="avatarPickerTitle">{{t .Lang "author.avatar_pick"}}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{t .Lang "common.close"}}"></button>
+            </div>
+            <div class="modal-body"><div id="avatar_picker_grid" class="row g-2"></div></div>
+        </div>
+    </div>
+</div>
+<script src="/static/js/author-avatar.js?v={{assetVersion}}"></script>
+{{end}}
+{{end}}

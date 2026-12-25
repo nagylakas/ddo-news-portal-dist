@@ -63,8 +63,10 @@ document.addEventListener('DOMContentLoaded', function() {
         new bootstrap.Popover(popoverTriggerEl);
     });
 
-    // Auto-dismiss alerts after 5 seconds
-    const alerts = document.querySelectorAll('.alert-dismissible');
+    // Auto-dismiss alerts after 5 seconds. In the admin only a success message
+    // goes away by itself: an error has to stay until it has been read.
+    const inAdmin = document.body.classList.contains('admin-body');
+    const alerts = document.querySelectorAll(inAdmin ? '.alert-success.alert-dismissible' : '.alert-dismissible');
     alerts.forEach(function(alert) {
         setTimeout(function() {
             const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
@@ -109,18 +111,19 @@ document.addEventListener('DOMContentLoaded', function() {
         const maxLength = textarea.getAttribute('maxlength');
         const counter = document.createElement('div');
         counter.className = 'form-text text-end';
-        counter.textContent = `0 / ${maxLength} characters`;
+        counter.textContent = `${textarea.value.length} / ${maxLength}`;
         textarea.parentNode.appendChild(counter);
 
         textarea.addEventListener('input', function() {
-            counter.textContent = `${this.value.length} / ${maxLength} characters`;
+            counter.textContent = `${this.value.length} / ${maxLength}`;
         });
     });
 
     // Confirm delete actions. A form may carry its own text (data-confirm) or
     // opt out (data-no-confirm) when it already asks for confirmation itself,
     // e.g. the passkey delete form, which requires the current password.
-    const deleteForms = document.querySelectorAll('form[action*="/delete/"]:not([data-no-confirm])');
+    // Admin pages ask through the dialog of admin-ui.js instead.
+    const deleteForms = inAdmin ? [] : document.querySelectorAll('form[action*="/delete/"]:not([data-no-confirm])');
     deleteForms.forEach(function(form) {
         form.addEventListener('submit', function(e) {
             if (!confirm(form.dataset.confirm || 'Are you sure you want to delete this article? This action cannot be undone.')) {

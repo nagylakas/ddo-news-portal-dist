@@ -11,6 +11,8 @@
     var submit = document.getElementById('bulk-submit');
     var all = document.getElementById('bulk-select-all');
     var boxes = document.querySelectorAll('.bulk-select');
+    var applyText = form.getAttribute('data-confirm') || '';
+    var deleteText = form.getAttribute('data-confirm-delete') || applyText;
     var fields = form.querySelectorAll('[data-bulk-field]');
 
     function selected() {
@@ -30,6 +32,12 @@
             if (input) { input.required = active; }
         });
         submit.disabled = n === 0 || !action.value;
+        // admin-ui.js asks this before the form is sent.
+        var deletes = action.value === 'delete';
+        form.setAttribute('data-confirm', (deletes ? deleteText : applyText).replace('%d', String(n)));
+        submit.setAttribute('data-confirm-ok', submit.textContent.trim());
+        submit.classList.toggle('btn-danger', deletes);
+        submit.classList.toggle('btn-primary', !deletes);
     }
 
     all.addEventListener('change', function () {
@@ -38,13 +46,6 @@
     });
     Array.prototype.forEach.call(boxes, function (box) { box.addEventListener('change', refresh); });
     action.addEventListener('change', refresh);
-
-    form.addEventListener('submit', function (event) {
-        var message = action.value === 'delete'
-            ? form.getAttribute('data-confirm-delete')
-            : form.getAttribute('data-confirm');
-        if (!window.confirm(message.replace('%d', String(selected())))) { event.preventDefault(); }
-    });
 
     refresh();
 }());

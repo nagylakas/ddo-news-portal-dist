@@ -1,213 +1,366 @@
 {{define "admin/webshop_orders"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4">
+{{template "admin-header" (adminPage . "webshop-orders")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "ws.btn_orders")}}
     {{template "admin-flash" .}}
-    {{template "admin-page-header" dict "Title" (t .Lang "ws.ord_title") "Subtitle" (t .Lang "ws.ord_sub") "Icon" "receipt" "Actions" (list (dict "URL" "/admin/webshop" "Label" (t .Lang "ws.back_dashboard") "Icon" "arrow-left" "Class" "btn-outline-secondary btn-sm"))}}
 
-    <ul class="nav nav-pills flex-wrap gap-1 mb-3">
-        <li class="nav-item"><a class="nav-link py-1 {{if not .StatusFilter}}active{{end}}" href="/admin/webshop/orders?q={{urlquery .Query}}">{{t .Lang "common.all"}} <span class="badge text-bg-secondary">{{.OrderTotal}}</span></a></li>
+    <ul class="nav nav-tabs" aria-label="{{t .Lang "common.status"}}">
+        <li class="nav-item">{{template "webshop-orders-tab" dict "Query" .Query "Status" "" "Active" (not .StatusFilter) "Label" (t .Lang "common.all") "Count" .OrderTotal}}</li>
         {{range .OrderStatuses}}
         {{$count := index $.OrderCounts .}}
         {{if or $count (ne . "pending_stock")}}
-        <li class="nav-item"><a class="nav-link py-1 {{if eq . $.StatusFilter}}active{{end}}" href="/admin/webshop/orders?status={{.}}&q={{urlquery $.Query}}">{{t $.Lang (print "ws.status_" .)}} <span class="badge text-bg-secondary">{{$count}}</span></a></li>
+        <li class="nav-item">{{template "webshop-orders-tab" dict "Query" $.Query "Status" . "Active" (eq . $.StatusFilter) "Label" (t $.Lang (print "ws.status_" .)) "Count" $count}}</li>
         {{end}}
         {{end}}
+        {{$open := index .OrderCounts "withdrawals"}}
+        {{if or $open (eq .StatusFilter "withdrawals")}}<li class="nav-item">{{template "webshop-orders-tab" dict "Query" .Query "Status" "withdrawals" "Active" (eq .StatusFilter "withdrawals") "Label" (t .Lang "ws.status_withdrawals") "Count" $open "Badge" "text-bg-warning"}}</li>{{end}}
     </ul>
 
-    <form method="GET" action="/admin/webshop/orders" class="row g-2 mb-3">
+    {{if or .OrderTotal .Query .StatusFilter .Orders}}
+    {{/* POST: a searched name or number must not reach the URL and the logs. */}}
+    <form method="POST" action="/admin/webshop/orders" class="admin-filter" role="search">
         {{if .StatusFilter}}<input type="hidden" name="status" value="{{.StatusFilter}}">{{end}}
-        <div class="col-md-6 col-xl-5"><input class="form-control" type="search" name="q" maxlength="200" value="{{.Query}}" placeholder="{{t .Lang "ws.ord_search"}}" aria-label="{{t .Lang "ws.ord_search"}}"></div>
-        <div class="col-auto"><button class="btn btn-outline-primary" type="submit"><i class="bi bi-search me-1"></i>{{t .Lang "article.search"}}</button></div>
+        <div class="admin-filter__wide"><label class="form-label" for="order-search">{{t .Lang "article.search"}}</label><input class="form-control" type="search" id="order-search" name="q" maxlength="200" autocomplete="off" value="{{.Query}}" placeholder="{{t .Lang "ws.ord_search"}}"></div>
+        <div class="admin-filter__buttons"><button class="btn btn-primary" type="submit">{{t .Lang "article.search"}}</button>{{if .Query}}<a href="/admin/webshop/orders{{if .StatusFilter}}?status={{.StatusFilter}}{{end}}" class="btn btn-outline-secondary">{{t .Lang "article.filter_reset"}}</a>{{end}}</div>
     </form>
+    {{end}}
 
     {{if .Orders}}
-    <div class="card border-0 shadow-sm">
+    <div class="card">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+                <thead>
                     <tr>
-                        <th>{{t .Lang "ws.ord_number"}}</th>
-                        <th>{{t .Lang "common.created"}}</th>
-                        <th>{{t .Lang "ws.ord_customer"}}</th>
-                        <th>{{t .Lang "ws.ord_delivery_payment"}}</th>
-                        <th class="text-end">{{t .Lang "ws.ord_total"}}</th>
-                        <th class="text-center">{{t .Lang "common.status"}}</th>
-                        <th class="text-end">{{t .Lang "common.actions"}}</th>
+                        <th scope="col">{{t .Lang "ws.ord_customer"}}</th>
+                        <th scope="col">{{t .Lang "common.created"}}</th>
+                        <th scope="col">{{t .Lang "ws.ord_delivery"}}</th>
+                        <th scope="col" class="text-end">{{t .Lang "ws.ord_total"}}</th>
+                        <th scope="col">{{t .Lang "common.status"}}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {{range .Orders}}
                     <tr>
-                        <td><a href="/admin/webshop/orders/{{.ID.Hex}}"><code>{{.ID.Hex}}</code></a></td>
-                        <td class="text-nowrap">{{adminDateTime .CreatedAt}}</td>
-                        <td>{{with .CustomerName}}{{.}}{{else}}<span class="text-muted">{{t $.Lang "ws.ord_no_address"}}</span>{{end}}</td>
-                        <td>{{.ShippingMethod}}<div class="small text-muted">{{.PaymentMethod}}</div></td>
+                        <td class="admin-col-name"><a class="admin-row-title" href="/admin/webshop/orders/{{.ID.Hex}}">{{or .CustomerName (t $.Lang "ws.ord_no_address")}}</a><div class="admin-row-meta"><span>#{{.ID.Hex}}</span></div></td>
+                        <td class="text-muted text-nowrap">{{adminDateTime .CreatedAt}}</td>
+                        <td>{{.ShippingMethod}}<div class="admin-row-meta"><span>{{.PaymentMethod}}</span></div></td>
                         <td class="text-end text-nowrap">{{fmtMoney .TotalGrossCents .Currency}}</td>
-                        <td class="text-center">{{template "webshop-order-status" dict "Lang" $.Lang "Status" .Status}}</td>
-                        <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="/admin/webshop/orders/{{.ID.Hex}}">{{t $.Lang "ws.open"}}</a></td>
+                        <td><div class="d-flex flex-wrap gap-1">{{template "webshop-order-status" dict "Lang" $.Lang "Status" .Status}}{{if .AwaitsCardPayment}}<span class="badge text-bg-secondary">{{t $.Lang "ws.card_unpaid_badge"}}</span>{{end}}{{if .OpenWithdrawals}}<span class="badge text-bg-warning">{{t $.Lang "ws.status_withdrawals"}}</span>{{end}}</div></td>
                     </tr>
                     {{end}}
                 </tbody>
             </table>
         </div>
+        <div class="card-footer admin-list-footer">
+            <span>{{.TotalCount}} {{t .Lang "ws.ord_count"}}</span>
+            {{if or .HasPrev .HasNext}}{{if .Query}}{{template "webshop-orders-search-pager" .}}{{else}}{{template "admin-pager" dict "Lang" .Lang "Base" (print "/admin/webshop/orders?status=" .StatusFilter "&page=") "Page" .CurrentPage "Pages" .TotalPages}}{{end}}{{end}}
+        </div>
     </div>
-    {{if gt .TotalPages 1}}
-    <nav class="mt-3">
-        <ul class="pagination pagination-sm">
-            <li class="page-item {{if not .HasPrev}}disabled{{end}}"><a class="page-link" href="/admin/webshop/orders?page={{subtract .CurrentPage 1}}&status={{.StatusFilter}}&q={{urlquery .Query}}">{{t .Lang "mkt.prev"}}</a></li>
-            <li class="page-item disabled"><span class="page-link">{{.CurrentPage}} / {{.TotalPages}}</span></li>
-            <li class="page-item {{if not .HasNext}}disabled{{end}}"><a class="page-link" href="/admin/webshop/orders?page={{add .CurrentPage 1}}&status={{.StatusFilter}}&q={{urlquery .Query}}">{{t .Lang "mkt.next"}}</a></li>
-        </ul>
-    </nav>
-    {{end}}
-    {{else}}
-    <div class="text-center py-5"><i class="bi bi-receipt display-4 text-muted"></i><h5 class="mt-3 text-muted">{{t .Lang "ws.ord_empty"}}</h5></div>
+    {{else if .Query}}
+    {{template "admin-empty" dict "Icon" "search" "Title" (t .Lang "ws.ord_empty") "Text" (t .Lang "ws.search_again") "URL" "/admin/webshop/orders" "Label" (t .Lang "article.filter_reset")}}
+    {{else if .StatusFilter}}
+    {{template "admin-empty" dict "Icon" "receipt" "Title" (t .Lang "ws.ord_none_status") "Text" (t .Lang "ws.ord_none_status_text")}}
+    {{else if not .ErrorMessage}}
+    {{template "admin-empty" dict "Icon" "receipt" "Title" (t .Lang "ws.ord_none") "Text" (t .Lang "ws.ord_none_text")}}
     {{end}}
 </div>
 {{template "admin-footer" .}}
 {{end}}
 
-{{define "webshop-order-status"}}<span class="badge {{if eq .Status "pending"}}text-bg-warning{{else if eq .Status "paid"}}text-bg-info{{else if eq .Status "shipped"}}text-bg-primary{{else if eq .Status "completed"}}text-bg-success{{else}}text-bg-secondary{{end}}">{{t .Lang (print "ws.status_" .Status)}}</span>{{end}}
+{{/* While a search is active, the links of the order list are small POST forms, so
+     that the searched name or number stays out of the URL. */}}
+{{define "webshop-orders-query"}}<input type="hidden" name="q" value="{{.Query}}"><input type="hidden" name="status" value="{{.Status}}">{{with .Page}}<input type="hidden" name="page" value="{{.}}">{{end}}{{end}}
+
+{{define "webshop-orders-tab"}}{{$badge := or .Badge "text-bg-secondary"}}{{if .Query}}<form method="POST" action="/admin/webshop/orders">{{template "webshop-orders-query" dict "Query" .Query "Status" .Status}}<button type="submit" class="nav-link{{if .Active}} active{{end}}"{{if .Active}} aria-current="page"{{end}}>{{.Label}} <span class="badge {{$badge}}">{{.Count}}</span></button></form>{{else}}<a class="nav-link{{if .Active}} active{{end}}"{{if .Active}} aria-current="page"{{end}} href="/admin/webshop/orders{{if .Status}}?status={{.Status}}{{end}}">{{.Label}} <span class="badge {{$badge}}">{{.Count}}</span></a>{{end}}{{end}}
+
+{{define "webshop-orders-search-pager"}}
+<nav aria-label="{{t .Lang "admin.pager"}}">
+    <ul class="pagination mb-0">
+        {{if .HasPrev}}<li class="page-item"><form method="POST" action="/admin/webshop/orders">{{template "webshop-orders-query" dict "Query" .Query "Status" .StatusFilter "Page" (subtract .CurrentPage 1)}}<button type="submit" class="page-link" aria-label="{{t .Lang "admin.pager_prev"}}"><i class="bi bi-chevron-left" aria-hidden="true"></i></button></form></li>{{else}}<li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left" aria-hidden="true"></i></span></li>{{end}}
+        <li class="page-item active"><span class="page-link" aria-current="page">{{.CurrentPage}} / {{.TotalPages}}</span></li>
+        {{if .HasNext}}<li class="page-item"><form method="POST" action="/admin/webshop/orders">{{template "webshop-orders-query" dict "Query" .Query "Status" .StatusFilter "Page" (add .CurrentPage 1)}}<button type="submit" class="page-link" aria-label="{{t .Lang "admin.pager_next"}}"><i class="bi bi-chevron-right" aria-hidden="true"></i></button></form></li>{{else}}<li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right" aria-hidden="true"></i></span></li>{{end}}
+    </ul>
+</nav>
+{{end}}
+
+{{define "webshop-order-status"}}<span class="badge {{if eq .Status "pending"}}text-bg-warning{{else if eq .Status "paid"}}text-bg-info{{else if eq .Status "shipped"}}text-bg-info{{else if eq .Status "completed"}}text-bg-success{{else}}text-bg-secondary{{end}}">{{t .Lang (print "ws.status_" .Status)}}</span>{{end}}
 
 {{define "admin/webshop_order"}}
-{{template "admin-header" .}}
+{{template "admin-header" (adminPage . "webshop-orders" (print "#" .Order.ID.Hex))}}
 {{$order := .Order}}
-<div class="container-fluid px-4">
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "ws.ord_one") "Subtitle" (adminDateTime $order.CreatedAt)}}
     {{template "admin-flash" .}}
-    {{template "admin-page-header" dict "Title" (print (t .Lang "ws.ord_one") " #" $order.ID.Hex) "Subtitle" (adminDateTime $order.CreatedAt) "Icon" "receipt" "Actions" (list (dict "URL" "/admin/webshop/orders" "Label" (t .Lang "ws.ord_title") "Icon" "arrow-left" "Class" "btn-outline-secondary btn-sm"))}}
 
     <div class="row g-4">
-        <div class="col-xl-8">
-            <div class="card border-0 shadow-sm mb-4">
+        <div class="col-xl-8 d-grid gap-4 align-content-start">
+            <section class="card">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-1 column-gap-3"><h2>{{t .Lang "ws.ord_items"}}</h2><span class="small text-muted text-break">#{{$order.ID.Hex}}</span></div>
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
-                        <thead class="table-light"><tr><th>{{t .Lang "ws.prod_col_product"}}</th><th class="text-end">{{t .Lang "ws.quantity"}}</th><th class="text-end">{{t .Lang "ws.ord_unit_price"}}</th><th class="text-end">{{t .Lang "ws.ord_total"}}</th></tr></thead>
+                        <thead><tr><th scope="col">{{t .Lang "ws.prod_col_product"}}</th><th scope="col" class="text-end">{{t .Lang "ws.quantity"}}</th><th scope="col" class="text-end">{{t .Lang "ws.ord_total"}}</th></tr></thead>
                         <tbody>
                             {{range $order.Items}}
                             <tr>
-                                <td><a href="/admin/webshop/products/edit/{{.ProductID.Hex}}">{{.ProductName}}</a></td>
+                                <td><a class="admin-row-title" href="/admin/webshop/products/edit/{{.ProductID.Hex}}">{{.ProductName}}</a><div class="admin-row-meta"><span>{{t $.Lang "ws.ord_unit_price"}}: {{fmtMoney .UnitGrossPriceCents $order.Currency}}</span></div></td>
                                 <td class="text-end">{{.Quantity}}</td>
-                                <td class="text-end text-nowrap">{{fmtMoney .UnitGrossPriceCents $order.Currency}}</td>
                                 <td class="text-end text-nowrap">{{fmtMoney .TotalGrossPriceCents $order.Currency}}</td>
                             </tr>
                             {{end}}
                         </tbody>
                         <tfoot>
-                            {{if $order.ShippingGrossCents}}<tr><td colspan="3" class="text-end">{{t .Lang "ws.ord_shipping_fee"}}</td><td class="text-end text-nowrap">{{fmtMoney $order.ShippingGrossCents $order.Currency}}</td></tr>{{end}}
-                            <tr><td colspan="3" class="text-end text-muted">{{t .Lang "ws.ord_total_net"}}</td><td class="text-end text-nowrap text-muted">{{fmtMoney $order.TotalNetCents $order.Currency}}</td></tr>
-                            <tr><th colspan="3" class="text-end">{{t .Lang "ws.ord_total_gross"}}</th><th class="text-end text-nowrap">{{fmtMoney $order.TotalGrossCents $order.Currency}}</th></tr>
+                            {{if $order.ShippingGrossCents}}<tr><td colspan="2" class="text-end">{{t .Lang "ws.ord_shipping_fee"}}</td><td class="text-end text-nowrap">{{fmtMoney $order.ShippingGrossCents $order.Currency}}</td></tr>{{end}}
+                            <tr><td colspan="2" class="text-end text-muted">{{t .Lang "ws.ord_total_net"}}</td><td class="text-end text-nowrap text-muted">{{fmtMoney $order.TotalNetCents $order.Currency}}</td></tr>
+                            <tr><th scope="row" colspan="2" class="text-end">{{t .Lang "ws.ord_total_gross"}}</th><td class="text-end text-nowrap"><strong>{{fmtMoney $order.TotalGrossCents $order.Currency}}</strong></td></tr>
                         </tfoot>
                     </table>
                 </div>
-            </div>
+            </section>
 
-            <div class="row g-4 mb-4">
+            {{range $order.Withdrawals}}{{template "webshop-order-withdrawal" dict "Lang" $.Lang "CSRFToken" $.CSRFToken "Order" $order "W" .}}{{end}}
+
+            <div class="row g-4">
                 <div class="col-md-6">
-                    <div class="card border-0 shadow-sm h-100"><div class="card-body">
-                        <h2 class="h6 text-muted">{{t .Lang "ws.ord_shipping_address"}}</h2>
-                        <div class="mb-2"><i class="bi bi-truck me-1"></i>{{$order.ShippingMethod}}</div>
-                        {{with $order.ShippingAddress}}{{template "webshop/address-view" .}}{{else}}<span class="text-muted">{{t .Lang "ws.ord_no_shipping"}}</span>{{end}}
-                    </div></div>
+                    <section class="card h-100">
+                        <div class="card-header"><h2>{{t .Lang "ws.ord_shipping_address"}}</h2></div>
+                        <div class="card-body">
+                            <p class="mb-2"><i class="bi bi-truck me-2 text-muted" aria-hidden="true"></i>{{$order.ShippingMethod}}</p>
+                            {{with $order.ShippingAddress}}{{template "webshop/address-view" .}}{{else}}<span class="text-muted">{{t .Lang "ws.ord_no_shipping"}}</span>{{end}}
+                        </div>
+                    </section>
                 </div>
                 <div class="col-md-6">
-                    <div class="card border-0 shadow-sm h-100"><div class="card-body">
-                        <h2 class="h6 text-muted">{{t .Lang "ws.ord_billing_address"}}</h2>
-                        <div class="mb-2"><i class="bi bi-credit-card me-1"></i>{{$order.PaymentMethod}}</div>
-                        {{with $order.BillingAddress}}{{template "webshop/address-view" .}}{{else}}<span class="text-muted">{{t .Lang "ws.ord_no_address"}}</span>{{end}}
-                    </div></div>
+                    <section class="card h-100">
+                        <div class="card-header"><h2>{{t .Lang "ws.ord_billing_address"}}</h2></div>
+                        <div class="card-body">
+                            <p class="mb-2"><i class="bi bi-credit-card me-2 text-muted" aria-hidden="true"></i>{{$order.PaymentMethod}}</p>
+                            {{with $order.BillingAddress}}{{template "webshop/address-view" .}}{{else}}<span class="text-muted">{{t .Lang "ws.ord_no_address"}}</span>{{end}}
+                        </div>
+                    </section>
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm"><div class="card-body">
-                <h2 class="h6">{{t .Lang "ws.ord_history"}}</h2>
-                <ul class="list-unstyled mb-0">
-                    <li class="mb-2"><span class="text-muted small">{{adminDateTime $order.CreatedAt}}</span><br>{{t .Lang "ws.ord_placed"}}</li>
-                    {{range $order.History}}
-                    <li class="mb-2">
-                        <span class="text-muted small">{{adminDateTime .At}}{{with .By}} &middot; {{.}}{{end}}</span><br>
-                        {{t $.Lang (print "ws.status_" .From)}} <i class="bi bi-arrow-right"></i> <strong>{{t $.Lang (print "ws.status_" .To)}}</strong>{{if .StockReturned}} &middot; {{t $.Lang "ws.ord_stock_returned"}}{{end}}
-                        {{with .Note}}<div class="text-break">{{.}}</div>{{end}}
-                    </li>
-                    {{end}}
-                </ul>
-            </div></div>
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "ws.ord_handling"}}</h2></div>
+                <div class="card-body">
+                    <form method="POST" action="/admin/webshop/orders/{{$order.ID.Hex}}/update" data-unsaved-guard>
+                        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label" for="tracking_number">{{t .Lang "ws.ord_tracking_number"}}</label>
+                                <input class="form-control" id="tracking_number" name="tracking_number" maxlength="100" value="{{$order.TrackingNumber}}">
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label" for="tracking_url">{{t .Lang "ws.ord_tracking_url"}}</label>
+                                <input class="form-control" id="tracking_url" name="tracking_url" type="url" maxlength="500" placeholder="https://..." value="{{$order.TrackingURL}}">
+                                <div class="form-text">{{t .Lang "ws.ord_tracking_hint"}}</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="admin_note">{{t .Lang "ws.ord_admin_note"}}</label>
+                                <textarea class="form-control" id="admin_note" name="admin_note" rows="3">{{$order.AdminNote}}</textarea>
+                                <div class="form-text">{{t .Lang "ws.ord_admin_note_hint"}}</div>
+                            </div>
+                            <div class="col-12"><button class="btn btn-primary" type="submit">{{t .Lang "common.save"}}</button></div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "ws.ord_history"}}</h2></div>
+                <div class="card-body">
+                    <ol class="admin-history">
+                        <li>
+                            <time>{{adminDateTime $order.CreatedAt}}</time>
+                            <div>
+                                {{t .Lang "ws.ord_placed"}}
+                                {{with $order.TermsVersion}}<p class="mb-0">{{t $.Lang "ws.ord_terms"}}: <a href="/webshop/terms/{{.}}" target="_blank" rel="noopener">{{.}}</a></p>{{end}}
+                                {{with $order.Client}}<p class="mb-0 text-break">{{t $.Lang "ws.ord_ip"}}: <code>{{.IP}}</code></p><small>{{t $.Lang "ws.ord_ip_until"}}: {{adminDate ($order.ClientExpires $.OrderIPDays)}}</small>{{end}}
+                            </div>
+                        </li>
+                        {{range $order.History}}
+                        <li>
+                            <time>{{adminDateTime .At}}</time>
+                            <div>
+                                {{t $.Lang (print "ws.status_" .From)}} <i class="bi bi-arrow-right text-muted" aria-hidden="true"></i> <strong>{{t $.Lang (print "ws.status_" .To)}}</strong>{{if .StockReturned}}, {{t $.Lang "ws.ord_stock_returned"}}{{end}}
+                                {{with .Note}}<p class="mb-0 text-break">{{.}}</p>{{end}}
+                                {{with .By}}<small>{{.}}</small>{{end}}
+                            </div>
+                        </li>
+                        {{end}}
+                    </ol>
+                </div>
+            </section>
         </div>
 
-        <div class="col-xl-4">
-            <div class="card border-0 shadow-sm mb-4"><div class="card-body">
-                <h2 class="h6 d-flex justify-content-between align-items-center">{{t .Lang "common.status"}} {{template "webshop-order-status" dict "Lang" .Lang "Status" $order.Status}}</h2>
-                {{if eq $order.Status "pending_stock"}}<p class="small text-muted">{{t .Lang "ws.ord_pending_stock_hint"}}</p>{{end}}
-                {{if $order.ForwardStatuses}}
-                <form method="POST" action="/admin/webshop/orders/{{$order.ID.Hex}}/status" class="mt-3">
-                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-                    <input type="hidden" name="from" value="{{$order.Status}}">
-                    <label class="form-label" for="move_note">{{t .Lang "ws.ord_move_note"}}</label>
-                    <textarea class="form-control mb-2" id="move_note" name="note" rows="2"></textarea>
-                    {{if .CanMail}}
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="move_notify" name="notify_customer" value="1" checked>
-                        <label class="form-check-label" for="move_notify">{{t .Lang "ws.ord_notify"}}</label>
-                    </div>
+        <div class="col-xl-4 d-grid gap-4 align-content-start">
+            <section class="card">
+                <div class="card-header d-flex justify-content-between align-items-center gap-3"><h2>{{t .Lang "common.status"}}</h2>{{template "webshop-order-status" dict "Lang" .Lang "Status" $order.Status}}</div>
+                <div class="card-body">
+                    {{if $order.AwaitsCardPayment}}<div class="alert alert-warning"><i class="bi bi-credit-card" aria-hidden="true"></i><div>{{t .Lang "ws.card_unpaid"}}</div></div>{{end}}
+                    {{if eq $order.Status "pending_stock"}}<p class="text-muted mb-0">{{t .Lang "ws.ord_pending_stock_hint"}}</p>{{end}}
+                    {{if $order.ForwardStatuses}}
+                    <form method="POST" action="/admin/webshop/orders/{{$order.ID.Hex}}/status">
+                        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                        <input type="hidden" name="from" value="{{$order.Status}}">
+                        <label class="form-label" for="move_note">{{t .Lang "ws.ord_move_note"}}</label>
+                        <textarea class="form-control mb-3" id="move_note" name="note" rows="2"></textarea>
+                        {{if .CanMail}}
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="move_notify" name="notify_customer" value="1" checked>
+                            <label class="form-check-label" for="move_notify">{{t .Lang "ws.ord_notify"}}</label>
+                        </div>
+                        {{end}}
+                        <p class="form-text">{{t .Lang "ws.ord_completed_hint"}}</p>
+                        <div class="d-grid gap-2">
+                            {{range $i, $next := $order.ForwardStatuses}}<button class="btn {{if eq $i 0}}btn-primary{{else}}btn-outline-secondary{{end}}" type="submit" name="status" value="{{$next}}">{{t $.Lang (print "ws.mark_" $next)}}</button>{{end}}
+                        </div>
+                    </form>
+                    {{else if ne $order.Status "pending_stock"}}
+                    <p class="text-muted mb-0">{{if $order.CanMoveTo "cancelled"}}{{t .Lang "ws.ord_only_cancel"}}{{else}}{{t .Lang "ws.ord_closed"}}{{end}}</p>
                     {{end}}
-                    <div class="d-flex flex-wrap gap-2">
-                        {{range $i, $next := $order.ForwardStatuses}}<button class="btn btn-sm {{if eq $i 0}}btn-primary{{else}}btn-outline-primary{{end}}" type="submit" name="status" value="{{$next}}">{{t $.Lang (print "ws.move_" $next)}}</button>{{end}}
-                    </div>
-                </form>
-                {{end}}
-                {{if $order.CanMoveTo "cancelled"}}
-                <form method="POST" action="/admin/webshop/orders/{{$order.ID.Hex}}/status" class="mt-3 pt-3 border-top" onsubmit="return confirm('{{t .Lang "ws.ord_confirm_cancel"}}')">
-                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-                    <input type="hidden" name="from" value="{{$order.Status}}">
-                    <input type="hidden" name="status" value="cancelled">
-                    <label class="form-label" for="cancel_note">{{t .Lang "ws.ord_cancel_note"}}</label>
-                    <textarea class="form-control mb-2" id="cancel_note" name="note" rows="2"></textarea>
-                    {{if $order.HasStock}}
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="return_stock" name="return_stock" value="1" {{if or (eq $order.Status "pending") (eq $order.Status "paid")}}checked{{end}}>
-                        <label class="form-check-label" for="return_stock">{{t .Lang "ws.ord_return_stock"}}</label>
-                    </div>
-                    {{end}}
-                    {{if .CanMail}}
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="cancel_notify" name="notify_customer" value="1" checked>
-                        <label class="form-check-label" for="cancel_notify">{{t .Lang "ws.ord_notify"}}</label>
-                    </div>
-                    {{end}}
-                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-x-circle me-1"></i>{{t .Lang "ws.ord_cancel"}}</button>
-                </form>
-                {{end}}
-            </div></div>
+                </div>
+            </section>
 
-            <div class="card border-0 shadow-sm mb-4"><div class="card-body">
-                <h2 class="h6">{{t .Lang "ws.ord_handling"}}</h2>
-                <form method="POST" action="/admin/webshop/orders/{{$order.ID.Hex}}/update">
-                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-                    <label class="form-label" for="tracking_number">{{t .Lang "ws.ord_tracking_number"}}</label>
-                    <input class="form-control mb-2" id="tracking_number" name="tracking_number" maxlength="100" value="{{$order.TrackingNumber}}">
-                    <label class="form-label" for="tracking_url">{{t .Lang "ws.ord_tracking_url"}}</label>
-                    <input class="form-control" id="tracking_url" name="tracking_url" type="url" maxlength="500" value="{{$order.TrackingURL}}">
-                    <div class="form-text mb-2">{{t .Lang "ws.ord_tracking_hint"}}</div>
-                    <label class="form-label" for="admin_note">{{t .Lang "ws.ord_admin_note"}}</label>
-                    <textarea class="form-control" id="admin_note" name="admin_note" rows="3">{{$order.AdminNote}}</textarea>
-                    <div class="form-text mb-2">{{t .Lang "ws.ord_admin_note_hint"}}</div>
-                    <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>{{t .Lang "common.save"}}</button>
-                </form>
-            </div></div>
+            {{if $order.PaymentProvider}}
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "ws.card_title"}}</h2></div>
+                <div class="card-body">
+                    {{if .CardPaymentsFailed}}<div class="alert alert-danger mb-0"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{t .Lang "ws.card_failed_load"}}</div></div>
+                    {{else if not .CardPayments}}<p class="text-muted mb-0">{{t .Lang "ws.card_none"}}</p>{{end}}
+                    {{range $i, $p := .CardPayments}}
+                    <div class="{{if $i}}border-top pt-3 mt-3{{end}}">
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <strong>{{fmtMoney $p.AmountCents $p.Currency}}</strong>
+                            <span class="d-inline-flex flex-wrap gap-1"><span class="badge {{if eq $p.State "paid"}}text-bg-success{{else if or (eq $p.State "review") (eq $p.State "reverse_failed") (eq $p.State "refund_open")}}text-bg-danger{{else if or (eq $p.State "started") (eq $p.State "authorized") (eq $p.State "captured") (eq $p.State "reversing")}}text-bg-warning{{else}}text-bg-secondary{{end}}">{{t $.Lang (print "ws.card_state_" $p.State)}}</span>{{if not $p.Live}}<span class="badge text-bg-info">{{t $.Lang "ws.met_provider_test"}}</span>{{end}}</span>
+                        </div>
+                        <div class="admin-row-meta"><span>{{adminDateTime $p.CreatedAt}}</span><span>{{$p.Provider}}</span>{{with $p.Means}}<span>{{.}}</span>{{end}}</div>
+                        {{with $p.TransactionID}}<div class="small text-break">{{t $.Lang "ws.card_transaction"}}: <code>{{.}}</code></div>{{end}}
+                        {{with $p.LastError}}<div class="small text-muted text-break">{{.}}</div>{{end}}
+                        {{range $p.Refunds}}<div class="small">{{t $.Lang "ws.wd_refunded"}}: {{fmtMoney .AmountCents $p.Currency}}, {{adminDateTime .At}}</div>{{end}}
+                        {{if eq $p.State "review"}}<div class="alert alert-danger mt-2 mb-0"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{t $.Lang "ws.card_review_hint"}}</div></div>{{end}}
+                        {{$refund := and $p.CanRefund ($order.AllowsCardRefund $p)}}
+                        {{if and $refund (eq $p.State "paid") (not $p.Refunds)}}<div class="alert alert-warning mt-2 mb-0"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{t $.Lang "ws.card_refund_due"}}</div></div>{{end}}
+                        {{if or $p.CanCheck $refund}}
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            {{if $p.CanCheck}}
+                            <form method="POST" action="/admin/webshop/orders/{{$order.ID.Hex}}/payment-check">
+                                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="payment_id" value="{{$p.ID.Hex}}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>{{t $.Lang "ws.card_check"}}</button>
+                            </form>
+                            {{end}}
+                            {{if $refund}}{{$label := t $.Lang (or (and (eq $p.State "refund_open") "ws.card_refund_finish") "ws.card_refund")}}
+                            <form method="POST" action="/admin/webshop/orders/{{$order.ID.Hex}}/payment-refund" data-confirm="{{t $.Lang "ws.card_confirm_refund"}}" data-confirm-ok="{{$label}}">
+                                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"><input type="hidden" name="payment_id" value="{{$p.ID.Hex}}">
+                                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>{{$label}}</button>
+                            </form>
+                            {{end}}
+                        </div>
+                        {{end}}
+                    </div>
+                    {{end}}
+                </div>
+            </section>
+            {{end}}
 
-            <div class="card border-0 shadow-sm"><div class="card-body">
-                <h2 class="h6">{{t .Lang "ws.ord_account"}}</h2>
-                {{if .Customer}}<div>{{.Customer.Name}}</div>{{with .Customer.Email}}<a href="mailto:{{.}}">{{.}}</a>{{end}}
-                {{else if .CustomerDeleted}}<span class="text-muted">{{t .Lang "ws.ord_account_deleted"}}</span>
-                {{else}}<span class="text-muted">{{t .Lang "ws.ord_account_unknown"}}</span>{{end}}
-                {{if $order.Mails}}
-                <h3 class="h6 mt-3">{{t .Lang "ws.ord_mails"}}</h3>
-                <ul class="list-unstyled small mb-0">
-                    {{range $order.Mails}}<li>{{adminDateTime .At}} &middot; {{if or (eq .Kind "confirmation") (eq .Kind "shop_notice")}}{{t $.Lang (print "ws.mail_" .Kind)}}{{else}}{{t $.Lang (print "ws.status_" .Kind)}}{{end}}: {{if .Sent}}<span class="text-success">{{t $.Lang "ws.mail_sent"}}</span>{{else}}<strong class="text-danger">{{t $.Lang "ws.mail_failed"}}</strong>{{end}}</li>{{end}}
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "ws.ord_account"}}</h2></div>
+                <div class="card-body">
+                    {{if .Customer}}<div>{{.Customer.Name}}</div>{{with .Customer.Email}}<a class="text-break" href="mailto:{{.}}">{{.}}</a>{{end}}
+                    {{else if .CustomerDeleted}}<span class="text-muted">{{t .Lang "ws.ord_account_deleted"}}</span>
+                    {{else}}<span class="text-muted">{{t .Lang "ws.ord_account_unknown"}}</span>{{end}}
+                </div>
+            </section>
+
+            {{if $order.Mails}}
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "ws.ord_mails"}}</h2></div>
+                <ul class="admin-facts">
+                    {{range $order.Mails}}<li><div><span>{{if .AboutStatus}}{{t $.Lang (print "ws.status_" .Kind)}}{{else}}{{t $.Lang (print "ws.mail_" .Kind)}}{{end}}<small>{{adminDateTime .At}}</small></span>{{if .Sent}}<span class="text-success">{{t $.Lang "ws.mail_sent"}}</span>{{else}}<strong class="text-danger">{{t $.Lang "ws.mail_failed"}}</strong>{{end}}</div></li>{{end}}
                 </ul>
-                {{end}}
-            </div></div>
+            </section>
+            {{end}}
+
+            {{if $order.CanMoveTo "cancelled"}}
+            <section class="card">
+                <div class="card-header"><h2>{{t .Lang "ws.ord_cancelling"}}</h2></div>
+                <div class="card-body">
+                    <form method="POST" action="/admin/webshop/orders/{{$order.ID.Hex}}/status" data-confirm="{{t .Lang "ws.ord_confirm_cancel"}}" data-confirm-ok="{{t .Lang "ws.ord_cancel"}}">
+                        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                        <input type="hidden" name="from" value="{{$order.Status}}">
+                        <input type="hidden" name="status" value="cancelled">
+                        <label class="form-label" for="cancel_note">{{t .Lang "ws.ord_cancel_note"}}</label>
+                        <textarea class="form-control mb-3" id="cancel_note" name="note" rows="2"></textarea>
+                        {{if $order.HasStock}}
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="return_stock" name="return_stock" value="1" {{if or (eq $order.Status "pending") (eq $order.Status "paid")}}checked{{end}}>
+                            <label class="form-check-label" for="return_stock">{{t .Lang "ws.ord_return_stock"}}</label>
+                        </div>
+                        {{end}}
+                        {{if .CanMail}}
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="cancel_notify" name="notify_customer" value="1" checked>
+                            <label class="form-check-label" for="cancel_notify">{{t .Lang "ws.ord_notify"}}</label>
+                        </div>
+                        {{end}}
+                        <button class="btn btn-outline-danger w-100" type="submit">{{t .Lang "ws.ord_cancel"}}</button>
+                    </form>
+                </div>
+            </section>
+            {{end}}
         </div>
     </div>
 </div>
 {{template "admin-footer" .}}
+{{end}}
+
+{{/* One cancellation or withdrawal of the customer. Arguments: Lang, CSRFToken, Order, W. */}}
+{{define "webshop-order-withdrawal"}}
+{{$w := .W}}{{$order := .Order}}{{$lang := .Lang}}{{$action := print "/admin/webshop/orders/" $order.ID.Hex "/withdrawal-"}}{{$field := $w.ID.Hex}}
+<section class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2"><h2>{{t $lang (print "ws.wd_kind_" $w.Kind)}}</h2><span class="badge {{if $w.IsOpen}}text-bg-warning{{else}}text-bg-secondary{{end}}">{{t $lang (print "ws.wd_state_" $w.State)}}</span></div>
+    <div class="card-body">
+        <div class="admin-row-meta"><span>{{adminDateTime $w.At}}</span><span>{{$w.Name}}</span><span><a class="text-break" href="mailto:{{$w.Email}}">{{$w.Email}}</a></span></div>
+        <ul class="my-2">{{range $w.Items}}<li>{{.ProductName}} &times; {{.Quantity}}</li>{{end}}</ul>
+        {{with $w.Note}}<div class="text-break mb-2" style="white-space:pre-line">{{.}}</div>{{end}}
+        {{with $w.ReceivedAt}}<div>{{t $lang "ws.wd_received"}}: {{adminDateTime .}}{{if $w.StockReturned}}, {{t $lang "ws.ord_stock_returned"}}{{end}}</div>{{end}}
+        {{if eq $w.State "closed"}}<div>{{if $w.RefundCents}}{{t $lang "ws.wd_refunded"}}: <strong>{{fmtMoney $w.RefundCents $order.Currency}}</strong> {{end}}{{with $w.RefundMethod}}({{t $lang (print "ws.wd_method_" .)}}){{end}}</div>{{end}}
+        {{if eq $w.State "rejected"}}<div class="text-break">{{t $lang "ws.wd_reject"}}: {{$w.Reason}}</div>{{end}}
+        {{if not $w.IsOpen}}<div class="admin-row-meta">{{with $w.ClosedAt}}<span>{{adminDateTime .}}</span>{{end}}{{with $w.ClosedBy}}<span>{{.}}</span>{{end}}</div>{{end}}
+        {{if $w.IsOpen}}
+        <div{{if $w.Overdue}} class="text-danger fw-semibold"{{end}}>{{t $lang "ws.wd_refund_by"}}: {{adminDate $w.RefundBy}}{{if $w.Overdue}} <span class="badge text-bg-danger">{{t $lang "ws.wd_overdue"}}</span>{{end}}</div>
+        {{if not $w.ReceivedAt}}
+        <div class="form-text">{{if or (eq $order.Status "pending") (eq $order.Status "paid")}}{{t $lang "ws.wd_unshipped_hint"}}{{else}}{{t $lang "ws.wd_wait_hint"}}{{end}}</div>
+        <form method="POST" action="{{$action}}receive" class="d-flex flex-wrap align-items-center gap-3 border-top pt-3 mt-3">
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><input type="hidden" name="withdrawal_id" value="{{$field}}">
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="wd_stock_{{$field}}" name="return_stock" value="1">
+                <label class="form-check-label" for="wd_stock_{{$field}}">{{t $lang "ws.wd_return_stock"}}</label>
+            </div>
+            <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-box-arrow-in-down" aria-hidden="true"></i>{{t $lang "ws.wd_receive"}}</button>
+        </form>
+        {{end}}
+        <form method="POST" action="{{$action}}refund" class="border-top pt-3 mt-3">
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><input type="hidden" name="withdrawal_id" value="{{$field}}">
+            <label class="form-label" for="wd_amount_{{$field}}">{{t $lang "ws.wd_amount"}}</label>
+            <div class="input-group" style="max-width:16rem"><input class="form-control" type="number" step="0.01" min="0" max="{{fmtPrice $order.Refundable}}" id="wd_amount_{{$field}}" name="amount" value="{{fmtPrice ($order.RefundDue $w.ID)}}" required><span class="input-group-text">{{or $order.Currency "HUF"}}</span></div>
+            <div class="form-text mb-3">{{t $lang "ws.wd_amount_hint"}}{{if not $order.PaymentKnown}} <span class="text-danger">{{t $lang "ws.wd_unpaid_hint"}}</span>{{end}}</div>
+            <div class="d-flex flex-wrap gap-2">
+                {{if $order.CardPaymentID}}<button class="btn btn-primary" type="submit" name="method" value="card" data-confirm="{{t $lang "ws.wd_confirm_card"}}" data-confirm-ok="{{t $lang "ws.wd_refund_card"}}"><i class="bi bi-credit-card" aria-hidden="true"></i>{{t $lang "ws.wd_refund_card"}}</button>{{end}}
+                <button class="btn btn-outline-secondary" type="submit" name="method" value="manual" data-confirm="{{t $lang "ws.wd_confirm_manual"}}" data-confirm-ok="{{t $lang "ws.wd_close"}}"><i class="bi bi-check2-circle" aria-hidden="true"></i>{{t $lang "ws.wd_refund_manual"}}</button>
+            </div>
+        </form>
+        {{if not $w.StockReturned}}
+        <form method="POST" action="{{$action}}reject" class="border-top pt-3 mt-3">
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><input type="hidden" name="withdrawal_id" value="{{$field}}">
+            <div class="mb-3">
+                <label class="form-label" for="wd_reason_{{$field}}">{{t $lang "ws.wd_reason"}}</label>
+                <textarea class="form-control" id="wd_reason_{{$field}}" name="reason" rows="2" maxlength="1000" required></textarea>
+            </div>
+            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-x-circle" aria-hidden="true"></i>{{t $lang "ws.wd_reject"}}</button>
+        </form>
+        {{end}}
+        {{end}}
+    </div>
+</section>
 {{end}}

@@ -1,5 +1,7 @@
-/* Admin analytics dashboard — dependency-free SVG charts + breakdown tables.
-   Talks to /admin/analytics/data and /admin/analytics/realtime. */
+/* Admin analytics dashboard: dependency-free SVG charts and breakdown tables.
+   Talks to /admin/analytics/data and /admin/analytics/realtime. Colours are
+   CSS variables (admin.css), so the charts follow the colour scheme by
+   themselves; nothing has to be redrawn when it changes. */
 (function () {
     'use strict';
 
@@ -21,7 +23,8 @@
             anAcquisition: 'channels',
             anPages: 'pages',
             anTech: 'browsers',
-            anGeo: 'countries'
+            anGeo: 'countries',
+            anEditorial: 'categories'
         }
     };
 
@@ -47,17 +50,20 @@
         }).format(value || 0) + '%';
     }
 
+    function fmtUnit(value, unit) {
+        return new Intl.NumberFormat(locale, { style: 'unit', unit: unit, unitDisplay: 'narrow' }).format(value);
+    }
+
     function fmtDuration(ms) {
         var seconds = Math.round((ms || 0) / 1000);
-        if (seconds < 60) { return seconds + 's'; }
+        if (seconds < 60) { return fmtUnit(seconds, 'second'); }
         var minutes = Math.floor(seconds / 60);
-        var rest = seconds % 60;
-        if (minutes < 60) { return minutes + 'm ' + (rest < 10 ? '0' : '') + rest + 's'; }
-        return Math.floor(minutes / 60) + 'h ' + (minutes % 60) + 'm';
+        if (minutes < 60) { return fmtUnit(minutes, 'minute') + ' ' + fmtUnit(seconds % 60, 'second'); }
+        return fmtUnit(Math.floor(minutes / 60), 'hour') + ' ' + fmtUnit(minutes % 60, 'minute');
     }
 
     /* Bucket keys are produced server-side in the site timezone, so they are
-       parsed as plain components — never through Date's timezone conversion. */
+       parsed as plain components, never through Date's timezone conversion. */
     function parseBucket(bucket) {
         var datePart = bucket;
         var hour = null;
@@ -109,7 +115,12 @@
         if (table === 'devices' && i18n.devices && i18n.devices[key]) { return i18n.devices[key]; }
         if (table === 'page_types' && i18n.pageTypes && i18n.pageTypes[key]) { return i18n.pageTypes[key]; }
         if (table === 'countries') { return countryName(key); }
+        if (table === 'languages') { return languageName(key); }
         return row.label || key;
+    }
+
+    function languageName(code) {
+        try { return new Intl.DisplayNames([locale], { type: 'language' }).of(code) + ' (' + code + ')'; } catch (err) { return code; }
     }
 
     var countryFormatter = null;
@@ -127,46 +138,87 @@
     }
 
     /* ------------------------------------------------------------------ */
-    /* SVG charts                                                           */
+    /* Time buckets                                                         */
     /* ------------------------------------------------------------------ */
 
-    var CHART_W = 900;
-    var CHART_H = 280;
-    var PAD = { top: 16, right: 16, bottom: 28, left: 48 };
+    function pad2(value) { return (value < 10 ? '0' : '') + value; }
 
-    function seriesValues(series, metric) {
-        return (series || []).map(function (point) { return point[metric] || 0; });
+    function shiftDay(day, offset) {
+        var parsed = parseBucket(day);
+        return new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day + offset)).toISOString().slice(0, 10);
     }
 
-    /* Aligns the comparison series to the current one by index, so the two
-       periods line up even when a day has no traffic at all. */
-    function alignedPrev(current, previous, metric) {
-        var values = seriesValues(previous, metric);
+    /* The bucket "now" falls into, in the site timezone. */
+    function currentBucket(granularity, timezone) {
+        var parts = {};
+        new Intl.DateTimeFormat('en-CA', {
+            timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
+        }).formatToParts(new Date()).forEach(function (part) { parts[part.type] = part.value; });
+        var day = parts.year + '-' + parts.month + '-' + parts.day;
+        return granularity === 'hour' ? day + 'T' + parts.hour : granularity === 'month' ? day.slice(0, 7) : day;
+    }
+
+    /* The server sends only buckets with traffic, and days even for monthly
+       charts. This returns every bucket of the period, the empty ones as zero.
+       from and to are RFC 3339 times in the site timezone, to is exclusive. */
+    function completeSeries(points, from, to, granularity) {
+        var byBucket = {};
+        (points || []).forEach(function (point) {
+            var bucket = granularity === 'month' ? point.bucket.slice(0, 7) : point.bucket;
+            var sum = byBucket[bucket] || (byBucket[bucket] = { bucket: bucket, visitors: 0, views: 0, sessions: 0 });
+            sum.visitors += point.visitors || 0;
+            sum.views += point.views || 0;
+            sum.sessions += point.sessions || 0;
+        });
         var out = [];
-        for (var i = 0; i < current.length; i++) {
-            out.push(i < values.length ? values[i] : 0);
+        function add(bucket) {
+            if (!out.length || out[out.length - 1].bucket !== bucket) {
+                out.push(byBucket[bucket] || { bucket: bucket, visitors: 0, views: 0, sessions: 0 });
+            }
+        }
+        var end = (to || '').slice(0, 10);
+        for (var day = (from || '').slice(0, 10); day && day < end; day = shiftDay(day, 1)) {
+            if (granularity === 'hour') {
+                for (var hour = 0; hour < 24; hour++) { add(day + 'T' + pad2(hour)); }
+            } else {
+                add(granularity === 'month' ? day.slice(0, 7) : day);
+            }
         }
         return out;
     }
 
-    function niceMax(value) {
-        if (value <= 5) { return 5; }
-        var magnitude = Math.pow(10, Math.floor(Math.log10(value)));
-        var normalized = value / magnitude;
-        var step = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
-        return step * magnitude;
+    /* "2026. dec. 19–25." for an inclusive pair of days. */
+    function formatPeriod(from, to) {
+        var a = parseBucket((from || '').slice(0, 10)), b = parseBucket(shiftDay((to || '').slice(0, 10), -1));
+        var format = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+        var start = new Date(Date.UTC(a.year, a.month - 1, a.day)), end = new Date(Date.UTC(b.year, b.month - 1, b.day));
+        return format.formatRange ? format.formatRange(start, end) : format.format(start) + ' – ' + format.format(end);
     }
 
-    function buildPath(values, max, width, height, offsetX, offsetY) {
-        if (!values.length) { return ''; }
-        var stepX = values.length > 1 ? width / (values.length - 1) : 0;
-        var parts = [];
-        for (var i = 0; i < values.length; i++) {
-            var x = offsetX + i * stepX;
-            var y = offsetY + height - (max ? (values[i] / max) * height : 0);
-            parts.push((i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1));
-        }
-        return parts.join(' ');
+    /* ------------------------------------------------------------------ */
+    /* Charts                                                               */
+    /* ------------------------------------------------------------------ */
+
+    function emptyNote() {
+        return '<p class="admin-an-empty">' + escapeHTML(i18n.noData) + '</p>';
+    }
+
+    /* Whole-number axis steps of 1, 2 or 5 times a power of ten. */
+    function axisStep(max) {
+        var rough = Math.max(1, max / 4);
+        var magnitude = Math.pow(10, Math.floor(Math.log10(rough)));
+        var normalized = rough / magnitude;
+        return (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude;
+    }
+
+    function linePath(points) {
+        return points.map(function (point, index) {
+            return (index ? 'L' : 'M') + point[0].toFixed(1) + ' ' + point[1].toFixed(1);
+        }).join(' ');
+    }
+
+    function chartedMetric() {
+        return state.metric === 'views' || state.metric === 'sessions' ? state.metric : 'visitors';
     }
 
     function renderMainChart() {
@@ -174,222 +226,254 @@
         var report = state.report;
         if (!container || !report) { return; }
 
-        var series = report.series || [];
-        if (!series.length) {
-            container.innerHTML = '<div class="an-empty">' + escapeHTML(i18n.noData || 'No data') + '</div>';
+        var range = report.range;
+        var granularity = range.granularity;
+        var metric = chartedMetric();
+        var series = completeSeries(report.series, range.from, range.to, granularity);
+        var previous = state.compare ? completeSeries(report.previous_series, range.previous_from, range.previous_to, granularity) : [];
+        // The line of the current period ends now, not at midnight.
+        var now = currentBucket(granularity, range.timezone);
+        var known = series.filter(function (point) { return point.bucket <= now; });
+        previous = previous.slice(0, series.length);
+
+        document.getElementById('anPeriod').textContent = formatPeriod(range.from, range.to);
+        document.getElementById('anPreviousPeriod').textContent = formatPeriod(range.previous_from, range.previous_to);
+        document.getElementById('anLegendPrevious').classList.toggle('d-none', !state.compare);
+        renderChartTable(known, previous, granularity, metric);
+
+        var top = Math.max.apply(null, known.concat(previous).map(function (point) { return point[metric]; }).concat(0));
+        if (!top) {
+            container.innerHTML = emptyNote();
             return;
         }
 
-        var metric = state.metric === 'views' || state.metric === 'sessions' ? state.metric : 'visitors';
-        var values = seriesValues(series, metric);
-        var prevValues = state.compare ? alignedPrev(series, report.previous_series, metric) : [];
-        var max = niceMax(Math.max.apply(null, values.concat(prevValues.length ? prevValues : [0])));
-
-        var plotW = CHART_W - PAD.left - PAD.right;
-        var plotH = CHART_H - PAD.top - PAD.bottom;
-        var granularity = report.range.granularity;
-
-        // Uniform scaling keeps axis labels legible; the aspect ratio is fixed.
-        var svg = ['<svg viewBox="0 0 ' + CHART_W + ' ' + CHART_H + '" class="an-svg">'];
-
-        // Horizontal grid + y labels
-        for (var g = 0; g <= 4; g++) {
-            var gy = PAD.top + plotH - (plotH / 4) * g;
-            svg.push('<line class="an-grid" x1="' + PAD.left + '" y1="' + gy.toFixed(1) +
-                '" x2="' + (CHART_W - PAD.right) + '" y2="' + gy.toFixed(1) + '"/>');
-            svg.push('<text class="an-axis" x="' + (PAD.left - 8) + '" y="' + (gy + 4).toFixed(1) +
-                '" text-anchor="end">' + fmtNum(Math.round(max / 4 * g)) + '</text>');
+        // Drawn at the real size, so the labels keep theirs on every screen.
+        var width = Math.max(260, container.clientWidth);
+        var height = width < 600 ? 220 : 280;
+        var step = axisStep(top);
+        var max = step * Math.ceil(top / step);
+        var pad = { top: 12, right: 12, bottom: 28, left: 14 + 8 * fmtNum(max).length };
+        var plotW = width - pad.left - pad.right;
+        var plotH = height - pad.top - pad.bottom;
+        var stepX = series.length > 1 ? plotW / (series.length - 1) : 0;
+        function place(point, index) {
+            return [pad.left + index * stepX, pad.top + plotH - (point[metric] / max) * plotH];
         }
 
-        // Comparison line first, so the current period draws on top.
-        if (prevValues.length) {
-            svg.push('<path class="an-line-prev" d="' +
-                buildPath(prevValues, max, plotW, plotH, PAD.left, PAD.top) + '"/>');
+        var svg = ['<svg width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height +
+            '" tabindex="0" role="img" aria-label="' + escapeHTML((i18n[metric] || metric) + ', ' + formatPeriod(range.from, range.to)) + '">'];
+        for (var value = 0; value <= max; value += step) {
+            var gridY = (pad.top + plotH - (value / max) * plotH).toFixed(1);
+            svg.push('<line class="admin-an-gridline" x1="' + pad.left + '" y1="' + gridY + '" x2="' + (width - pad.right) + '" y2="' + gridY + '"/>');
+            svg.push('<text class="admin-an-axis" x="' + (pad.left - 10) + '" y="' + gridY + '" dy="4" text-anchor="end">' + fmtNum(value) + '</text>');
         }
-
-        var linePath = buildPath(values, max, plotW, plotH, PAD.left, PAD.top);
-        var stepX = values.length > 1 ? plotW / (values.length - 1) : 0;
-        var areaPath = linePath +
-            ' L' + (PAD.left + (values.length - 1) * stepX).toFixed(1) + ' ' + (PAD.top + plotH) +
-            ' L' + PAD.left + ' ' + (PAD.top + plotH) + ' Z';
-        svg.push('<path class="an-area" d="' + areaPath + '"/>');
-        svg.push('<path class="an-line" d="' + linePath + '"/>');
-
-        // X labels — at most 8, evenly spaced.
-        var labelStep = Math.max(1, Math.ceil(values.length / 8));
-        for (var i = 0; i < series.length; i += labelStep) {
-            var lx = PAD.left + i * stepX;
-            svg.push('<text class="an-axis" x="' + lx.toFixed(1) + '" y="' + (CHART_H - 8) +
-                '" text-anchor="middle">' + escapeHTML(formatBucket(series[i].bucket, granularity, false)) + '</text>');
+        var every = Math.max(1, Math.ceil(series.length / Math.max(2, Math.floor(plotW / 80))));
+        for (var i = 0; i < series.length; i += every) {
+            svg.push('<text class="admin-an-axis" x="' + (pad.left + i * stepX).toFixed(1) + '" y="' + (height - 8) +
+                '" text-anchor="' + (width - pad.left - i * stepX < 30 ? 'end' : 'middle') + '">' + escapeHTML(formatBucket(series[i].bucket, granularity, false)) + '</text>');
         }
-
-        // Hover targets
-        var hitW = values.length > 1 ? plotW / (values.length - 1) : plotW;
-        for (var h = 0; h < values.length; h++) {
-            var hx = PAD.left + h * stepX - hitW / 2;
-            svg.push('<rect class="an-hit" data-index="' + h + '" x="' + Math.max(PAD.left, hx).toFixed(1) +
-                '" y="' + PAD.top + '" width="' + hitW.toFixed(1) + '" height="' + plotH + '"/>');
+        // The comparison goes first, so the current period lies on top.
+        if (previous.length) {
+            svg.push('<path class="admin-an-line is-previous" d="' + linePath(previous.map(place)) + '"/>');
         }
-        svg.push('<line class="an-cursor" x1="0" y1="' + PAD.top + '" x2="0" y2="' + (PAD.top + plotH) + '" style="display:none"/>');
-        svg.push('<circle class="an-dot" r="4" style="display:none"/>');
-        svg.push('</svg>');
+        var points = known.map(place);
+        if (points.length) {
+            var last = points[points.length - 1];
+            svg.push('<path class="admin-an-area" d="' + linePath(points) + ' L' + last[0].toFixed(1) + ' ' + (pad.top + plotH) + ' L' + pad.left + ' ' + (pad.top + plotH) + ' Z"/>');
+            svg.push('<path class="admin-an-line" d="' + linePath(points) + '"/>');
+            svg.push('<circle class="admin-an-dot" r="4" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '"/>');
+        }
+        svg.push('<line class="admin-an-cursor" y1="' + pad.top + '" y2="' + (pad.top + plotH) + '" visibility="hidden"/>');
+        svg.push('<circle class="admin-an-dot" data-cursor-dot r="4" visibility="hidden"/></svg>');
+        container.innerHTML = svg.join('') + '<div class="admin-an-tip d-none" aria-live="polite"></div>';
 
-        container.innerHTML = svg.join('') + '<div class="an-tooltip d-none"></div>';
-        wireChartHover(container, series, values, prevValues, max, plotW, plotH, granularity, metric);
+        wireChart(container, series.length, stepX, pad.left, function (index) {
+            var rows = [];
+            if (known[index]) { rows.push([formatBucket(known[index].bucket, granularity, true), known[index][metric], '']); }
+            if (previous[index]) { rows.push([formatBucket(previous[index].bucket, granularity, true), previous[index][metric], ' class="is-previous"']); }
+            return {
+                y: points[index] ? points[index][1] : null,
+                html: '<b>' + escapeHTML(i18n[metric] || metric) + '</b>' + rows.map(function (row) {
+                    return '<div' + row[2] + '><i></i>' + escapeHTML(row[0]) + '<b>' + fmtNum(row[1]) + '</b></div>';
+                }).join('')
+            };
+        });
     }
 
-    function wireChartHover(container, series, values, prevValues, max, plotW, plotH, granularity, metric) {
+    /* Pointer, touch and arrow keys all move the same reading line. */
+    function wireChart(container, count, stepX, left, read) {
         var svg = container.querySelector('svg');
-        var tooltip = container.querySelector('.an-tooltip');
-        var cursor = container.querySelector('.an-cursor');
-        var dot = container.querySelector('.an-dot');
-        var stepX = values.length > 1 ? plotW / (values.length - 1) : 0;
-        var metricLabel = i18n[metric] || metric;
+        var tip = container.querySelector('.admin-an-tip');
+        var cursor = container.querySelector('.admin-an-cursor');
+        var dot = container.querySelector('[data-cursor-dot]');
+        var at = -1;
 
-        svg.addEventListener('mousemove', function (event) {
-            var target = event.target;
-            if (!target.classList.contains('an-hit')) { return; }
-            var index = parseInt(target.getAttribute('data-index'), 10);
-            var x = PAD.left + index * stepX;
-            var y = PAD.top + plotH - (max ? (values[index] / max) * plotH : 0);
-
+        function show(index) {
+            at = Math.min(count - 1, Math.max(0, index));
+            var x = left + at * stepX, entry = read(at);
             cursor.setAttribute('x1', x);
             cursor.setAttribute('x2', x);
-            cursor.style.display = '';
-            dot.setAttribute('cx', x);
-            dot.setAttribute('cy', y);
-            dot.style.display = '';
-
-            var rows = '<div class="an-tt-title">' +
-                escapeHTML(formatBucket(series[index].bucket, granularity, true)) + '</div>' +
-                '<div class="an-tt-row"><span>' + escapeHTML(metricLabel) + '</span><b>' +
-                fmtNum(values[index]) + '</b></div>';
-            if (prevValues.length) {
-                rows += '<div class="an-tt-row an-tt-prev"><span>' +
-                    escapeHTML(i18n.vsPrevious || 'Previous') + '</span><b>' +
-                    fmtNum(prevValues[index]) + '</b></div>';
-            }
-            tooltip.innerHTML = rows;
-            tooltip.classList.remove('d-none');
-
-            var ratio = container.clientWidth / CHART_W;
-            var left = x * ratio;
-            tooltip.style.left = Math.min(Math.max(left, 60), container.clientWidth - 60) + 'px';
+            cursor.setAttribute('visibility', 'visible');
+            dot.setAttribute('visibility', entry.y === null ? 'hidden' : 'visible');
+            if (entry.y !== null) { dot.setAttribute('cx', x); dot.setAttribute('cy', entry.y); }
+            tip.innerHTML = entry.html;
+            tip.classList.remove('d-none');
+            var half = tip.offsetWidth / 2;
+            tip.style.left = Math.min(Math.max(x, half), container.clientWidth - half) + 'px';
+        }
+        function hide() {
+            at = -1;
+            tip.classList.add('d-none');
+            cursor.setAttribute('visibility', 'hidden');
+            dot.setAttribute('visibility', 'hidden');
+        }
+        function follow(event) {
+            show(stepX ? Math.round((event.clientX - svg.getBoundingClientRect().left - left) / stepX) : 0);
+        }
+        svg.addEventListener('pointermove', follow);
+        svg.addEventListener('pointerdown', follow);
+        svg.addEventListener('pointerleave', hide);
+        svg.addEventListener('blur', hide);
+        svg.addEventListener('keydown', function (event) {
+            var move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+            if (event.key === 'Escape') { hide(); }
+            if (!move) { return; }
+            event.preventDefault();
+            show(at < 0 ? (move > 0 ? 0 : count - 1) : at + move);
         });
+    }
 
-        svg.addEventListener('mouseleave', function () {
-            tooltip.classList.add('d-none');
-            cursor.style.display = 'none';
-            dot.style.display = 'none';
-        });
+    function renderChartTable(series, previous, granularity, metric) {
+        var container = document.getElementById('anChartTable');
+        if (!container) { return; }
+        var head = [i18n.visitors, i18n.views, i18n.sessions];
+        if (previous.length) { head.push(i18n.vsPrevious + ' (' + i18n[metric].toLowerCase() + ')'); }
+        container.innerHTML = '<table class="table table-sm mb-0"><thead><tr><th scope="col">' + escapeHTML(i18n.time) + '</th>' +
+            head.map(function (name) { return '<th scope="col" class="text-end">' + escapeHTML(name) + '</th>'; }).join('') +
+            '</tr></thead><tbody>' + series.map(function (point, index) {
+                var cells = [point.visitors, point.views, point.sessions];
+                if (previous.length) { cells.push(previous[index] ? previous[index][metric] : 0); }
+                return '<tr><td>' + escapeHTML(formatBucket(point.bucket, granularity, true)) + '</td>' +
+                    cells.map(function (value) { return '<td class="text-end">' + fmtNum(value) + '</td>'; }).join('') + '</tr>';
+            }).join('') + '</tbody></table>';
     }
 
     function renderSparkline(container, series, metric) {
-        if (!container) { return; }
-        var values = seriesValues(series, metric);
-        if (!values.length) { container.innerHTML = ''; return; }
-        var max = Math.max.apply(null, values) || 1;
-        var width = 200;
-        var height = 34;
-        var path = buildPath(values, max, width, height - 4, 0, 2);
-        var last = values.length > 1 ? width : 0;
-        container.innerHTML = '<svg viewBox="0 0 ' + width + ' ' + height + '" class="an-spark-svg" preserveAspectRatio="none">' +
-            '<path class="an-spark-area" d="' + path + ' L' + last + ' ' + height + ' L0 ' + height + ' Z"/>' +
-            '<path class="an-spark-line" d="' + path + '"/></svg>';
+        var values = series.map(function (point) { return point[metric] || 0; });
+        var max = Math.max.apply(null, values.concat(0));
+        if (!max || values.length < 2) { container.innerHTML = ''; return; }
+        var path = linePath(values.map(function (value, index) {
+            return [index * 100 / (values.length - 1), 30 - (value / max) * 28];
+        }));
+        container.innerHTML = '<svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">' +
+            '<path class="admin-an-area" d="' + path + ' L100 32 L0 32 Z"/><path class="admin-an-line" d="' + path + '"/></svg>';
     }
 
+    /* One bar for each of the last 30 minutes, also for the silent ones. */
     function renderRealtimeChart(points) {
         var container = document.getElementById('anRealtimeChart');
         if (!container) { return; }
-        if (!points || !points.length) {
-            container.innerHTML = '<div class="an-empty an-empty-sm">' + escapeHTML(i18n.noData || 'No data') + '</div>';
-            return;
+        var views = {}, minutes = [];
+        (points || []).forEach(function (point) { views[point.bucket] = point.views || 0; });
+        for (var ago = 29; ago >= 0; ago--) {
+            var time = new Date(Date.now() - ago * 60000);
+            minutes.push({ time: time, views: views[time.toISOString().slice(0, 16)] || 0 });
         }
-        var values = points.map(function (point) { return point.views || 0; });
-        var max = Math.max.apply(null, values) || 1;
-        var width = 300;
-        var height = 54;
-        var barWidth = width / values.length;
-        var bars = values.map(function (value, index) {
-            var barHeight = Math.max(2, (value / max) * (height - 4));
-            return '<rect class="an-rt-bar" x="' + (index * barWidth).toFixed(2) +
-                '" y="' + (height - barHeight).toFixed(2) + '" width="' + Math.max(1, barWidth - 1).toFixed(2) +
-                '" height="' + barHeight.toFixed(2) + '"><title>' + fmtNum(value) + '</title></rect>';
-        }).join('');
-        container.innerHTML = '<svg viewBox="0 0 ' + width + ' ' + height +
-            '" class="an-svg" preserveAspectRatio="none">' + bars + '</svg>';
+        var max = Math.max.apply(null, minutes.map(function (minute) { return minute.views; })) || 1;
+        var clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: root.dataset.timezone || undefined });
+        container.innerHTML = '<div class="admin-an-minutes">' + minutes.map(function (minute) {
+            return '<span data-tip="' + escapeHTML(clock.format(minute.time)) + '" data-tip-value="' + fmtNum(minute.views) + '">' +
+                (minute.views ? '<i style="height:' + Math.round(minute.views / max * 100) + '%"></i>' : '') + '</span>';
+        }).join('') + '</div>';
     }
+
+    /* The colour belongs to the device, whatever its rank. */
+    var DEVICE_COLOURS = { desktop: 'admin-an-c1', mobile: 'admin-an-c2', tablet: 'admin-an-c3' };
+    function deviceColour(key) { return DEVICE_COLOURS[key] || 'admin-an-c4'; }
 
     function renderDonut(rows) {
         var container = document.getElementById('anDeviceDonut');
         if (!container) { return; }
-        var total = (rows || []).reduce(function (sum, row) { return sum + (row.visitors || 0); }, 0);
+        rows = (rows || []).filter(function (row) { return row.visitors > 0; });
+        var total = rows.reduce(function (sum, row) { return sum + row.visitors; }, 0);
+        container.classList.toggle('d-none', !total);
         if (!total) { container.innerHTML = ''; return; }
 
-        var colors = { desktop: 'var(--an-c1)', mobile: 'var(--an-c2)', tablet: 'var(--an-c3)' };
-        var radius = 54;
-        var circumference = 2 * Math.PI * radius;
+        var radius = 58;
+        var round = 2 * Math.PI * radius;
+        var gap = rows.length > 1 ? 2 : 0;
         var offset = 0;
-        var segments = rows.map(function (row, index) {
-            var share = (row.visitors || 0) / total;
-            var length = share * circumference;
-            var color = colors[row.key] || 'var(--an-c' + ((index % 5) + 1) + ')';
-            var segment = '<circle class="an-donut-seg" cx="70" cy="70" r="' + radius +
-                '" stroke="' + color + '" stroke-dasharray="' + length.toFixed(2) + ' ' +
-                (circumference - length).toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '"/>';
+        var segments = rows.map(function (row) {
+            var length = row.visitors / total * round;
+            var segment = '<circle class="' + deviceColour(row.key) + '" cx="70" cy="70" r="' + radius + '" stroke-dasharray="' +
+                Math.max(1, length - gap).toFixed(2) + ' ' + round.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) +
+                '" data-tip="' + escapeHTML(labelFor('devices', row)) + '" data-tip-value="' + fmtPct(row.visitors / total * 100) + '"/>';
             offset += length;
             return segment;
         }).join('');
+        var top = rows.reduce(function (best, row) { return row.visitors > best.visitors ? row : best; });
+        container.innerHTML = '<svg viewBox="0 0 140 140" class="admin-an-donut" aria-hidden="true">' + segments +
+            '<text class="admin-an-donut__value" x="70" y="70" text-anchor="middle">' + fmtPct(top.visitors / total * 100) + '</text>' +
+            '<text class="admin-an-donut__label" x="70" y="88" text-anchor="middle">' + escapeHTML(labelFor('devices', top)) + '</text></svg>';
+    }
 
-        var top = rows[0];
-        container.innerHTML = '<svg viewBox="0 0 140 140" class="an-donut-svg">' + segments +
-            '<text class="an-donut-value" x="70" y="66" text-anchor="middle">' +
-            fmtPct(((top.visitors || 0) / total) * 100) + '</text>' +
-            '<text class="an-donut-label" x="70" y="86" text-anchor="middle">' +
-            escapeHTML(labelFor('devices', top)) + '</text></svg>';
+    /* MongoDB $dayOfWeek is 1 = Sunday; 2023-01-01 was one. */
+    function weekdayName(weekday) {
+        return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, weekday)));
     }
 
     function renderHeatmap(cells) {
         var container = document.getElementById('anHeatmap');
+        var peakNote = document.getElementById('anHeatPeak');
         if (!container) { return; }
-        if (!cells || !cells.length) {
-            container.innerHTML = '<div class="an-empty">' + escapeHTML(i18n.noData || 'No data') + '</div>';
+        var peak = (cells || []).reduce(function (best, cell) { return !best || cell.views > best.views ? cell : best; }, null);
+        container.parentElement.querySelector('.admin-an-heatfoot').classList.toggle('d-none', !peak);
+        if (!peak) {
+            container.innerHTML = emptyNote();
             return;
         }
         var grid = {};
-        var max = 0;
-        cells.forEach(function (cell) {
-            grid[cell.weekday + ':' + cell.hour] = cell.views;
-            if (cell.views > max) { max = cell.views; }
-        });
+        cells.forEach(function (cell) { grid[cell.weekday + ':' + cell.hour] = cell.views; });
+        peakNote.textContent = i18n.busiest + ': ' + weekdayName(peak.weekday) + ' ' + peak.hour + ':00, ' + fmtNum(peak.views) + ' ' + i18n.colViews.toLowerCase();
 
-        var weekdays = i18n.weekdays || ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        // MongoDB $dayOfWeek is 1 = Sunday; display Monday first.
-        var order = [2, 3, 4, 5, 6, 7, 1];
-        var html = ['<div class="an-heat-grid">'];
-        html.push('<div class="an-heat-corner"></div>');
+        var html = ['<div class="admin-an-heatgrid" role="img" aria-label="' + escapeHTML(peakNote.textContent) + '"><span></span>'];
         for (var hour = 0; hour < 24; hour++) {
-            html.push('<div class="an-heat-hour">' + (hour % 3 === 0 ? hour : '') + '</div>');
+            html.push('<span>' + (hour % 3 === 0 ? hour : '') + '</span>');
         }
-        order.forEach(function (weekday) {
-            html.push('<div class="an-heat-day">' + escapeHTML(weekdays[weekday - 1]) + '</div>');
+        // Monday first.
+        [2, 3, 4, 5, 6, 7, 1].forEach(function (weekday) {
+            html.push('<span>' + escapeHTML(i18n.weekdays[weekday - 1]) + '</span>');
             for (var h = 0; h < 24; h++) {
                 var value = grid[weekday + ':' + h] || 0;
-                var intensity = max ? value / max : 0;
-                var level = value === 0 ? 0 : Math.min(4, Math.floor(intensity * 4) + 1);
-                html.push('<div class="an-heat-cell an-heat-l' + level + '" title="' +
-                    escapeHTML(weekdays[weekday - 1]) + ' ' + h + ':00 — ' + fmtNum(value) + '"></div>');
+                var level = value === 0 ? 0 : Math.min(4, Math.floor(value / peak.views * 4) + 1);
+                html.push('<i class="admin-an-l' + level + '" data-tip="' + escapeHTML(weekdayName(weekday)) + ' ' + h + ':00" data-tip-value="' + fmtNum(value) + '"></i>');
             }
         });
         html.push('</div>');
         container.innerHTML = html.join('');
     }
 
+    /* The value of a small mark (bar, cell, segment) under the pointer. */
+    var tip = document.getElementById('anTip');
+    function showTip(event) {
+        var mark = event.target.closest ? event.target.closest('[data-tip]') : null;
+        tip.classList.toggle('d-none', !mark);
+        if (!mark) { return; }
+        tip.innerHTML = escapeHTML(mark.getAttribute('data-tip')) + ' <b>' + escapeHTML(mark.getAttribute('data-tip-value')) + '</b>';
+        var half = tip.offsetWidth / 2;
+        tip.style.left = Math.min(Math.max(event.clientX, half + 8), document.documentElement.clientWidth - half - 8) + 'px';
+        tip.style.top = (event.clientY - 14) + 'px';
+    }
+    root.addEventListener('pointermove', showTip);
+    root.addEventListener('pointerdown', showTip);
+    root.addEventListener('pointerleave', function () { tip.classList.add('d-none'); });
+    window.addEventListener('scroll', function () { tip.classList.add('d-none'); }, { passive: true });
+
     /* ------------------------------------------------------------------ */
     /* Breakdown tables                                                     */
     /* ------------------------------------------------------------------ */
 
-    /* Which filter dimension a table drills down into; null = not filterable. */
+    /* Which filter a table drills down into; others cannot be filtered by. */
     var FILTER_KEYS = {
         channels: 'channel',
         referrers: 'ref_host',
@@ -403,71 +487,51 @@
         exit_pages: 'path'
     };
 
-    function renderBarList(containerId, table, rows, options) {
+    /* options: compact (no third figure column and no second line), name
+       (column heading), colour (class of the sample before the name), link. */
+    function renderTable(containerId, table, rows, options) {
         var container = document.getElementById(containerId);
         if (!container) { return; }
         options = options || {};
         rows = rows || [];
         if (!rows.length) {
-            container.innerHTML = '<div class="an-empty">' + escapeHTML(i18n.noData || 'No data') + '</div>';
+            container.innerHTML = emptyNote();
             return;
         }
 
-        var metric = options.metric || 'views';
-        var max = rows.reduce(function (best, row) {
-            return Math.max(best, row[metric] || 0);
-        }, 0) || 1;
+        var max = rows.reduce(function (best, row) { return Math.max(best, row.views || 0); }, 0) || 1;
         var filterKey = FILTER_KEYS[table] || null;
         var isPages = table === 'pages' || table === 'entry_pages' || table === 'exit_pages';
         var showBounce = table === 'entry_pages' || table === 'exit_pages';
+        function figure(text, cls) { return '<td class="text-end' + (cls || '') + '">' + text + '</td>'; }
+        function heading(text, cls) { return '<th scope="col" class="text-end' + (cls || '') + '">' + escapeHTML(text) + '</th>'; }
 
-        var head = '<div class="an-bar-head">' +
-            '<span class="an-bar-name">&nbsp;</span>' +
-            '<span class="an-bar-col">' + escapeHTML(showBounce ? (i18n.colSessions || 'Sessions') : (i18n.colVisitors || 'Visitors')) + '</span>' +
-            '<span class="an-bar-col">' + escapeHTML(i18n.colViews || 'Views') + '</span>' +
-            (options.compact ? '' : '<span class="an-bar-col an-bar-col-wide">' +
-                escapeHTML(showBounce ? (i18n.colBounce || 'Bounce') : (i18n.colTime || 'Avg. time')) + '</span>') +
-            '</div>';
-
-        var body = rows.map(function (row) {
-            var share = ((row[metric] || 0) / max) * 100;
-            var label = labelFor(table, row) || '—';
-            var sub = isPages && row.label && row.label !== row.key ? row.key : '';
-            var extra = showBounce ? fmtPct(row.bounce_rate) : fmtDuration(row.avg_engagement_ms);
-            return '<div class="an-bar' + (filterKey ? ' is-clickable' : '') + '"' +
-                (filterKey ? ' data-filter-key="' + escapeHTML(filterKey) + '" data-filter-value="' + escapeHTML(row.key) + '"' : '') +
-                '>' +
-                '<span class="an-bar-fill" style="width:' + share.toFixed(1) + '%"></span>' +
-                '<span class="an-bar-name" title="' + escapeHTML(row.key) + '">' + escapeHTML(label) +
-                (sub ? '<em>' + escapeHTML(sub) + '</em>' : '') + '</span>' +
-                '<span class="an-bar-col">' + fmtNum(row.visitors) + '</span>' +
-                '<span class="an-bar-col">' + fmtNum(row.views) + '</span>' +
-                (options.compact ? '' : '<span class="an-bar-col an-bar-col-wide">' + extra + '</span>') +
-                '</div>';
-        }).join('');
-
-        container.innerHTML = (options.compact ? '' : head) + body;
+        container.innerHTML = '<table class="table ' + (options.compact ? 'table-sm ' : '') + (filterKey ? 'table-hover ' : '') +
+            'align-middle mb-0 admin-an-table"><thead><tr><th scope="col"><span class="visually-hidden">' + escapeHTML(options.name || '') + '</span></th>' +
+            heading(showBounce ? i18n.colSessions : i18n.colVisitors) + heading(i18n.colViews) +
+            (options.compact ? '' : heading(showBounce ? i18n.colBounce : i18n.colTime, ' d-none d-sm-table-cell')) +
+            '</tr></thead><tbody>' + rows.map(function (row) {
+                var label = labelFor(table, row) || i18n.unknown;
+                var name = escapeHTML(label);
+                if (options.link) {
+                    name = '<a class="admin-row-title" href="' + escapeHTML(row.key) + '" target="_blank" rel="noopener nofollow">' + name + '</a>';
+                } else if (filterKey) {
+                    name = '<button type="button" class="admin-row-title" data-filter-key="' + filterKey + '" data-filter-value="' + escapeHTML(row.key) +
+                        '" title="' + escapeHTML(i18n.filterBy + ': ' + label) + '">' + name + '</button>';
+                }
+                return '<tr><td><div class="admin-an-name">' + (options.colour ? '<i class="' + options.colour(row.key) + '"></i>' : '') + name + '</div>' +
+                    (!options.compact && isPages && row.label && row.label !== row.key ? '<div class="admin-an-name is-path">' + escapeHTML(row.key) + '</div>' : '') +
+                    '<div class="admin-an-bar" aria-hidden="true"><i style="width:' + ((row.views || 0) / max * 100).toFixed(1) + '%"></i></div></td>' +
+                    figure(fmtNum(row.visitors)) + figure(fmtNum(row.views)) +
+                    (options.compact ? '' : figure(showBounce ? fmtPct(row.bounce_rate) : fmtDuration(row.avg_engagement_ms), ' d-none d-sm-table-cell')) + '</tr>';
+            }).join('') + '</tbody></table>';
     }
 
-    function renderOutbound(rows) {
-        var container = document.getElementById('anOutbound');
-        if (!container) { return; }
-        rows = rows || [];
-        if (!rows.length) {
-            container.innerHTML = '<div class="an-empty">' + escapeHTML(i18n.noData || 'No data') + '</div>';
-            return;
-        }
-        var max = rows[0].views || 1;
-        container.innerHTML = rows.map(function (row) {
-            var share = ((row.views || 0) / max) * 100;
-            return '<div class="an-bar">' +
-                '<span class="an-bar-fill" style="width:' + share.toFixed(1) + '%"></span>' +
-                '<span class="an-bar-name"><a href="' + escapeHTML(row.key) + '" target="_blank" rel="noopener nofollow">' +
-                escapeHTML(row.key) + '</a></span>' +
-                '<span class="an-bar-col">' + fmtNum(row.visitors) + '</span>' +
-                '<span class="an-bar-col">' + fmtNum(row.views) + '</span>' +
-                '</div>';
-        }).join('');
+    /* The table behind the open tab of a card. */
+    function renderTab(containerId) {
+        var tab = root.querySelector('[data-target="' + containerId + '"] .active');
+        var breakdowns = (state.report && state.report.breakdowns) || {};
+        renderTable(containerId, state.tabs[containerId], breakdowns[state.tabs[containerId]], { name: tab ? tab.textContent : '' });
     }
 
     /* ------------------------------------------------------------------ */
@@ -502,9 +566,11 @@
     function renderKpis() {
         var report = state.report;
         if (!report) { return; }
-        var cards = document.querySelectorAll('#anKpis [data-metric]');
+        var series = completeSeries(report.series, report.range.from, report.range.to, report.range.granularity);
+        var now = currentBucket(report.range.granularity, report.range.timezone);
+        series = series.filter(function (point) { return point.bucket <= now; });
 
-        Array.prototype.forEach.call(cards, function (card) {
+        Array.prototype.forEach.call(document.querySelectorAll('#anKpis [data-metric]'), function (card) {
             var metric = card.getAttribute('data-metric');
             var current = kpiValue(report.summary, metric);
             var previous = kpiValue(report.previous, metric);
@@ -512,27 +578,18 @@
             card.querySelector('[data-role="value"]').textContent = kpiDisplay(metric, current);
 
             var deltaEl = card.querySelector('[data-role="delta"]');
-            if (deltaEl) {
-                if (!previous) {
-                    deltaEl.textContent = '';
-                    deltaEl.className = 'an-delta';
-                } else {
-                    var change = ((current - previous) / previous) * 100;
-                    var invert = deltaEl.getAttribute('data-invert') === '1';
-                    var good = invert ? change <= 0 : change >= 0;
-                    deltaEl.textContent = (change >= 0 ? '▲ ' : '▼ ') +
-                        fmtPct(Math.abs(change)).replace('-', '');
-                    deltaEl.className = 'an-delta ' + (Math.abs(change) < 0.05 ? 'is-flat' : good ? 'is-up' : 'is-down');
-                    deltaEl.title = i18n.vsPrevious + ': ' + kpiDisplay(metric, previous);
-                }
-            }
+            var change = previous ? ((current - previous) / previous) * 100 : 0;
+            var flat = Math.abs(change) < 0.05;
+            var good = deltaEl.getAttribute('data-invert') === '1' ? change < 0 : change > 0;
+            deltaEl.textContent = !previous ? '' : flat ? fmtPct(0) : (change > 0 ? '▲ ' : '▼ ') + fmtPct(Math.abs(change));
+            deltaEl.className = 'admin-an-delta' + (!previous || flat ? '' : good ? ' is-up' : ' is-down');
+            deltaEl.title = previous ? i18n.vsPrevious + ': ' + kpiDisplay(metric, previous) : '';
 
             var spark = card.querySelector('[data-role="spark"]');
-            if (spark) { renderSparkline(spark, report.series, metric); }
-
-            var inner = card.querySelector('.an-kpi');
-            if (inner) {
-                inner.classList.toggle('is-selected', metric === state.metric);
+            if (spark) {
+                renderSparkline(spark, series, metric);
+                card.classList.toggle('is-selected', metric === state.metric);
+                card.setAttribute('aria-pressed', String(metric === state.metric));
             }
         });
     }
@@ -564,14 +621,13 @@
             return;
         }
         container.classList.remove('d-none');
-        container.innerHTML = keys.map(function (key) {
-            return '<span class="an-chip">' + escapeHTML(dimensionLabel(key)) + ': <b>' +
-                escapeHTML(filterValueLabel(key, state.filter[key])) + '</b>' +
-                '<button type="button" data-clear="' + escapeHTML(key) + '" aria-label="' +
-                escapeHTML(i18n.clearFilter || 'Clear') + '">&times;</button></span>';
-        }).join('') +
-            '<button type="button" class="btn btn-sm btn-link text-decoration-none py-0" data-clear="*">' +
-            escapeHTML(i18n.clearFilter || 'Clear') + '</button>';
+        container.innerHTML = '<i class="bi bi-funnel" aria-hidden="true"></i>' + keys.map(function (key) {
+            var text = dimensionLabel(key) + ': ' + filterValueLabel(key, state.filter[key]);
+            return '<span class="admin-an-chip">' + escapeHTML(text) +
+                '<button type="button" data-clear="' + escapeHTML(key) + '" title="' + escapeHTML(i18n.clearFilter) + '" aria-label="' +
+                escapeHTML(i18n.clearFilter + ': ' + text) + '"><i class="bi bi-x-lg" aria-hidden="true"></i></button></span>';
+        }).join('') + (keys.length > 1 ? '<button type="button" class="btn btn-sm btn-outline-secondary" data-clear="*">' +
+            escapeHTML(i18n.clearFilter) + '</button>' : '');
     }
 
     /* ------------------------------------------------------------------ */
@@ -597,7 +653,11 @@
         root.classList.toggle('is-loading', active);
     }
 
+    var requestCount = 0;
+
     function loadReport() {
+        var request = ++requestCount;
+        var failed = document.getElementById('anError');
         setLoading(true);
         fetch('/admin/analytics/data?' + buildQuery().toString(), { credentials: 'same-origin' })
             .then(function (response) {
@@ -605,18 +665,17 @@
                 return response.json();
             })
             .then(function (report) {
+                // A slower answer to an earlier choice must not replace the latest one.
+                if (request !== requestCount) { return; }
                 state.report = report;
+                failed.classList.add('d-none');
                 renderAll();
             })
             .catch(function (error) {
                 console.error('analytics load failed', error);
-                var chart = document.getElementById('anMainChart');
-                if (chart) {
-                    chart.innerHTML = '<div class="an-empty">' +
-                        escapeHTML(i18n.loadError || 'Failed to load data') + '</div>';
-                }
+                if (request === requestCount) { failed.classList.remove('d-none'); }
             })
-            .finally(function () { setLoading(false); });
+            .finally(function () { if (request === requestCount) { setLoading(false); } });
     }
 
     function loadRealtime() {
@@ -627,7 +686,7 @@
                 var active = document.getElementById('anActiveVisitors');
                 if (active) { active.textContent = fmtNum(data.active_visitors); }
                 renderRealtimeChart(data.per_minute);
-                renderBarList('anRealtimePages', 'pages', data.top_pages, { compact: true });
+                renderTable('anRealtimePages', 'pages', (data.top_pages || []).slice(0, 3), { compact: true, name: i18n.dimensions.path });
             })
             .catch(function () { /* the realtime strip is best-effort */ });
     }
@@ -641,23 +700,28 @@
         renderMainChart();
         renderFilters();
 
-        renderBarList('anAcquisition', state.tabs.anAcquisition, breakdowns[state.tabs.anAcquisition]);
-        renderBarList('anPages', state.tabs.anPages, breakdowns[state.tabs.anPages]);
-        renderBarList('anTech', state.tabs.anTech, breakdowns[state.tabs.anTech]);
-        renderBarList('anGeo', state.tabs.anGeo, breakdowns[state.tabs.anGeo]);
-        renderBarList('anEditorial', state.tabs.anEditorial || 'categories',
-            breakdowns[state.tabs.anEditorial || 'categories']);
-        renderBarList('anDevices', 'devices', breakdowns.devices, { compact: true });
+        ['anAcquisition', 'anPages', 'anTech', 'anGeo', 'anEditorial'].forEach(renderTab);
+        renderTable('anDevices', 'devices', breakdowns.devices, { compact: true, colour: deviceColour, name: i18n.dimensions.device });
         renderDonut(breakdowns.devices);
         renderHeatmap(report.heatmap);
-        renderOutbound(breakdowns.outbound);
+        renderTable('anOutbound', 'outbound', breakdowns.outbound, { compact: true, link: true });
+        showRange(report.range);
+        updateExport();
+    }
 
-        var exportLink = document.getElementById('anExport');
-        if (exportLink) {
-            var params = buildQuery();
-            params.set('table', state.tabs.anPages === 'pages' ? 'pages' : state.tabs.anPages);
-            exportLink.href = '/admin/analytics/export?' + params.toString();
-        }
+    /* The date fields show the period in view, ready to be changed. */
+    function showRange(range) {
+        var from = document.getElementById('anCustomFrom'), to = document.getElementById('anCustomTo');
+        if (from.contains(document.activeElement) || to.contains(document.activeElement)) { return; }
+        from.value = range.from.slice(0, 10);
+        to.value = shiftDay(range.to.slice(0, 10), -1);
+    }
+
+    /* The export holds the table open in the Pages card. */
+    function updateExport() {
+        var params = buildQuery();
+        params.set('table', state.tabs.anPages);
+        document.getElementById('anExport').href = '/admin/analytics/export?' + params.toString();
     }
 
     /* ------------------------------------------------------------------ */
@@ -672,6 +736,7 @@
             state.range = button.getAttribute('data-range');
             Array.prototype.forEach.call(rangeGroup.querySelectorAll('[data-range]'), function (item) {
                 item.classList.toggle('active', item === button);
+                item.setAttribute('aria-pressed', String(item === button));
             });
             loadReport();
         });
@@ -680,15 +745,17 @@
     var customApply = document.getElementById('anCustomApply');
     if (customApply) {
         customApply.addEventListener('click', function () {
-            var from = document.getElementById('anCustomFrom').value;
-            var to = document.getElementById('anCustomTo').value;
-            if (!from || !to) { return; }
+            var fromField = document.getElementById('anCustomFrom'), toField = document.getElementById('anCustomTo');
+            var from = fromField.value, to = toField.value;
+            if (!from || !to) { (from ? toField : fromField).focus(); return; }
+            if (from > to) { var swap = from; from = to; to = swap; }
             state.range = 'custom';
             state.from = from;
             state.to = to;
             if (rangeGroup) {
                 Array.prototype.forEach.call(rangeGroup.querySelectorAll('[data-range]'), function (item) {
                     item.classList.remove('active');
+                    item.setAttribute('aria-pressed', 'false');
                 });
             }
             loadReport();
@@ -711,31 +778,27 @@
         });
     }
 
-    // KPI card selects the charted metric.
-    document.addEventListener('click', function (event) {
-        var card = event.target.closest('#anKpis [data-metric]');
-        if (card) {
-            var metric = card.getAttribute('data-metric');
-            if (metric === 'visitors' || metric === 'views' || metric === 'sessions') {
-                state.metric = metric;
-                var title = document.getElementById('anChartTitle');
-                if (title) { title.textContent = i18n[metric] || metric; }
-                renderKpis();
-                renderMainChart();
-            }
+    root.addEventListener('click', function (event) {
+        var metric = event.target.closest('button[data-metric]');
+        if (metric) {
+            state.metric = metric.getAttribute('data-metric');
+            document.getElementById('anChartTitle').textContent = i18n[state.metric];
+            renderKpis();
+            renderMainChart();
             return;
         }
 
-        var tab = event.target.closest('.an-tab');
+        var tab = event.target.closest('.admin-an-tab');
         if (tab) {
             var group = tab.parentElement;
             var targetId = group.getAttribute('data-target');
-            Array.prototype.forEach.call(group.querySelectorAll('.an-tab'), function (item) {
+            Array.prototype.forEach.call(group.querySelectorAll('.admin-an-tab'), function (item) {
                 item.classList.toggle('active', item === tab);
+                item.setAttribute('aria-pressed', String(item === tab));
             });
             state.tabs[targetId] = tab.getAttribute('data-key');
-            var breakdowns = (state.report && state.report.breakdowns) || {};
-            renderBarList(targetId, state.tabs[targetId], breakdowns[state.tabs[targetId]]);
+            if (state.report) { renderTab(targetId); }
+            updateExport();
             return;
         }
 
@@ -747,21 +810,29 @@
             return;
         }
 
-        var bar = event.target.closest('.an-bar.is-clickable');
-        if (bar) {
-            state.filter[bar.getAttribute('data-filter-key')] = bar.getAttribute('data-filter-value');
+        // The whole table row works, its name button is there for the keyboard.
+        var row = event.target.closest('tr');
+        var pick = row && row.querySelector('[data-filter-key]');
+        if (pick) {
+            state.filter[pick.getAttribute('data-filter-key')] = pick.getAttribute('data-filter-value');
             loadReport();
         }
     });
 
-    window.addEventListener('resize', function () {
-        clearTimeout(window.__anResize);
-        window.__anResize = setTimeout(renderMainChart, 200);
-    });
+    // The width also changes when the sidebar is hidden, without a window resize.
+    var chartBox = document.getElementById('anMainChart'), drawnWidth = chartBox.clientWidth, redraw;
+    new ResizeObserver(function () {
+        if (chartBox.clientWidth === drawnWidth) { return; }
+        drawnWidth = chartBox.clientWidth;
+        clearTimeout(redraw);
+        redraw = setTimeout(renderMainChart, 100);
+    }).observe(chartBox);
 
     loadReport();
     loadRealtime();
-    setInterval(loadRealtime, 15000);
+    setInterval(function () {
+        if (!document.hidden) { loadRealtime(); }
+    }, 15000);
     setInterval(function () {
         if (!document.hidden) { loadReport(); }
     }, 300000);

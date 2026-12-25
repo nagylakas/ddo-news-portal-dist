@@ -1,63 +1,53 @@
 {{define "admin/categories"}}
-{{template "admin-header" .}}
-<div class="container-fluid px-4">
-    {{template "admin-page-header" dict "Title" (t .Lang "cat.manage_title") "Icon" "folder2-open" "Actions" (list (dict "URL" "/admin/categories/create" "Label" (t .Lang "cat.create_btn") "Icon" "plus-lg"))}}
+{{template "admin-header" (adminPage . "categories")}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.categories") "Actions" (list (dict "URL" "/admin/categories/create" "Label" (t .Lang "cat.create_btn") "Icon" "plus-lg" "Primary" true))}}
 
     {{template "admin-flash" .}}
 
     {{if .Categories}}
-    <div class="card border-0 shadow-sm">
+    <div class="card">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+                <thead>
                     <tr>
                         <th>{{t .Lang "cat.col_name"}}</th>
                         <th>{{t .Lang "cat.col_slug"}}</th>
                         <th>{{t .Lang "cat.col_desc"}}</th>
                         <th>{{t .Lang "cat.col_icon"}}</th>
-                        <th class="text-center">{{t .Lang "cat.col_order"}}</th>
-                        <th class="text-center">{{t .Lang "cat.col_articles"}}</th>
-                        <th class="text-center">{{t .Lang "cat.col_created"}}</th>
-                        <th class="text-end">{{t .Lang "cat.col_actions"}}</th>
+                        <th class="text-end">{{t .Lang "cat.col_order"}}</th>
+                        <th class="text-end">{{t .Lang "cat.col_articles"}}</th>
+                        <th>{{t .Lang "cat.col_created"}}</th>
+                        <th><span class="visually-hidden">{{t .Lang "cat.col_actions"}}</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     {{range .Categories}}
                     <tr>
-                        <td class="fw-semibold">{{if .Color}}<span class="d-inline-block rounded-circle border me-2 align-middle" style="width:.8rem;height:.8rem;background:{{.Color}}" title="{{.Color}}"></span>{{end}}{{.Name}}</td>
+                        <td>{{if .Color}}<span class="admin-swatch" style="background:{{.Color}}" title="{{.Color}}"></span>{{end}}<a class="admin-row-title" href="/admin/categories/edit/{{.ID.Hex}}">{{.Name}}</a></td>
                         <td><code class="text-muted">{{.Slug}}</code></td>
-                        <td class="text-muted small">{{truncate .Description 50}}</td>
+                        <td class="text-muted">{{truncate .Description 50}}</td>
                         <td>
                             {{if .Icon}}
-                            <span class="text-muted small"><i class="bi bi-{{.Icon}} me-1"></i>{{.Icon}}</span>
+                            <i class="bi bi-{{.Icon}} fs-5 text-muted" title="{{.Icon}}"></i>
                             {{else}}
                             <span class="text-muted">—</span>
                             {{end}}
                         </td>
-                        <td class="text-center text-muted small">{{.DisplayOrder}}</td>
-                        <td class="text-center text-muted small">
-                            <a href="/admin/articles?category={{pathEscape .Name}}" class="text-decoration-none">{{.ArticleCount}}</a>
+                        <td class="text-end">{{.DisplayOrder}}</td>
+                        <td class="text-end">
+                            <a href="/admin/articles?category={{.Name}}">{{.ArticleCount}}</a>
                         </td>
-                        <td class="text-center text-muted small text-nowrap">{{adminDate .CreatedAt}}</td>
-                        <td class="text-end text-nowrap">
-                            <a href="/admin/categories/edit/{{.ID.Hex}}" class="btn btn-sm btn-outline-secondary" title="{{t $.Lang "common.edit"}}">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            {{if .Deletable}}
-                            <form action="/admin/categories/delete/{{.ID.Hex}}" method="POST" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                        onclick="return confirm(this.dataset.confirm)"
-                                        data-confirm="{{t $.Lang "cat.confirm_delete"}}"
-                                        title="{{t $.Lang "common.delete"}}">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-                            {{else}}
-                            <button type="button" class="btn btn-sm btn-outline-danger disabled" disabled
-                                    title="{{t $.Lang "cat.cannot_delete_has_articles"}}">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                            {{end}}
+                        <td class="text-muted text-nowrap">{{adminDate .CreatedAt}}</td>
+                        <td>
+                            <div class="admin-row-actions">
+                                <a href="/admin/categories/edit/{{.ID.Hex}}" class="btn btn-sm btn-outline-secondary" title="{{t $.Lang "common.edit"}}" aria-label="{{t $.Lang "common.edit"}}: {{.Name}}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                {{if .Deletable}}
+                                <form action="/admin/categories/delete/{{.ID.Hex}}" method="POST" data-confirm="{{t $.Lang "cat.confirm_delete"}}"><button type="submit" class="btn btn-sm btn-outline-danger" title="{{t $.Lang "common.delete"}}" aria-label="{{t $.Lang "common.delete"}}: {{.Name}}"><i class="bi bi-trash" aria-hidden="true"></i></button></form>
+                                {{else}}
+                                <span title="{{t $.Lang "cat.cannot_delete_has_articles"}}"><button type="button" class="btn btn-sm btn-outline-danger" disabled aria-label="{{t $.Lang "cat.cannot_delete_has_articles"}}"><i class="bi bi-trash" aria-hidden="true"></i></button></span>
+                                {{end}}
+                            </div>
                         </td>
                     </tr>
                     {{end}}
@@ -66,14 +56,7 @@
         </div>
     </div>
     {{else}}
-    <div class="text-center py-5">
-        <i class="bi bi-folder2-open text-muted" style="font-size:4rem;"></i>
-        <h5 class="mt-3 text-muted">{{t .Lang "cat.no_cats"}}</h5>
-        <p class="text-muted">{{t .Lang "cat.no_cats_sub"}}</p>
-        <a href="/admin/categories/create" class="btn btn-primary mt-2">
-            <i class="bi bi-plus-lg me-1"></i>{{t .Lang "cat.create_first"}}
-        </a>
-    </div>
+    {{template "admin-empty" dict "Icon" "folder2-open" "Title" (t .Lang "cat.no_cats") "Text" (t .Lang "cat.no_cats_sub") "URL" "/admin/categories/create" "Label" (t .Lang "cat.create_first")}}
     {{end}}
 </div>
 {{template "admin-footer" .}}

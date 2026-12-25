@@ -1,143 +1,138 @@
 {{define "admin/webshop_category_create"}}
-{{template "admin-header" .}}
-<div class="container">
+{{template "admin-header" (adminPage . "webshop-categories" (t .Lang "ws.cat_new"))}}
+<div class="admin-page admin-page--narrow">
+    {{template "admin-page-header" dict "Title" (t .Lang "ws.cat_new")}}
     {{template "admin-flash" .}}
-    <div class="row justify-content-center">
-        <div class="col-lg-9">
-            {{template "admin-page-header" dict "Title" (t .Lang "ws.cat_create_title") "Icon" "folder-plus" "Actions" (list (dict "URL" "/admin/webshop/categories" "Label" (t .Lang "common.back") "Icon" "arrow-left" "Class" "btn-outline-secondary btn-sm"))}}
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <form method="POST" action="/admin/webshop/categories/create">
-                        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-                        {{template "webshop-category-form" .}}
-                        <div class="d-flex justify-content-end gap-2 mt-4">
-                            <a href="/admin/webshop/categories" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
-                            <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg me-1"></i>{{t .Lang "common.create"}}</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    <form method="POST" action="/admin/webshop/categories/create" data-unsaved-guard{{if .ErrorMessage}} data-unsaved="true"{{end}}>
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        {{template "webshop-category-form" .}}
+        <div class="admin-form-actions">
+            <button class="btn btn-primary" type="submit">{{t .Lang "ws.cat_create"}}</button>
+            <a href="/admin/webshop/categories" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
         </div>
-    </div>
+    </form>
 </div>
 {{template "admin-footer" .}}
 {{end}}
 
 {{define "webshop-category-form"}}
-<div class="row g-3">
-    <div class="col-md-6">
-        <label class="form-label fw-semibold" for="name_hu">{{t .Lang "ws.cat_name_hu"}} <span class="text-danger">*</span></label>
-        <input class="form-control" id="name_hu" name="name_hu" required value="{{if .Category}}{{.Category.NameHU}}{{end}}" {{if .Category.IsSyncManaged "name_hu"}}disabled{{end}}>
-    </div>
-    <div class="col-md-6">
-        <label class="form-label fw-semibold" for="name_en">{{t .Lang "ws.cat_name_en"}}</label>
-        <input class="form-control" id="name_en" name="name_en" value="{{if .Category}}{{.Category.NameEN}}{{end}}" {{if .Category.IsSyncManaged "name_en"}}disabled{{end}}>
-    </div>
-    <div class="col-md-8">
-        <label class="form-label fw-semibold" for="description">{{t .Lang "common.description"}}</label>
-        <textarea class="form-control" id="description" name="description" rows="2" {{if .Category.IsSyncManaged "description"}}disabled{{end}}>{{if .Category}}{{.Category.Description}}{{end}}</textarea>
-    </div>
-    <div class="col-md-2">
-        <label class="form-label fw-semibold" for="icon">{{t .Lang "cat.field_icon"}}</label>
-        <input class="form-control" id="icon" name="icon" value="{{if .Category}}{{.Category.Icon}}{{end}}" placeholder="cpu" {{if .Category.IsSyncManaged "icon"}}disabled{{end}}>
-    </div>
-    <div class="col-md-2">
-        <label class="form-label fw-semibold" for="display_order">{{t .Lang "cat.field_order"}}</label>
-        <input class="form-control" id="display_order" name="display_order" type="number" value="{{if .Category}}{{.Category.DisplayOrder}}{{else}}0{{end}}" {{if .Category.IsSyncManaged "display_order"}}disabled{{end}}>
-    </div>
-    <div class="col-md-6">
-        <label class="form-label fw-semibold" for="image_url">Kategóriakép URL</label>
-        <input class="form-control" id="image_url" name="image_url" type="url" value="{{if .Category}}{{.Category.ImageURL}}{{end}}" placeholder="https://..." {{if .Category.IsSyncManaged "image_url"}}disabled{{end}}>
-    </div>
-    <div class="col-md-6">
-        <label class="form-label fw-semibold" for="placeholder">Placeholder / tartalék kép</label>
-        <input class="form-control" id="placeholder" name="placeholder" value="{{if .Category}}{{.Category.Placeholder}}{{end}}" {{if .Category.IsSyncManaged "placeholder"}}disabled{{end}}>
-    </div>
-    <div class="col-12">
-        <label class="form-label fw-semibold" for="spec_schema_raw">{{t .Lang "ws.cat_spec_schema"}}</label>
-        <textarea class="form-control font-monospace" id="spec_schema_raw" name="spec_schema_raw" rows="8" placeholder="clock|Clock speed|number|false||0|10000|1&#10;color|Color|select|false|Black,White,Silver" {{if .Category.IsSyncManaged "spec_schema"}}disabled{{end}}>{{if .Category}}{{.Category.SpecSchemaRaw}}{{end}}</textarea>
-        <div class="form-text">{{t .Lang "ws.cat_spec_hint"}}</div>
-    </div>
-    <div class="col-12">
-        <div class="border rounded p-3 bg-light {{if .Category.IsSyncManaged "spec_schema"}}opacity-50 pe-none{{end}}">
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-                <div>
-                    <div class="fw-semibold">{{t .Lang "ws.cat_spec_builder_title"}}</div>
-                    <div class="small text-muted">{{t .Lang "ws.cat_spec_builder_hint"}}</div>
-                </div>
-                <button class="btn btn-outline-secondary btn-sm" type="button" id="specBuilderClear">
-                    <i class="bi bi-x-lg me-1"></i>{{t .Lang "ws.cat_spec_clear"}}
-                </button>
+<section class="card mb-4">
+    <div class="card-header"><h2>{{t .Lang "ws.basics"}}</h2></div>
+    <div class="card-body">
+        <div class="row g-3">
+            {{/* The required name must be sent even when it is synchronised, so it is readonly and not disabled; the server keeps the stored value. */}}
+            <div class="col-md-6">
+                <label class="form-label" for="name_hu">{{t .Lang "ws.cat_name_hu"}} <span class="text-danger">*</span></label>
+                <input class="form-control" id="name_hu" name="name_hu" required maxlength="120" value="{{if .Category}}{{.Category.NameHU}}{{end}}" {{if .Category.IsSyncManaged "name_hu"}}readonly{{end}}>
             </div>
-            <div class="row g-2">
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold" for="spec_builder_key">{{t .Lang "ws.cat_spec_key"}}</label>
-                    <input class="form-control form-control-sm" id="spec_builder_key" placeholder="socket">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold" for="spec_builder_label">{{t .Lang "ws.cat_spec_label"}}</label>
-                    <input class="form-control form-control-sm" id="spec_builder_label" placeholder="Foglalat">
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold" for="spec_builder_type">{{t .Lang "ws.cat_spec_type"}}</label>
-                    <select class="form-select form-select-sm" id="spec_builder_type">
-                        <option value="text">text</option>
-                        <option value="number">number</option>
-                        <option value="select">select</option>
-                        <option value="multiselect">multiselect</option>
-                        <option value="boolean">boolean</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold" for="spec_builder_required">{{t .Lang "ws.cat_spec_required"}}</label>
-                    <select class="form-select form-select-sm" id="spec_builder_required">
-                        <option value="false">false</option>
-                        <option value="true">true</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold" for="spec_builder_step">{{t .Lang "ws.cat_spec_step"}}</label>
-                    <input class="form-control form-control-sm" id="spec_builder_step" placeholder="1">
-                </div>
-                <div class="col-12">
-                    <label class="form-label small fw-semibold" for="spec_builder_options">{{t .Lang "ws.cat_spec_options"}}</label>
-                    <textarea class="form-control form-control-sm" id="spec_builder_options" rows="4" placeholder="Intel 1851&#10;Intel 4677&#10;AMD AM5"></textarea>
-                    <div class="form-text">{{t .Lang "ws.cat_spec_options_hint"}}</div>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold" for="spec_builder_min">{{t .Lang "ws.cat_spec_min"}}</label>
-                    <input class="form-control form-control-sm" id="spec_builder_min">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold" for="spec_builder_max">{{t .Lang "ws.cat_spec_max"}}</label>
-                    <input class="form-control form-control-sm" id="spec_builder_max">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-semibold" for="spec_builder_unit">Mértékegység</label>
-                    <input class="form-control form-control-sm" id="spec_builder_unit" placeholder="GB">
-                </div>
-                <div class="col-md-6 d-flex align-items-end justify-content-end gap-2">
-                    <button class="btn btn-outline-primary btn-sm" type="button" id="specBuilderPreview">
-                        <i class="bi bi-eye me-1"></i>{{t .Lang "ws.cat_spec_preview"}}
-                    </button>
-                    <button class="btn btn-primary btn-sm" type="button" id="specBuilderInsert">
-                        <i class="bi bi-plus-lg me-1"></i>{{t .Lang "ws.cat_spec_insert"}}
-                    </button>
-                </div>
-                <div class="col-12">
-                    <label class="form-label small fw-semibold" for="spec_builder_line">{{t .Lang "ws.cat_spec_line"}}</label>
-                    <input class="form-control form-control-sm font-monospace" id="spec_builder_line" readonly>
+            <div class="col-md-6">
+                <label class="form-label" for="name_en">{{t .Lang "ws.cat_name_en"}}</label>
+                <input class="form-control" id="name_en" name="name_en" maxlength="120" value="{{if .Category}}{{.Category.NameEN}}{{end}}" {{if .Category.IsSyncManaged "name_en"}}disabled{{end}}>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="description">{{t .Lang "common.description"}}</label>
+                <textarea class="form-control" id="description" name="description" rows="3" maxlength="1000" {{if .Category.IsSyncManaged "description"}}disabled{{end}}>{{if .Category}}{{.Category.Description}}{{end}}</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="image_url">{{t .Lang "ws.cat_image"}}</label>
+                <input class="form-control" id="image_url" name="image_url" type="url" value="{{if .Category}}{{.Category.ImageURL}}{{end}}" placeholder="https://..." {{if .Category.IsSyncManaged "image_url"}}disabled{{end}}>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="placeholder">{{t .Lang "ws.cat_fallback"}}</label>
+                <input class="form-control" id="placeholder" name="placeholder" value="{{if .Category}}{{.Category.Placeholder}}{{end}}" {{if .Category.IsSyncManaged "placeholder"}}disabled{{end}}>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="icon">{{t .Lang "cat.field_icon"}}</label>
+                <input class="form-control" id="icon" name="icon" maxlength="100" value="{{if .Category}}{{.Category.Icon}}{{end}}" placeholder="cpu" {{if .Category.IsSyncManaged "icon"}}disabled{{end}}>
+                <div class="form-text">{{t .Lang "cat.icon_hint"}}</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="display_order">{{t .Lang "cat.field_order"}}</label>
+                <input class="form-control" id="display_order" name="display_order" type="number" value="{{if .Category}}{{.Category.DisplayOrder}}{{else}}0{{end}}" {{if .Category.IsSyncManaged "display_order"}}disabled{{end}}>
+                <div class="form-text">{{t .Lang "ws.order_hint"}}</div>
+            </div>
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="active" name="active" {{if .Category}}{{if .Category.Active}}checked{{end}}{{else}}checked{{end}} {{if .Category.IsSyncManaged "active"}}disabled{{end}}>
+                    <label class="form-check-label" for="active">{{t .Lang "common.active"}}</label>
                 </div>
             </div>
         </div>
     </div>
-    <div class="col-12">
-        <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="active" name="active" {{if .Category}}{{if .Category.Active}}checked{{end}}{{else}}checked{{end}} {{if .Category.IsSyncManaged "active"}}disabled{{end}}>
-            <label class="form-check-label fw-semibold" for="active">{{t .Lang "common.active"}}</label>
-        </div>
+</section>
+
+<section class="card">
+    <div class="card-header"><h2>{{t .Lang "ws.cat_spec_schema"}}</h2></div>
+    <div class="card-body">
+        <p class="text-muted">{{t .Lang "ws.cat_spec_intro"}}</p>
+        <label class="form-label" for="spec_schema_raw">{{t .Lang "ws.cat_spec_list"}}</label>
+        <textarea class="form-control font-monospace" id="spec_schema_raw" name="spec_schema_raw" rows="6" placeholder="clock|Clock speed|number|false||0|10000|1|MHz&#10;color|Color|select|false|Black,White,Silver" {{if .Category.IsSyncManaged "spec_schema"}}disabled{{end}}>{{or .SpecSchemaRaw .Category.SpecSchemaRaw}}</textarea>
+        <div class="form-text">{{t .Lang "ws.cat_spec_format"}}</div>
+
+        {{/* These inputs have no name: they only build the next line of the list above. */}}
+        <fieldset class="admin-subform" {{if .Category.IsSyncManaged "spec_schema"}}disabled{{end}}>
+            <legend>{{t .Lang "ws.cat_spec_add"}}</legend>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="spec_builder_label">{{t .Lang "ws.cat_spec_label"}} <span class="text-danger">*</span></label>
+                    <input class="form-control" id="spec_builder_label" placeholder="{{t .Lang "ws.cat_spec_label_example"}}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="spec_builder_key">{{t .Lang "ws.cat_spec_key"}} <span class="text-danger">*</span></label>
+                    <input class="form-control" id="spec_builder_key" placeholder="socket">
+                    <div class="form-text">{{t .Lang "ws.cat_spec_key_hint"}}</div>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <label class="form-label" for="spec_builder_type">{{t .Lang "ws.cat_spec_type"}}</label>
+                    <select class="form-select" id="spec_builder_type">
+                        <option value="text">{{t .Lang "ws.spec_type_text"}}</option>
+                        <option value="number">{{t .Lang "ws.spec_type_number"}}</option>
+                        <option value="select">{{t .Lang "ws.spec_type_select"}}</option>
+                        <option value="multiselect">{{t .Lang "ws.spec_type_multiselect"}}</option>
+                        <option value="boolean">{{t .Lang "ws.spec_type_boolean"}}</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <label class="form-label" for="spec_builder_required">{{t .Lang "ws.cat_spec_required"}}</label>
+                    <select class="form-select" id="spec_builder_required">
+                        <option value="false">{{t .Lang "ws.no"}}</option>
+                        <option value="true">{{t .Lang "ws.yes"}}</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-4">
+                    <label class="form-label" for="spec_builder_unit">{{t .Lang "ws.cat_spec_unit"}}</label>
+                    <input class="form-control" id="spec_builder_unit" placeholder="GB">
+                </div>
+                <div class="col-12" data-spec-for="select multiselect">
+                    <label class="form-label" for="spec_builder_options">{{t .Lang "ws.cat_spec_options"}}</label>
+                    <textarea class="form-control" id="spec_builder_options" rows="4" placeholder="Intel 1851&#10;Intel 4677&#10;AMD AM5"></textarea>
+                    <div class="form-text">{{t .Lang "ws.cat_spec_options_text"}}</div>
+                </div>
+                <div class="col-sm-4" data-spec-for="number">
+                    <label class="form-label" for="spec_builder_min">{{t .Lang "ws.cat_spec_min"}}</label>
+                    <input class="form-control" id="spec_builder_min">
+                </div>
+                <div class="col-sm-4" data-spec-for="number">
+                    <label class="form-label" for="spec_builder_max">{{t .Lang "ws.cat_spec_max"}}</label>
+                    <input class="form-control" id="spec_builder_max">
+                </div>
+                <div class="col-sm-4" data-spec-for="number">
+                    <label class="form-label" for="spec_builder_step">{{t .Lang "ws.cat_spec_step"}}</label>
+                    <input class="form-control" id="spec_builder_step" placeholder="1">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="spec_builder_line">{{t .Lang "ws.cat_spec_line"}}</label>
+                    <input class="form-control font-monospace" id="spec_builder_line" readonly>
+                </div>
+                <div class="col-12 d-flex flex-wrap align-items-center gap-2">
+                    <button class="btn btn-outline-primary" type="button" id="specBuilderInsert"><i class="bi bi-plus-lg" aria-hidden="true"></i>{{t .Lang "ws.cat_spec_add_button"}}</button>
+                    <button class="btn btn-outline-secondary" type="button" id="specBuilderClear">{{t .Lang "ws.cat_spec_reset"}}</button>
+                    <span id="specBuilderStatus" class="small" role="status" data-missing="{{t .Lang "ws.cat_spec_missing"}}" data-added="{{t .Lang "ws.cat_spec_added"}}"></span>
+                </div>
+            </div>
+        </fieldset>
     </div>
-</div>
+</section>
 <script>
     (function () {
         var target = document.getElementById('spec_schema_raw');
@@ -151,9 +146,9 @@
         var step = document.getElementById('spec_builder_step');
         var unit = document.getElementById('spec_builder_unit');
         var line = document.getElementById('spec_builder_line');
-        var preview = document.getElementById('specBuilderPreview');
         var insert = document.getElementById('specBuilderInsert');
         var clear = document.getElementById('specBuilderClear');
+        var status = document.getElementById('specBuilderStatus');
         if (!target || !key || !label || !type || !required || !options || !min || !max || !step || !unit || !line) return;
 
         function cleanPart(value) {
@@ -164,41 +159,67 @@
                 return cleanPart(item);
             }).filter(Boolean).join(',');
         }
+        // Only the settings that belong to the chosen type are shown and written.
+        function showForType() {
+            document.querySelectorAll('[data-spec-for]').forEach(function (field) {
+                field.hidden = field.getAttribute('data-spec-for').split(' ').indexOf(type.value) === -1;
+            });
+        }
+        function used(input) { return input.closest('[data-spec-for]').hidden ? '' : input.value; }
         function buildLine() {
+            showForType();
             var parts = [
                 cleanPart(key.value),
                 cleanPart(label.value),
                 cleanPart(type.value || 'text'),
                 cleanPart(required.value || 'false'),
-                optionCSV(options.value),
-                cleanPart(min.value),
-                cleanPart(max.value),
-                cleanPart(step.value),
+                optionCSV(used(options)),
+                cleanPart(used(min)),
+                cleanPart(used(max)),
+                cleanPart(used(step)),
                 cleanPart(unit.value)
             ];
-            line.value = parts.join('|');
+            line.value = cleanPart(key.value) || cleanPart(label.value) ? parts.join('|') : '';
             return line.value;
+        }
+        function report(name, bad) {
+            status.textContent = name ? status.getAttribute('data-' + name) : '';
+            status.className = 'small ' + (bad ? 'text-danger' : 'text-success');
         }
         function insertLine() {
             var built = buildLine();
-            if (!cleanPart(key.value) || !cleanPart(label.value)) {
-                key.reportValidity && key.reportValidity();
+            var missing = [label, key].filter(function (input) {
+                var empty = !cleanPart(input.value);
+                input.classList.toggle('is-invalid', empty);
+                return empty;
+            });
+            if (missing.length) {
+                report('missing', true);
+                missing[0].focus();
                 return;
             }
             var current = target.value.trim();
             target.value = current ? current + '\n' + built : built;
-            target.focus();
+            clearBuilder();
+            report('added', false);
+            label.focus();
         }
         function clearBuilder() {
             [key, label, options, min, max, step, unit, line].forEach(function (el) { el.value = ''; });
+            [key, label].forEach(function (el) { el.classList.remove('is-invalid'); });
             type.value = 'text';
             required.value = 'false';
+            report('');
+            buildLine();
         }
         [key, label, type, required, options, min, max, step, unit].forEach(function (el) {
-            el.addEventListener('input', buildLine);
+            el.addEventListener('input', function () { el.classList.remove('is-invalid'); report(''); buildLine(); });
             el.addEventListener('change', buildLine);
+            // Enter adds the field; it must not save the category half finished.
+            if (el.tagName === 'INPUT') el.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') { event.preventDefault(); insertLine(); }
+            });
         });
-        if (preview) preview.addEventListener('click', buildLine);
         if (insert) insert.addEventListener('click', insertLine);
         if (clear) clear.addEventListener('click', clearBuilder);
         buildLine();

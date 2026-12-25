@@ -1,0 +1,81 @@
+{{define "webshop_withdrawal"}}
+{{template "header" .}}
+{{$form := .Withdrawal}}{{$order := $form.Order}}
+{{$title := "Elállás a szerződéstől"}}{{if and $form.Done (eq $form.Done.Kind "cancel")}}{{$title = "Rendelés lemondása"}}{{end}}
+{{template "module/hero" dict "Title" $title "Description" (print "Rendelés #" $order.ID.Hex) "Crumb" "WEBSHOP"}}
+<section class="module-page container-fluid px-4 px-lg-5 py-4">
+    <div class="row g-4">
+        {{template "webshop/sidebar" .}}
+        <main class="col-lg-9 col-xl-10">
+            {{if .ErrorMessage}}<div class="alert alert-danger" role="alert">{{.ErrorMessage}}</div>{{end}}
+            {{if $form.Done}}{{template "webshop/withdrawal-receipt" .}}
+            {{else if and $form.Offer.CanWithdraw $form.Lines}}
+            <p>Itt indoklás nélkül elállhatsz a vásárlástól{{if $form.Offer.Until.IsZero}}, akkor is, ha a terméket még nem kaptad meg{{else}} <strong>{{formatDate $form.Offer.Until}}</strong> végéig{{end}}.{{if .Legal}} A részleteket az <a href="/webshop/terms{{if $order.TermsVersion}}/{{$order.TermsVersion}}{{end}}#elallas">elállási tájékoztatóban</a> találod.{{end}}</p>
+            <form method="POST" action="/webshop/orders/{{$order.ID.Hex}}/withdraw" class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                    <h3 class="h6">Mely termékekre vonatkozik?</h3>
+                    <ul class="list-unstyled border-top mb-3">
+                        {{range $form.Lines}}
+                        <li class="d-flex align-items-center justify-content-between gap-3 border-bottom py-2">
+                            <label for="qty_{{.Index}}">{{.Item.ProductName}}<span class="d-block small text-muted">{{fmtMoney .Item.UnitGrossPriceCents $order.Currency}} / db</span></label>
+                            <div class="input-group input-group-sm flex-shrink-0" style="width:8rem;">
+                                <input type="number" class="form-control" id="qty_{{.Index}}" name="qty_{{.Index}}" min="0" max="{{.Remaining}}" step="1" value="{{.Quantity}}">
+                                <span class="input-group-text">/ {{.Remaining}} db</span>
+                            </div>
+                        </li>
+                        {{end}}
+                    </ul>
+                    {{range $order.Items}}{{if .NoWithdrawalReason}}<p class="small text-muted mb-1">{{.ProductName}}: ennél a terméknél nincs elállási jog. {{.NoWithdrawalReason}}</p>{{end}}{{end}}
+                    <div class="row g-3 mt-0">
+                        <div class="col-md-6">
+                            <label class="form-label" for="withdraw_name">Neved</label>
+                            <input type="text" class="form-control" id="withdraw_name" name="name" value="{{$form.Name}}" maxlength="100" autocomplete="name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="withdraw_email">E-mail címed</label>
+                            <input type="email" class="form-control" id="withdraw_email" name="email" value="{{$form.Email}}" maxlength="254" autocomplete="email" required>
+                            {{if $form.Mails}}<div class="form-text">Ide küldjük az átvételi elismervényt.</div>{{end}}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="withdraw_note">Megjegyzés (nem kötelező)</label>
+                            <textarea class="form-control" id="withdraw_note" name="note" rows="2" maxlength="1000">{{$form.Note}}</textarea>
+                        </div>
+                        <div class="col-12 d-flex flex-wrap gap-3 align-items-center">
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Elállás megerősítése</button>
+                            <a href="/webshop/orders">Mégsem</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            {{else}}
+            <div class="alert alert-info">Ennél a rendelésnél most nem lehet online elállni.{{if not $form.Offer.Until.IsZero}} Az elállási idő vége: {{formatDate $form.Offer.Until}}.{{end}}{{if .Legal}} Kérdés esetén az <a class="text-reset fw-semibold" href="/webshop/terms">eladó elérhetőségein</a> segítünk.{{end}}</div>
+            <a href="/webshop/orders">Vissza a rendeléseimhez</a>
+            {{end}}
+        </main>
+    </div>
+</section>
+{{template "footer" .}}
+{{end}}
+
+{{define "webshop/withdrawal-receipt"}}
+{{$form := .Withdrawal}}{{$order := $form.Order}}{{$done := $form.Done}}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h4">{{if eq $done.Kind "cancel"}}Lemondtad a rendelést{{else}}Átvételi elismervény az elállásodról{{end}}</h2>
+        <dl class="row mb-2">
+            <dt class="col-sm-4 col-xl-3">Rendelésszám</dt><dd class="col-sm-8 col-xl-9 text-break">#{{$order.ID.Hex}}</dd>
+            <dt class="col-sm-4 col-xl-3">Beérkezett</dt><dd class="col-sm-8 col-xl-9">{{formatDateTime $form.DoneAt}}</dd>
+            <dt class="col-sm-4 col-xl-3">Név</dt><dd class="col-sm-8 col-xl-9 text-break">{{$done.Name}}</dd>
+            <dt class="col-sm-4 col-xl-3">Érintett termékek</dt><dd class="col-sm-8 col-xl-9"><ul class="list-unstyled mb-0">{{range $done.Items}}<li>{{.ProductName}} &times; {{.Quantity}}</li>{{end}}</ul></dd>
+            {{with $done.Note}}<dt class="col-sm-4 col-xl-3">Megjegyzésed</dt><dd class="col-sm-8 col-xl-9 text-break">{{.}}</dd>{{end}}
+            <dt class="col-sm-4 col-xl-3">Állapot</dt><dd class="col-sm-8 col-xl-9">{{$done.StateLabel}}</dd>
+        </dl>
+        <h3 class="h6">Mi következik?</h3>
+        <ul>{{range $form.NextSteps}}<li>{{.}}</li>{{end}}</ul>
+        {{if and .Legal $form.MustSendBack}}<h3 class="h6">A visszaküldés címe</h3><p style="white-space:pre-line">{{.Legal.ReturnTo}}</p>{{end}}
+        <p class="small text-muted">{{if $form.Mails}}Az elismervényt e-mailben is elküldjük ide: {{$done.Email}}. Ha nem érkezik meg, mentsd el vagy nyomtasd ki ezt az oldalt.{{else}}Kérlek, mentsd el vagy nyomtasd ki ezt az oldalt, mert e-mailt most nem tudunk küldeni.{{end}}</p>
+        <a class="btn btn-outline-primary d-print-none" href="/webshop/orders">Vissza a rendeléseimhez</a>
+    </div>
+</div>
+{{end}}

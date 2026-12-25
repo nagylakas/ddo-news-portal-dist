@@ -1,24 +1,26 @@
 {{define "admin/webshop_manufacturer_edit"}}
-{{template "admin-header" .}}
-<div class="container">
+{{template "admin-header" (adminPage . "webshop-manufacturers" (or .Manufacturer.Name (t .Lang "ws.man_edit_heading")))}}
+<div class="admin-page admin-page--narrow">
+    {{template "admin-page-header" dict "Title" (t .Lang "ws.man_edit_heading")}}
     {{template "admin-flash" .}}
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            {{template "admin-page-header" dict "Title" (t .Lang "ws.man_edit_title") "Icon" "building" "Actions" (list (dict "URL" "/admin/webshop/manufacturers" "Label" (t .Lang "common.back") "Icon" "arrow-left" "Class" "btn-outline-secondary btn-sm"))}}
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <form method="POST" action="/admin/webshop/manufacturers/edit/{{.Manufacturer.ID.Hex}}">
-                        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-                        {{template "webshop-manufacturer-form" .}}
-                        <div class="d-flex justify-content-end gap-2 mt-4">
-                            <a href="/admin/webshop/manufacturers" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
-                            <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>{{t .Lang "common.save"}}</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    <form method="POST" action="/admin/webshop/manufacturers/edit/{{.Manufacturer.ID.Hex}}">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        {{template "webshop-manufacturer-form" .}}
+        <div class="admin-form-actions">
+            <button class="btn btn-primary" type="submit">{{t .Lang "common.save_changes"}}</button>
+            <a href="/admin/webshop/manufacturers" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
         </div>
-    </div>
+    </form>
+    <section class="admin-danger">
+        <div>
+            <h2>{{t .Lang "ws.man_delete_title"}}</h2>
+            <p>{{t .Lang "ws.man_delete_rule"}}</p>
+        </div>
+        <form method="POST" action="/admin/webshop/manufacturers/delete/{{.Manufacturer.ID.Hex}}" data-confirm="{{t .Lang "ws.man_confirm_delete"}}">
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash" aria-hidden="true"></i>{{t .Lang "common.delete"}}</button>
+        </form>
+    </section>
 </div>
 {{template "admin-footer" .}}
 {{end}}

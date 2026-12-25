@@ -1,8 +1,83 @@
-{{define "admin-gallery-form"}}{{template "admin-header" .}}
-<div class="container" style="max-width:900px"><h1 class="h3 mb-4">{{.Title}}</h1>{{if .Error}}<div class="alert alert-danger">{{.Error}}</div>{{end}}
-<form method="post"><div class="mb-3"><label class="form-label">Cím</label><input required class="form-control" name="title" value="{{.Gallery.Title}}"></div>
-<div class="mb-3"><div class="d-flex justify-content-between align-items-center gap-2 mb-2"><div><label class="form-label mb-0">Képek sorrendben</label><div class="form-text">A bélyegképek sorrendje lesz a galéria sorrendje.</div></div><div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-primary" id="gallery-media-picker"><i class="bi bi-images me-1"></i>Kép hozzáadása</button><a href="/admin/media" target="_blank" class="btn btn-sm btn-outline-secondary">Feltöltés</a></div></div><div class="gallery-editor-list" id="gallery-selected" aria-live="polite">{{range .Gallery.Images}}<article class="gallery-editor-item" data-id="{{.ID}}"><input type="hidden" name="image_ids" value="{{.ID}}"><img src="{{.URL}}" alt="{{.AltText}}" loading="lazy"><span class="gallery-editor-title">{{if .Title}}{{.Title}}{{else}}{{.Filename}}{{end}}</span><div class="btn-group btn-group-sm"><button type="button" class="btn btn-outline-secondary" data-move="up" aria-label="Fel">↑</button><button type="button" class="btn btn-outline-secondary" data-move="down" aria-label="Le">↓</button><button type="button" class="btn btn-outline-danger" data-remove aria-label="Eltávolítás">×</button></div></article>{{end}}<p class="text-muted mb-0" id="gallery-empty">Még nincs kiválasztott kép.</p></div></div>
-<div class="d-flex gap-2"><button class="btn btn-primary">Mentés</button><a class="btn btn-outline-secondary" href="/admin/galleries">Mégse</a></div></form></div>
-<div class="modal fade" id="galleryMediaPickerModal" tabindex="-1"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Kép kiválasztása a médiatárból</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="search" class="form-control mb-3" id="gallery-media-search" placeholder="Keresés cím vagy fájlnév alapján"><div class="row g-2" id="gallery-media-grid"></div></div></div></div></div>
-<script>(()=>{const selected=document.getElementById('gallery-selected'),empty=document.getElementById('gallery-empty'),grid=document.getElementById('gallery-media-grid'),search=document.getElementById('gallery-media-search');let media=[];const blank=()=>empty.hidden=selected.querySelectorAll('.gallery-editor-item').length>0;const card=m=>{const a=document.createElement('article');a.className='gallery-editor-item';a.dataset.id=m.id;a.innerHTML='<input type="hidden" name="image_ids"><img loading="lazy"><span class="gallery-editor-title"></span><div class="btn-group btn-group-sm"><button type="button" class="btn btn-outline-secondary" data-move="up">↑</button><button type="button" class="btn btn-outline-secondary" data-move="down">↓</button><button type="button" class="btn btn-outline-danger" data-remove>×</button></div>';a.querySelector('input').value=m.id;a.querySelector('img').src=m.url;a.querySelector('img').alt=m.alt_text||m.title||'';a.querySelector('.gallery-editor-title').textContent=m.title||m.filename||'Kép';return a};const draw=()=>{const q=search.value.toLowerCase();grid.replaceChildren();media.filter(m=>!q||(m.title||'').toLowerCase().includes(q)||(m.filename||'').toLowerCase().includes(q)).forEach(m=>{const c=document.createElement('div'),b=document.createElement('button'),i=document.createElement('img'),s=document.createElement('span');c.className='col-6 col-sm-4 col-md-3 col-lg-2';b.type='button';b.className='card h-100 w-100 text-start gallery-media-choice';b.dataset.id=m.id;i.src=m.url;i.alt=m.alt_text||m.title||'';i.loading='lazy';s.className='card-body p-2 small text-truncate';s.textContent=m.title||m.filename||'Kép';b.append(i,s);c.append(b);grid.append(c)});if(!grid.childElementCount)grid.textContent='Nincs találat.'};document.getElementById('gallery-media-picker').onclick=()=>{new bootstrap.Modal(document.getElementById('galleryMediaPickerModal')).show();if(media.length)return;fetch('/admin/media/picker').then(r=>r.json()).then(d=>{media=(d.all||[]).filter(m=>/^image\//.test(m.mime_type||''));draw()}).catch(()=>grid.textContent='A médiatár nem tölthető be.')};search.oninput=draw;grid.onclick=e=>{const b=e.target.closest('[data-id]');if(!b||selected.querySelector('[data-id="'+b.dataset.id+'"]'))return;const m=media.find(x=>x.id===b.dataset.id);selected.insertBefore(card(m),empty);blank();bootstrap.Modal.getInstance(document.getElementById('galleryMediaPickerModal')).hide()};selected.onclick=e=>{const b=e.target.closest('button'),a=e.target.closest('.gallery-editor-item');if(!b||!a)return;if(b.dataset.remove!==undefined)a.remove();if(b.dataset.move==='up'&&a.previousElementSibling)selected.insertBefore(a,a.previousElementSibling);if(b.dataset.move==='down'&&a.nextElementSibling&&a.nextElementSibling!==empty)selected.insertBefore(a.nextElementSibling,a);blank()};blank()})();</script>
-{{template "admin-footer" .}}{{end}}
+{{define "admin-gallery-form"}}
+{{$new := .Gallery.ID.IsZero}}
+{{template "admin-header" (adminPage . "galleries" (or .SavedTitle (and (not $new) .Gallery.Title) (t .Lang "nav.create_gallery")))}}
+<div class="admin-page admin-page--narrow">
+    {{template "admin-page-header" dict "Title" (or (and $new (t .Lang "nav.create_gallery")) (t .Lang "gallery.edit"))}}
+    {{template "admin-flash" dict "Lang" .Lang "ErrorMessage" .Error}}
+
+    <form method="post" data-unsaved-guard{{if .Unsaved}} data-unsaved="true"{{end}}>
+        <div class="card"><div class="card-body">
+            <div class="mb-4">
+                <label class="form-label" for="gallery_title">{{t .Lang "gallery.col_title"}} <span class="text-danger" aria-hidden="true">*</span></label>
+                <input class="form-control" id="gallery_title" name="title" value="{{.Gallery.Title}}" required>
+            </div>
+            <div role="group" aria-labelledby="gallery-images-label">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+                    <div>
+                        <div class="form-label mb-0" id="gallery-images-label">{{t .Lang "gallery.col_images"}}</div>
+                        <div class="form-text mt-0">{{t .Lang "gallery.order_hint"}}</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="gallery-media-picker"><i class="bi bi-plus-lg" aria-hidden="true"></i>{{t .Lang "gallery.add_images"}}</button>
+                        <a href="/admin/media" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>{{t .Lang "nav.create_media"}}</a>
+                    </div>
+                </div>
+                <div class="gallery-editor-list" id="gallery-selected" aria-live="polite">
+                    {{range .Gallery.Images}}{{template "admin-gallery-item" dict "Lang" $.Lang "ID" .ID.Hex "URL" .URL "Alt" .AltText "Name" (or .Title .Filename)}}
+                    {{end}}
+                    <p class="text-muted mb-0" id="gallery-empty">{{t .Lang "gallery.no_images"}}</p>
+                </div>
+            </div>
+        </div></div>
+        <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary">{{if $new}}{{t .Lang "gallery.create"}}{{else}}{{t .Lang "common.save_changes"}}{{end}}</button>
+            <a class="btn btn-outline-secondary" href="/admin/galleries">{{t .Lang "common.cancel"}}</a>
+        </div>
+    </form>
+
+    {{if not $new}}
+    <section class="admin-danger">
+        <div>
+            <h2>{{t .Lang "gallery.delete_title"}}</h2>
+            <p>{{if .Gallery.Deletable}}{{t .Lang "gallery.delete_text"}}{{else}}{{t .Lang "gallery.in_use"}}{{end}}</p>
+        </div>
+        {{if .Gallery.Deletable}}
+        <form method="post" action="/admin/galleries/delete/{{.Gallery.ID.Hex}}" data-confirm="{{t .Lang "gallery.confirm_delete"}}"><button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>{{t .Lang "common.delete"}}</button></form>
+        {{else}}
+        <button type="button" class="btn btn-outline-danger" disabled><i class="bi bi-trash" aria-hidden="true"></i>{{t .Lang "common.delete"}}</button>
+        {{end}}
+    </section>
+    {{end}}
+</div>
+
+<template id="gallery-item-template">{{template "admin-gallery-item" dict "Lang" .Lang}}</template>
+<div class="modal fade" id="galleryMediaPickerModal" tabindex="-1" aria-labelledby="galleryMediaPickerTitle" aria-hidden="true" data-loading="{{t .Lang "gallery.picker_loading"}}" data-none="{{t .Lang "gallery.picker_none"}}" data-empty="{{t .Lang "media.pick_empty"}}" data-error="{{t .Lang "gallery.picker_error"}}" data-added="{{t .Lang "gallery.picker_added"}}" data-image="{{t .Lang "gallery.image"}}">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="galleryMediaPickerTitle">{{t .Lang "gallery.picker_title"}}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{t .Lang "common.close"}}"></button>
+            </div>
+            <div class="modal-body">
+                <input type="search" class="form-control mb-3" id="gallery-media-search" placeholder="{{t .Lang "gallery.picker_search"}}" aria-label="{{t .Lang "gallery.picker_search"}}">
+                <div class="row g-2" id="gallery-media-grid"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">{{t .Lang "gallery.picker_done"}}</button></div>
+        </div>
+    </div>
+</div>
+<script src="/static/js/gallery-editor.js?v={{assetVersion}}"></script>
+{{template "admin-footer" .}}
+{{end}}
+
+{{/* One picture of the gallery. Without an ID it is the blank that gallery-editor.js copies. */}}
+{{define "admin-gallery-item"}}<article class="gallery-editor-item" data-id="{{.ID}}">
+    <input type="hidden" name="image_ids" value="{{.ID}}">
+    <img{{if .URL}} src="{{.URL}}"{{end}} alt="{{.Alt}}" loading="lazy">
+    <span class="gallery-editor-title">{{.Name}}</span>
+    <div class="admin-row-actions">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-move="up" title="{{t .Lang "gallery.move_up"}}" aria-label="{{t .Lang "gallery.move_up"}}"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-move="down" title="{{t .Lang "gallery.move_down"}}" aria-label="{{t .Lang "gallery.move_down"}}"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-remove title="{{t .Lang "gallery.remove_image"}}" aria-label="{{t .Lang "gallery.remove_image"}}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+</article>{{end}}

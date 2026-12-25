@@ -125,6 +125,16 @@ function renderMarkdownPreview(preview, source) {
     });
 }
 
+/** Sample text in the language of the page. */
+function mdSample(hungarian, english) {
+    return document.documentElement.lang === 'en' ? english : hungarian;
+}
+
+/** Tell the page that a toolbar button changed the text. */
+function mdChanged(textarea) {
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 /**
  * Wrap the selected text in the textarea with a prefix and suffix.
  * If nothing is selected, inserts prefix+suffix at cursor position.
@@ -135,9 +145,10 @@ function mdWrap(textareaId, prefix, suffix) {
     const start = ta.selectionStart;
     const end = ta.selectionEnd;
     const selected = ta.value.substring(start, end);
-    const replacement = prefix + (selected || 'szöveg') + suffix;
+    const replacement = prefix + (selected || mdSample('szöveg', 'text')) + suffix;
     ta.setRangeText(replacement, start, end, 'select');
     ta.focus();
+    mdChanged(ta);
     livePreviewIfVisible(textareaId);
 }
 
@@ -152,6 +163,7 @@ function mdLine(textareaId, prefix) {
     const lineStart = ta.value.lastIndexOf('\n', start - 1) + 1;
     ta.setRangeText(prefix, lineStart, lineStart, 'end');
     ta.focus();
+    mdChanged(ta);
     livePreviewIfVisible(textareaId);
 }
 
@@ -165,10 +177,11 @@ function mdInsertLink(textareaId) {
     if (!url) return;
     const start = ta.selectionStart;
     const end = ta.selectionEnd;
-    const selected = ta.value.substring(start, end) || 'link szöveg';
+    const selected = ta.value.substring(start, end) || mdSample('link szövege', 'link text');
     const replacement = '[' + selected + '](' + url + ')';
     ta.setRangeText(replacement, start, end, 'end');
     ta.focus();
+    mdChanged(ta);
     livePreviewIfVisible(textareaId);
 }
 

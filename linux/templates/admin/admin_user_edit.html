@@ -1,141 +1,101 @@
 {{define "admin/admin_user_edit"}}
-{{template "admin-header" .}}
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="d-flex align-items-center mb-4">
-                <a href="/admin/users" class="btn btn-outline-secondary me-3">
-                    <i class="bi bi-arrow-left"></i> {{t .Lang "common.back"}}
-                </a>
-                <h2 class="mb-0">{{t .Lang "adminuser.edit_title"}}</h2>
+{{template "admin-header" (adminPage . "users" .User.Name)}}
+<div class="admin-page admin-page--narrow">
+    {{template "admin-page-header" dict "Title" (t .Lang "adminuser.edit_title")}}
+    {{template "admin-flash" .}}
+
+    {{if .User}}
+    {{$isSelf := eq (.User.ID.Hex) .CurrentAdminID}}
+    <form action="/admin/users/edit/{{.User.ID.Hex}}" method="POST" data-unsaved-guard{{if .Unsaved}} data-unsaved="true"{{end}}>
+        <div class="card"><div class="card-body">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label for="name" class="form-label">{{t .Lang "adminuser.field_name"}} <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{if .Form}}{{.Form.Name}}{{else}}{{.User.Name}}{{end}}" required autocomplete="off">
+                </div>
+                <div class="col-md-6">
+                    <label for="email" class="form-label">{{t .Lang "adminuser.field_email"}} <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{if .Form}}{{.Form.Email}}{{else}}{{.User.Email}}{{end}}" required autocomplete="off">
+                </div>
+                <div class="col-md-6">
+                    <label for="password" class="form-label">{{t .Lang "adminuser.field_password"}}</label>
+                    <input type="password" class="form-control" id="password" name="password" minlength="12" autocomplete="new-password" aria-describedby="password-hint">
+                </div>
+                <div class="col-12 mt-1"><div class="form-text mt-0" id="password-hint">{{t .Lang "adminuser.password_hint_edit"}} {{t .Lang "adminuser.password_hint_create"}}</div></div>
             </div>
-
-            {{if .ErrorMessage}}
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                {{.ErrorMessage}}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="active" name="active" aria-describedby="active-hint" {{if .Form}}{{if .Form.Active}}checked{{end}}{{else if .User.Active}}checked{{end}} {{if $isSelf}}disabled{{end}}>
+                <label class="form-check-label" for="active">{{t .Lang "adminuser.field_active"}}</label>
+                <div class="form-text mt-0" id="active-hint">{{if $isSelf}}{{t .Lang "adminuser.self_active_hint"}}{{else}}{{t .Lang "adminuser.active_hint"}}{{end}}</div>
             </div>
-            {{end}}
-            {{if .FlashMessage}}
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{.FlashMessage}}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-            {{end}}
+        </div></div>
 
-            {{if .User}}
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
-                    <form action="/admin/users/edit/{{.User.ID.Hex}}" method="POST">
-                        <div class="mb-3">
-                            <label for="name" class="form-label fw-semibold">{{t .Lang "adminuser.field_name"}} <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="name" name="name" value="{{.User.Name}}" required>
+        {{if .CanManageRoles}}
+        <fieldset class="card mt-3">
+            <div class="card-body">
+                <input type="hidden" name="roles_present" value="1">
+                <div class="row g-4">
+                    <div class="col-md-6" role="group" aria-labelledby="roles-label">
+                        <div class="form-label" id="roles-label">{{t .Lang "roles.title"}}</div>
+                        {{range .RoleOptions}}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="role-{{.ID}}" name="role_ids" value="{{.ID}}" {{if .Checked}}checked{{end}}>
+                            <label class="form-check-label" for="role-{{.ID}}">{{.Name}}</label>
                         </div>
-
-                        <div class="mb-3">
-                            <label for="email" class="form-label fw-semibold">{{t .Lang "adminuser.field_email"}} <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control" id="email" name="email" value="{{.User.Email}}" required autocomplete="off">
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="password" class="form-label fw-semibold">{{t .Lang "adminuser.field_password"}}</label>
-                            <input type="password" class="form-control" id="password" name="password"
-                                   minlength="12" autocomplete="new-password">
-                            <div class="form-text">{{t .Lang "adminuser.password_hint_edit"}} {{t .Lang "adminuser.password_hint_create"}}</div>
-                        </div>
-
-                        {{$isSelf := eq (.User.ID.Hex) .CurrentAdminID}}
-                        <div class="mb-4 form-check form-switch">
-                            <input class="form-check-input" type="checkbox" id="active" name="active"
-                                   {{if .User.Active}}checked{{end}} {{if $isSelf}}disabled{{end}}>
-                            <label class="form-check-label fw-semibold" for="active">{{t .Lang "adminuser.field_active"}}</label>
-                            <div class="form-text">
-                                {{if $isSelf}}{{t .Lang "adminuser.self_active_hint"}}{{else}}{{t .Lang "adminuser.active_hint"}}{{end}}
-                            </div>
-                        </div>
-
-                        {{if .CanManageRoles}}
-                        <fieldset class="mb-4">
-                            <legend class="form-label fw-semibold fs-6">{{t .Lang "roles.title"}}</legend>
-                            <input type="hidden" name="roles_present" value="1">
-                            {{range .RoleOptions}}
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="role-{{.ID}}" name="role_ids" value="{{.ID}}" {{if .Checked}}checked{{end}}>
-                                <label class="form-check-label" for="role-{{.ID}}">{{.Name}}</label>
-                            </div>
-                            {{end}}
-                            <div class="form-text mb-3">{{t .Lang "roles.assign_form_hint"}} <a href="/admin/roles">{{t .Lang "roles.manage_link"}}</a></div>
-                            <label class="form-label fw-semibold" for="author_id">{{t .Lang "roles.account_author"}}</label>
-                            <select class="form-select" id="author_id" name="author_id">
-                                <option value="">{{t .Lang "roles.account_author_none"}}</option>
-                                {{range .AuthorOptions}}<option value="{{.ID}}" {{if .Selected}}selected{{end}}>{{.Name}}</option>{{end}}
-                            </select>
-                            <div class="form-text">{{t .Lang "roles.account_author_hint"}}</div>
-                        </fieldset>
                         {{end}}
-
-                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                            <a href="/admin/users" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-save me-2"></i>{{t .Lang "common.save"}}
-                            </button>
-                        </div>
-                    </form>
+                        <div class="form-text">{{t .Lang "roles.assign_form_hint"}} <a href="/admin/roles">{{t .Lang "roles.manage_link"}}</a></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="author_id">{{t .Lang "roles.account_author"}}</label>
+                        <select class="form-select" id="author_id" name="author_id" aria-describedby="author-hint">
+                            <option value="">{{t .Lang "roles.account_author_none"}}</option>
+                            {{range .AuthorOptions}}<option value="{{.ID}}" {{if .Selected}}selected{{end}}>{{.Name}}</option>{{end}}
+                        </select>
+                        <div class="form-text" id="author-hint">{{t .Lang "roles.account_author_hint"}}</div>
+                    </div>
                 </div>
             </div>
+        </fieldset>
+        {{end}}
 
-            <div class="card border-0 shadow-sm mt-3">
-                <div class="card-body">
-                    <h5 class="card-title">
-                        <i class="bi bi-fingerprint me-2"></i>{{t .Lang "account.passkeys_title"}}
-                    </h5>
-                    {{if .User.Passkeys}}
-                    <p class="card-text text-muted mb-2">{{t .Lang "adminuser.passkeys_count"}}: <strong>{{len .User.Passkeys}}</strong> &middot; {{t .Lang "adminuser.passkeys_required"}}</p>
-                    <ul class="list-unstyled small mb-3">
-                        {{range .User.Passkeys}}
-                        <li><i class="bi {{if .Synced}}bi-cloud-check{{else}}bi-usb-drive{{end}} me-1"></i>{{.Label}} <span class="text-muted">&middot; {{adminDate .CreatedAt}}</span></li>
-                        {{end}}
-                    </ul>
-                    {{if ne (.User.ID.Hex) .CurrentAdminID}}
-                    <p class="card-text text-muted small">{{t .Lang "adminuser.passkeys_reset_text"}}</p>
-                    <form action="/admin/users/passkeys/reset/{{.User.ID.Hex}}" method="POST">
-                        <button type="submit" class="btn btn-outline-danger"
-                                onclick="return confirm(this.dataset.confirm)"
-                                data-confirm="{{t .Lang "adminuser.passkeys_reset_confirm"}}">
-                            <i class="bi bi-arrow-counterclockwise me-2"></i>{{t .Lang "adminuser.passkeys_reset_btn"}}
-                        </button>
-                    </form>
-                    {{else}}
-                    <a href="/admin/account/security" class="btn btn-outline-primary btn-sm"><i class="bi bi-shield-lock me-1"></i>{{t .Lang "nav.account_security"}}</a>
-                    {{end}}
-                    {{else}}
-                    <p class="card-text text-muted mb-0">{{t .Lang "adminuser.passkeys_none"}}</p>
-                    {{end}}
-                </div>
-            </div>
+        <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary">{{t .Lang "common.save_changes"}}</button>
+            <a href="/admin/users" class="btn btn-outline-secondary">{{t .Lang "common.cancel"}}</a>
+        </div>
+    </form>
 
-            {{if ne (.User.ID.Hex) .CurrentAdminID}}
-            <div class="card border-0 shadow-sm mt-3">
-                <div class="card-body">
-                    <h5 class="card-title text-danger">
-                        <i class="bi bi-exclamation-triangle me-2"></i>{{t .Lang "common.danger_zone"}}
-                    </h5>
-                    <p class="card-text text-muted">
-                        {{t .Lang "adminuser.danger_text"}}
-                    </p>
-                    <form action="/admin/users/delete/{{.User.ID.Hex}}" method="POST">
-                        <button type="submit" class="btn btn-danger"
-                                onclick="return confirm(this.dataset.confirm)"
-                                data-confirm="{{t .Lang "adminuser.confirm_delete2"}}">
-                            <i class="bi bi-trash me-2"></i>{{t .Lang "adminuser.delete_btn"}}
-                        </button>
-                    </form>
-                </div>
-            </div>
+    <section class="card mt-3">
+        <div class="card-header"><h2>{{t .Lang "account.passkeys_title"}}</h2></div>
+        {{if .User.Passkeys}}
+        <ul class="admin-facts">
+            {{range .User.Passkeys}}
+            <li><div><span>{{.Label}}<small>{{if .Synced}}{{t $.Lang "account.type_synced"}}{{else}}{{t $.Lang "account.type_device"}}{{end}}</small></span><span class="text-muted text-nowrap">{{adminDate .CreatedAt}}</span></div></li>
             {{end}}
+        </ul>
+        <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-3">
+            {{if $isSelf}}
+            <span class="text-muted">{{t .Lang "adminuser.passkeys_required"}}</span>
+            <a href="/admin/account/security" class="btn btn-outline-secondary">{{t .Lang "nav.account_security"}}</a>
+            {{else}}
+            <p class="text-muted mb-0">{{t .Lang "adminuser.passkeys_reset_text"}}</p>
+            <form action="/admin/users/passkeys/reset/{{.User.ID.Hex}}" method="POST" data-confirm="{{t .Lang "adminuser.passkeys_reset_confirm"}}" data-confirm-ok="{{t .Lang "adminuser.passkeys_reset_btn"}}"><button type="submit" class="btn btn-outline-danger">{{t .Lang "adminuser.passkeys_reset_btn"}}</button></form>
             {{end}}
         </div>
-    </div>
+        {{else}}
+        <div class="card-body text-muted">{{t .Lang "adminuser.passkeys_none"}}</div>
+        {{end}}
+    </section>
+
+    {{if not $isSelf}}
+    <section class="admin-danger">
+        <div>
+            <h2>{{t .Lang "adminuser.delete_title"}}</h2>
+            <p>{{t .Lang "adminuser.danger_text"}}</p>
+        </div>
+        <form action="/admin/users/delete/{{.User.ID.Hex}}" method="POST" data-confirm="{{t .Lang "adminuser.confirm_delete2"}}"><button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash" aria-hidden="true"></i>{{t .Lang "common.delete"}}</button></form>
+    </section>
+    {{end}}
+    {{end}}
 </div>
 {{template "admin-footer" .}}
 {{end}}
