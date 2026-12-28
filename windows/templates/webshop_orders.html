@@ -5,15 +5,18 @@
     <div class="row g-4">
         {{template "webshop/sidebar" .}}
         <main class="col-lg-9 col-xl-10">
+            {{template "webshop/account-nav" "orders"}}
             {{if .FlashMessage}}<div class="alert alert-success">{{.FlashMessage}}</div>{{end}}
             {{if .ErrorMessage}}<div class="alert alert-danger">{{.ErrorMessage}}</div>{{end}}
-            {{if .Orders}}
+            {{if .SingleOrder}}<p><a href="/webshop/orders"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Összes rendelésem</a></p>{{end}}
+            {{if .LoadFailed}}<div class="alert alert-danger" role="alert">A rendeléseid most nem tölthetők be. Próbáld újra néhány perc múlva.</div>
+            {{else if .Orders}}
             <div class="accordion" id="ordersAcc">
                 {{range $i, $o := .Orders}}
                 <div class="accordion-item">
                     <h2 class="accordion-header" id="h{{$i}}">
                         <button class="accordion-button {{if ne $i 0}}collapsed{{end}}" type="button" data-bs-toggle="collapse" data-bs-target="#c{{$i}}">
-                            Rendelés #{{$o.ID.Hex}} &middot; {{$o.StatusLabel}} &middot; {{fmtMoney $o.TotalGrossCents $o.Currency}}
+                            {{formatDate $o.CreatedAt}} &middot; Rendelés #{{$o.ID.Hex}} &middot; {{$o.StatusLabel}} &middot; {{fmtMoney $o.TotalGrossCents $o.Currency}}
                         </button>
                     </h2>
                     <div id="c{{$i}}" class="accordion-collapse collapse {{if eq $i 0}}show{{end}}" data-bs-parent="#ordersAcc">
@@ -38,7 +41,7 @@
                             {{end}}
                             <ul class="mb-0">
                                 {{range $o.Items}}
-                                <li>{{.ProductName}} &times; {{.Quantity}} — {{fmtMoney .TotalGrossPriceCents .Currency}}</li>
+                                <li>{{.ProductName}} &times; {{.Quantity}} — {{fmtMoney .TotalGrossPriceCents .Currency}}{{if not .Guarantee.Period.IsZero}}<div>{{template "webshop/warranty" .Guarantee}}</div>{{end}}{{template "webshop/digital-content" .}}{{if and .AwaitsContent (ne $o.Status "cancelled")}}<div class="small text-muted">{{if $o.DigitalMissing}}A digitális tartalom kiadása folyamatban van, e-mailben értesítünk.{{else}}A digitális tartalom a fizetés beérkezése után itt jelenik meg.{{end}}</div>{{end}}</li>
                                 {{end}}
                                 {{if $o.ShippingGrossCents}}<li>Szállítási díj — {{fmtMoney $o.ShippingGrossCents $o.Currency}}</li>{{end}}
                             </ul>
@@ -65,11 +68,13 @@
                 </div>
                 {{end}}
             </div>
+            {{template "webshop/pager" dict "Pager" .Pager "Label" "Rendelések oldalai"}}
             {{else}}
             <div class="alert alert-info">Még nincs rendelésed. <a href="/webshop">Böngéssz a termékek között.</a></div>
             {{end}}
         </main>
     </div>
 </section>
+<script src="/static/js/webshop-digital.js?v={{assetVersion}}" defer></script>
 {{template "footer" .}}
 {{end}}

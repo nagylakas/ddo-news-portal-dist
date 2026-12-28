@@ -100,9 +100,9 @@
                     <table class="table align-middle mb-0">
                         <thead><tr><th scope="col">{{t .Lang "ws.prod_col_product"}}</th><th scope="col" class="text-end">{{t .Lang "ws.quantity"}}</th><th scope="col" class="text-end">{{t .Lang "ws.ord_total"}}</th></tr></thead>
                         <tbody>
-                            {{range $order.Items}}
+                            {{range $i, $item := $order.Items}}
                             <tr>
-                                <td><a class="admin-row-title" href="/admin/webshop/products/edit/{{.ProductID.Hex}}">{{.ProductName}}</a><div class="admin-row-meta"><span>{{t $.Lang "ws.ord_unit_price"}}: {{fmtMoney .UnitGrossPriceCents $order.Currency}}</span></div></td>
+                                <td><a class="admin-row-title" href="/admin/webshop/products/edit/{{.ProductID.Hex}}">{{.ProductName}}</a><div class="admin-row-meta"><span>{{t $.Lang "ws.ord_unit_price"}}: {{fmtMoney .UnitGrossPriceCents $order.Currency}}</span>{{with .Warranty}}{{if not .IsZero}}<span>{{t $.Lang "ws.prod_warranty"}}: {{.Length}} {{t $.Lang (print "ws.warranty_" .Unit)}}</span>{{end}}{{end}}{{if not .Guarantee.Until.IsZero}}<span>{{t $.Lang (or (and .Guarantee.Expired "ws.warranty_expired") "ws.warranty_until")}}: {{adminDate .Guarantee.Until}}</span>{{end}}</div>{{if .IsDigital}}<div class="admin-row-meta"><span>{{t $.Lang (print "ws.kind_" .Kind)}}</span>{{if .DeliveredAt}}<span>{{t $.Lang "ws.dig_delivered"}}: {{adminDateTime .DeliveredAt}}</span>{{else if $order.DigitalMissing}}<span class="badge text-bg-danger">{{t $.Lang "ws.dig_missing"}}</span>{{else if ne $order.Status "cancelled"}}<span>{{t $.Lang "ws.dig_after_payment"}}</span>{{end}}{{if eq .Kind "license"}}<span>{{t $.Lang "ws.dig_keys"}}: {{or (index $.LicenseCounts (print $i)) 0}} / {{.Quantity}}</span>{{end}}{{if .Downloads}}<span>{{t $.Lang "ws.dig_downloads"}}: {{.Downloads}}{{with .DownloadedAt}}, {{t $.Lang "ws.dig_last"}} {{adminDateTime .}}{{end}}</span>{{end}}</div>{{end}}</td>
                                 <td class="text-end">{{.Quantity}}</td>
                                 <td class="text-end text-nowrap">{{fmtMoney .TotalGrossPriceCents $order.Currency}}</td>
                             </tr>
@@ -175,6 +175,7 @@
                             <div>
                                 {{t .Lang "ws.ord_placed"}}
                                 {{with $order.TermsVersion}}<p class="mb-0">{{t $.Lang "ws.ord_terms"}}: <a href="/webshop/terms/{{.}}" target="_blank" rel="noopener">{{.}}</a></p>{{end}}
+                                {{with $order.DigitalConsentAt}}<p class="mb-0">{{t $.Lang "ws.dig_consent"}}: {{adminDateTime .}}</p>{{end}}
                                 {{with $order.Client}}<p class="mb-0 text-break">{{t $.Lang "ws.ord_ip"}}: <code>{{.IP}}</code></p><small>{{t $.Lang "ws.ord_ip_until"}}: {{adminDate ($order.ClientExpires $.OrderIPDays)}}</small>{{end}}
                             </div>
                         </li>

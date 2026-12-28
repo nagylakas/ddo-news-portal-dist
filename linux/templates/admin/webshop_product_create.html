@@ -43,6 +43,27 @@
                         <textarea class="form-control" id="description" name="description" rows="6">{{if .Product}}{{.Product.Description}}{{end}}</textarea>
                     </div>
                     <div class="col-12">
+                        <label class="form-label" for="kind">{{t .Lang "ws.prod_kind"}}</label>
+                        {{$kind := ""}}{{with .Product}}{{$kind = .Kind}}{{end}}
+                        <select class="form-select" id="kind" name="kind" style="max-width:26rem" aria-describedby="kind_hint">
+                            {{range list "" "license" "download"}}<option value="{{.}}"{{if eq . $kind}} selected{{end}}>{{t $.Lang (print "ws.kind_" (or . "goods"))}}</option>{{end}}
+                        </select>
+                        <div class="form-text" id="kind_hint">{{t .Lang "ws.prod_kind_hint"}}</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="warranty_length">{{t .Lang "ws.prod_warranty"}}</label>
+                        {{$unit := "month"}}{{with .Product}}{{with .Warranty.Unit}}{{$unit = .}}{{end}}{{end}}
+                        <div class="input-group" style="max-width:20rem">
+                            <input class="form-control" id="warranty_length" name="warranty_length" type="number" min="0" step="1" inputmode="numeric" value="{{with .Product}}{{with .Warranty.Length}}{{.}}{{end}}{{end}}" aria-describedby="warranty_hint">
+                            <select class="form-select" name="warranty_unit" aria-label="{{t .Lang "ws.prod_warranty_unit"}}">
+                                <option value="day"{{if eq $unit "day"}} selected{{end}}>{{t .Lang "ws.warranty_day"}}</option>
+                                <option value="month"{{if eq $unit "month"}} selected{{end}}>{{t .Lang "ws.warranty_month"}}</option>
+                                <option value="year"{{if eq $unit "year"}} selected{{end}}>{{t .Lang "ws.warranty_year"}}</option>
+                            </select>
+                        </div>
+                        <div class="form-text" id="warranty_hint">{{t .Lang "ws.prod_warranty_hint"}}</div>
+                    </div>
+                    <div class="col-12">
                         <label class="form-label" for="no_withdrawal_reason">{{t .Lang "ws.prod_no_withdrawal"}}</label>
                         <input class="form-control" id="no_withdrawal_reason" name="no_withdrawal_reason" maxlength="300" value="{{if .Product}}{{.Product.NoWithdrawalReason}}{{end}}">
                         <div class="form-text">{{t .Lang "ws.prod_no_withdrawal_hint"}}</div>

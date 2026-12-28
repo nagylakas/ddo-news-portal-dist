@@ -91,24 +91,27 @@
         var billing = sections.billing_;
 
         function refresh() {
-            var option = method.options[method.selectedIndex];
+            // Digital content has no choice of shipping, only a hidden field.
+            var option = method.options ? method.options[method.selectedIndex] : method;
             var pickup = !!option && option.getAttribute('data-pickup') === '1';
             var total = form.querySelector('[data-order-total]');
             toggle(total, !!option && option.value !== '');
             total.querySelector('[data-order-fee]').textContent = option ? option.getAttribute('data-fee') || '' : '';
             total.querySelector('[data-order-sum]').textContent = option ? option.getAttribute('data-total') || '' : '';
             var separate = pickup || !same.checked;
-            var newShipping = shipping.choice.value === 'new';
             var newBilling = billing.choice.value === 'new';
 
-            toggle(shipping.root, !pickup);
-            toggle(form.querySelector('[data-billing-same]'), !pickup);
+            if (shipping) {
+                var newShipping = shipping.choice.value === 'new';
+                toggle(shipping.root, !pickup);
+                toggle(form.querySelector('[data-billing-same]'), !pickup);
+                toggle(shipping.newAddress, newShipping);
+                toggle(shipping.copy, !pickup && separate);
+                refreshFields(shipping.block, !pickup && newShipping, true, !separate);
+            }
             toggle(billing.root, separate);
-            toggle(shipping.newAddress, newShipping);
             toggle(billing.newAddress, newBilling);
-            toggle(shipping.copy, !pickup && separate);
             toggle(billing.copy, !pickup && separate);
-            refreshFields(shipping.block, !pickup && newShipping, true, !separate);
             refreshFields(billing.block, separate && newBilling, false, true);
         }
 

@@ -50,6 +50,7 @@
                         <div><strong>Egység:</strong> {{.Product.UnitQuantity}} {{.Product.UnitName}} ({{fmtMoney .Product.UnitPriceGrossCents .Product.CurrencyCode}} / egység)</div>
                         {{if .Product.WeightGrams}}<div><strong>Súly:</strong> {{.Product.WeightGrams}} g</div>{{end}}
                         {{if and .Product.LengthCM .Product.WidthCM .Product.HeightCM}}<div><strong>Méret:</strong> {{.Product.LengthCM}} × {{.Product.WidthCM}} × {{.Product.HeightCM}} cm</div>{{end}}
+                        {{if not .Product.Warranty.IsZero}}<div><strong>Jótállás:</strong> {{.Product.Warranty.Label}} {{if .Product.IsDigital}}a kiadástól{{else}}az átvételtől{{end}}</div>{{end}}
                         {{with .Product.ManufacturerURL}}<div><a href="{{.}}" target="_blank" rel="noopener nofollow">A termék a gyártó oldalán</a></div>{{end}}
                     </div>
                     {{if .VariantGroup}}
@@ -60,23 +61,32 @@
                             <a class="btn btn-sm {{if .Selected}}btn-primary{{else}}btn-outline-secondary{{end}} {{if not .Active}}disabled{{end}}" href="/webshop/product/{{.Product.Slug}}">
                                 <span class="fw-semibold">{{.Value}}</span>
                                 <span class="ms-1">{{fmtMoney .GrossCents .Product.CurrencyCode}}</span>
-                                {{if .InStock}}<span class="badge text-bg-success ms-1">Készleten</span>{{else}}<span class="badge text-bg-secondary ms-1">Elfogyott</span>{{end}}
+                                {{if .InStock}}<span class="badge text-bg-success ms-1">{{if .Product.IsDigital}}Elérhető{{else}}Készleten{{end}}</span>{{else}}<span class="badge text-bg-secondary ms-1">Elfogyott</span>{{end}}
                             </a>
                             {{end}}
                         </div>
                         {{if .VariantGroup.PriceDiffers}}<div class="small text-muted mt-2">A változatok ára eltérhet.</div>{{end}}
                     </div>
                     {{end}}
+                    {{if .Product.IsDigital}}
+                    <div class="alert alert-info">
+                        <div class="fw-semibold"><i class="bi bi-cloud-arrow-down me-1" aria-hidden="true"></i>{{.Product.KindLabel}}</div>
+                        {{with .Product.Files}}<div>{{len .}} fájl{{with $.Product.FileTypes}} ({{.}}){{end}}, összesen {{$.Product.FilesSize}}</div>{{end}}
+                        <div class="small">Nem küldünk csomagot: {{if eq .Product.Kind "license"}}a licenckulcsot{{else}}a letöltést{{end}} a fizetés után a fiókodban találod, és később is eléred.</div>
+                    </div>
+                    {{end}}
                     {{with .Product.NoWithdrawalReason}}<div class="alert alert-warning small">Ennél a terméknél nincs elállási jog. {{.}}</div>{{end}}
                     <form method="POST" action="/webshop/cart" class="card card-body border-0 shadow-sm">
                         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                         <input type="hidden" name="product_id" value="{{.Product.ID.Hex}}">
+                        {{if eq .Product.Kind "download"}}<input type="hidden" name="qty" value="1">{{else}}
                         <label class="form-label fw-semibold" for="qty">Mennyiség</label>
                         <input id="qty" class="form-control mb-3" type="number" name="qty" min="1" max="999" step="1" value="1" required {{if not .ProductInStock}}disabled{{end}}>
+                        {{end}}
                         {{if .ProductInStock}}
                         <button type="submit" class="btn btn-primary"><i class="bi bi-cart-plus me-1"></i>Kosárba teszem</button>
                         {{else}}
-                        <button type="button" class="btn btn-outline-secondary" disabled>Elfogyott</button>
+                        <button type="button" class="btn btn-outline-secondary" disabled>{{if eq .Product.Kind "download"}}Most nem elérhető{{else}}Elfogyott{{end}}</button>
                         {{end}}
                     </form>
                 </div>

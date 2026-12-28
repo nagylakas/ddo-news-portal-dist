@@ -49,7 +49,7 @@
                         <tbody>
                             {{range .StockRows}}
                             <tr>
-                                <td><a class="admin-row-title" href="/admin/webshop/inventory/{{.Product.ID.Hex}}">{{.Product.Name}}</a><div class="admin-row-meta"><span>{{.Product.SKU}}</span>{{if .Product.VariantOptionValue}}<span>{{.Product.VariantOptionName}}: {{.Product.VariantOptionValue}}</span>{{end}}</div></td>
+                                <td><a class="admin-row-title" href="{{.Product.StockPath}}">{{.Product.Name}}</a><div class="admin-row-meta"><span>{{.Product.SKU}}</span>{{if .Product.VariantOptionValue}}<span>{{.Product.VariantOptionName}}: {{.Product.VariantOptionValue}}</span>{{end}}</div></td>
                                 <td class="text-end text-nowrap">{{if .Available}}<span class="badge text-bg-warning">{{.Available}}</span>{{else}}<span class="badge text-bg-danger">{{t $.Lang "ws.inv_out"}}</span>{{end}}</td>
                             </tr>
                             {{end}}

@@ -35,6 +35,7 @@
                                     <div class="admin-row-meta">
                                         <span>{{.SKU}}</span>
                                         {{if .EAN}}<span>EAN: {{.EAN}}</span>{{end}}
+                                        {{if .IsDigital}}<span>{{t $.Lang (print "ws.kind_" .Kind)}}</span>{{end}}
                                         {{if ne .VariantMode "standalone"}}<span>{{if eq .VariantMode "primary"}}{{t $.Lang "ws.variant_primary"}}{{else}}{{t $.Lang "ws.variant_child"}}{{end}}</span>{{end}}
                                         {{if .VariantOptionValue}}<span>{{.VariantOptionName}}: {{.VariantOptionValue}}</span>{{end}}
                                     </div>
@@ -46,7 +47,7 @@
                         <td>{{template "webshop-active-badge" dict "Lang" $.Lang "Active" .Active}}</td>
                         <td>
                             <div class="admin-row-actions">
-                                <a class="btn btn-sm btn-outline-secondary" href="/admin/webshop/inventory/{{.ID.Hex}}" title="{{t $.Lang "ws.inv_manage"}}" aria-label="{{t $.Lang "ws.inv_manage"}}: {{.Name}}"><i class="bi bi-boxes" aria-hidden="true"></i></a>
+                                <a class="btn btn-sm btn-outline-secondary" href="{{.StockPath}}" title="{{t $.Lang (or (and .IsDigital "ws.dig_manage") "ws.inv_manage")}}" aria-label="{{t $.Lang (or (and .IsDigital "ws.dig_manage") "ws.inv_manage")}}: {{.Name}}"><i class="bi {{if .IsDigital}}bi-cloud-arrow-down{{else}}bi-boxes{{end}}" aria-hidden="true"></i></a>
                                 <a class="btn btn-sm btn-outline-secondary" href="/admin/webshop/products/edit/{{.ID.Hex}}" title="{{t $.Lang "common.edit"}}" aria-label="{{t $.Lang "common.edit"}}: {{.Name}}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                                 <form method="POST" action="/admin/webshop/products/delete/{{.ID.Hex}}" data-confirm="{{t $.Lang "ws.prod_confirm_delete"}}">
                                     <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">

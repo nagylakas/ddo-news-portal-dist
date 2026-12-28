@@ -1,7 +1,7 @@
 {{define "admin/webshop_product_edit"}}
 {{template "admin-header" (adminPage . "webshop-products" (or .Product.Name (t .Lang "ws.inv_edit_product")))}}
 <div class="admin-page">
-    {{template "admin-page-header" dict "Title" (t .Lang "ws.inv_edit_product") "Actions" (list (dict "URL" (print "/admin/webshop/inventory/" .Product.ID.Hex) "Label" (t .Lang "ws.inv_manage") "Icon" "boxes"))}}
+    {{template "admin-page-header" dict "Title" (t .Lang "ws.inv_edit_product") "Actions" (list (dict "URL" .Product.StockPath "Label" (t .Lang (or (and .Product.IsDigital "ws.dig_manage") "ws.inv_manage")) "Icon" (or (and .Product.IsDigital "cloud-arrow-down") "boxes")))}}
     {{template "admin-flash" .}}
     <form method="POST" action="/admin/webshop/products/edit/{{.Product.ID.Hex}}" data-unsaved-guard{{if .ErrorMessage}} data-unsaved="true"{{end}}>
         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">

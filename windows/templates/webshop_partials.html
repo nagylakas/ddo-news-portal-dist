@@ -47,8 +47,15 @@
     </div>
     {{end}}
 </div>
+{{template "webshop/pager" dict "Pager" $pager "Label" "Terméklista oldalai"}}
+{{end}}
+{{end}}
+
+{{/* The page numbers below a list. Pager: ProductPager, Label: name for screen readers. */}}
+{{define "webshop/pager"}}
+{{$pager := .Pager}}
 {{if gt $pager.Pages 1}}
-<nav class="mt-4" aria-label="Terméklista oldalai">
+<nav class="mt-4" aria-label="{{.Label}}">
     <ul class="pagination justify-content-center flex-wrap mb-0">
         <li class="page-item{{if not $pager.Prev}} disabled{{end}}">{{if $pager.Prev}}<a class="page-link" href="{{$pager.Prev}}" rel="prev" aria-label="Előző oldal">&lsaquo;</a>{{else}}<span class="page-link" aria-hidden="true">&lsaquo;</span>{{end}}</li>
         {{range $pager.Links}}
@@ -61,6 +68,37 @@
 </nav>
 {{end}}
 {{end}}
+
+{{/* The licence keys and downloads of a bought OrderItem; nothing for goods. */}}
+{{define "webshop/digital-content"}}
+{{with .Content}}{{if .Ready}}
+<div class="digital-content">
+    {{if .Failed}}<div class="small text-danger">A digitális tartalom most nem tölthető be. Próbáld újra később, vagy írj nekünk.</div>{{end}}
+    {{range .Keys}}
+    <div class="digital-key"><span class="small text-muted">Licenckulcs</span><code>{{.}}</code><button class="btn btn-sm btn-outline-secondary" type="button" data-copy-key="{{.}}" hidden>Másolás</button></div>
+    {{end}}
+    {{range .Files}}
+    <a class="btn btn-sm btn-outline-primary" href="{{.URL}}" rel="nofollow"><i class="bi bi-download me-1" aria-hidden="true"></i>{{.Name}} <span class="text-nowrap">({{.SizeText}})</span></a>
+    {{end}}
+</div>
+{{end}}{{end}}
+{{end}}
+
+{{/* The customer's own pages; the argument is the key of the open one. */}}
+{{define "webshop/account-nav"}}
+<nav class="webshop-account-nav" aria-label="Webshop fiókom">
+    <a href="/webshop/orders"{{if eq . "orders"}} aria-current="page"{{end}}><i class="bi bi-bag-check me-1" aria-hidden="true"></i>Rendeléseim</a>
+    <a href="/webshop/purchases"{{if eq . "purchases"}} aria-current="page"{{end}}><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Vásárolt termékeim</a>
+    <a href="/webshop/addresses"{{if eq . "addresses"}} aria-current="page"{{end}}><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Címtáram</a>
+</nav>
+{{end}}
+
+{{/* The state of a guarantee: Warranty. */}}
+{{define "webshop/warranty"}}
+{{if .Period.IsZero}}<span class="small text-muted">Jótállási idő nincs megadva</span>
+{{else if .Until.IsZero}}<span class="badge text-bg-secondary">Még nem indult</span> <span class="small text-muted">{{.Period.Label}} jótállás az átvételtől</span>
+{{else if .Expired}}<span class="badge text-bg-secondary">Jótállás lejárt</span> <span class="small text-muted">{{formatDate .Until}} ({{.Period.Label}})</span>
+{{else}}<span class="badge text-bg-success">Jótállás érvényes</span> <span class="small">Lejár: {{formatDate .Until}} ({{.Period.Label}})</span>{{end}}
 {{end}}
 
 {{define "webshop/product-filters"}}

@@ -1,7 +1,11 @@
 {{define "admin/dashboard"}}
 {{template "admin-header" (adminPage . "dashboard")}}
 <div class="admin-page">
-    {{template "admin-page-header" dict "Title" (t .Lang "nav.dashboard") "Subtitle" (t .Lang "dash.subtitle") "Actions" (list (dict "URL" "/admin/analytics" "Label" (t .Lang "dash.open_analytics") "Icon" "graph-up-arrow") (dict "URL" "/admin/create" "Label" (t .Lang "nav.new_article") "Icon" "plus-lg" "Primary" true))}}
+    {{$analytics := dict "URL" "/admin/analytics" "Label" (t .Lang "dash.open_analytics") "Icon" "graph-up-arrow"}}
+    {{$newArticle := dict "URL" "/admin/create" "Label" (t .Lang "nav.new_article") "Icon" "plus-lg" "Primary" true}}
+    {{$actions := list $analytics $newArticle}}
+    {{if and .HideTraffic .HideNewArticle}}{{$actions = list}}{{else if .HideTraffic}}{{$actions = list $newArticle}}{{else if .HideNewArticle}}{{$actions = list $analytics}}{{end}}
+    {{template "admin-page-header" dict "Title" (t .Lang "nav.dashboard") "Subtitle" (t .Lang "dash.subtitle") "Actions" $actions}}
     {{template "admin-flash" .}}
 
     <section class="admin-stats" aria-label="{{t .Lang "dash.figures"}}">
@@ -14,19 +18,21 @@
 
     <div class="row g-4">
         <div class="col-xl-8">
+            {{if not (and .HideTraffic .HideComments)}}
             <section class="card mb-4">
                 <div class="card-header"><h2>{{t .Lang "dash.traffic"}}</h2></div>
                 <div class="table-responsive">
                     <table class="table align-middle mb-0 admin-periods">
                         <thead><tr><td></td><th scope="col">{{t .Lang "dash.views_today"}}</th><th scope="col">{{t .Lang "dash.views_7days"}}</th><th scope="col">{{t .Lang "dash.views_30days"}}</th></tr></thead>
                         <tbody>
-                            <tr><th scope="row">{{t .Lang "dash.views"}}</th><td><strong>{{.ViewsToday}}</strong></td><td><strong>{{.Views7Days}}</strong></td><td><strong>{{.Views30Days}}</strong></td></tr>
-                            <tr><th scope="row">{{t .Lang "dash.comments"}}</th><td><strong>{{.CommentsToday}}</strong></td><td><strong>{{.Comments7Days}}</strong></td><td><strong>{{.Comments30Days}}</strong></td></tr>
-                            <tr><th scope="row">{{t .Lang "dash.top_article"}}</th>{{range list .TopToday .Top7Days .Top30Days}}<td>{{if .}}<a href="/admin/edit/{{.ID.Hex}}">{{truncate .Title 70}}</a>{{else}}<span class="text-muted">{{t $.Lang "dash.no_data"}}</span>{{end}}</td>{{end}}</tr>
+                            {{if not .HideTraffic}}<tr><th scope="row">{{t .Lang "dash.views"}}</th><td><strong>{{.ViewsToday}}</strong></td><td><strong>{{.Views7Days}}</strong></td><td><strong>{{.Views30Days}}</strong></td></tr>{{end}}
+                            {{if not .HideComments}}<tr><th scope="row">{{t .Lang "dash.comments"}}</th><td><strong>{{.CommentsToday}}</strong></td><td><strong>{{.Comments7Days}}</strong></td><td><strong>{{.Comments30Days}}</strong></td></tr>{{end}}
+                            {{if not .HideTraffic}}<tr><th scope="row">{{t .Lang "dash.top_article"}}</th>{{range list .TopToday .Top7Days .Top30Days}}<td>{{if .}}<a href="/admin/edit/{{.ID.Hex}}">{{truncate .Title 70}}</a>{{else}}<span class="text-muted">{{t $.Lang "dash.no_data"}}</span>{{end}}</td>{{end}}</tr>{{end}}
                         </tbody>
                     </table>
                 </div>
             </section>
+            {{end}}
 
             <section class="card">
                 <div class="card-header d-flex justify-content-between align-items-center"><h2>{{t .Lang "dash.recent_articles"}}</h2><a href="/admin/articles" class="btn btn-sm btn-outline-secondary">{{t .Lang "dash.all_articles"}}</a></div>
@@ -45,6 +51,8 @@
                         </tbody>
                     </table>
                 </div>
+                {{else if .HideNewArticle}}
+                {{template "admin-empty" dict "Icon" "file-earmark-text" "Title" (t .Lang "dash.no_articles")}}
                 {{else}}
                 {{template "admin-empty" dict "Icon" "file-earmark-text" "Title" (t .Lang "dash.no_articles") "Text" (t .Lang "dash.no_articles_sub") "URL" "/admin/create" "Label" (t .Lang "dash.create_first")}}
                 {{end}}

@@ -1,0 +1,45 @@
+{{define "webshop_purchases"}}
+{{template "header" .}}
+{{template "module/hero" dict "Title" "Vásárolt termékeim" "Description" "Minden, amit nálunk vettél, a jótállás állapotával, a licenckulcsokkal és a letöltésekkel." "Crumb" "WEBSHOP"}}
+<section class="module-page container-fluid px-4 px-lg-5 py-4">
+    <div class="row g-4">
+        {{template "webshop/sidebar" .}}
+        <main class="col-lg-9 col-xl-10">
+            {{template "webshop/account-nav" "purchases"}}
+            {{if .ErrorMessage}}<div class="alert alert-danger" role="alert">{{.ErrorMessage}}</div>
+            {{else if not .Purchases.All}}<div class="alert alert-info">Még nincs vásárolt terméked. <a href="/webshop">Böngéssz a termékek között.</a></div>
+            {{else}}
+            {{with .Purchases}}
+            <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Szűrés jótállás szerint">
+                <a class="btn btn-sm {{if not .Filter}}btn-primary{{else}}btn-outline-secondary{{end}}" href="/webshop/purchases"{{if not .Filter}} aria-current="true"{{end}}>Összes ({{.All}})</a>
+                <a class="btn btn-sm {{if eq .Filter "active"}}btn-primary{{else}}btn-outline-secondary{{end}}" href="/webshop/purchases?warranty=active"{{if eq .Filter "active"}} aria-current="true"{{end}}>Érvényes jótállás ({{.Active}})</a>
+                <a class="btn btn-sm {{if eq .Filter "expired"}}btn-primary{{else}}btn-outline-secondary{{end}}" href="/webshop/purchases?warranty=expired"{{if eq .Filter "expired"}} aria-current="true"{{end}}>Lejárt jótállás ({{.Expired}})</a>
+            </nav>
+            {{if .Rows}}
+            <div class="card border-0 shadow-sm">
+                <ul class="list-group list-group-flush">
+                    {{range .Rows}}
+                    <li class="list-group-item purchase-row">
+                        <div class="purchase-image">{{if and .Product .Product.ImageURLs}}<img src="{{index .Product.ImageURLs 0}}" alt="" loading="lazy">{{else}}<i class="bi {{if .Item.IsDigital}}bi-cloud-arrow-down{{else}}bi-box-seam{{end}}" aria-hidden="true"></i>{{end}}</div>
+                        <div class="purchase-main">
+                            <h2 class="h6 mb-1">{{if .Product}}<a class="text-decoration-none" href="/webshop/product/{{.Product.Slug}}">{{.Item.ProductName}}</a>{{else}}{{.Item.ProductName}}{{end}}</h2>
+                            <div class="small text-muted">{{.Quantity}} db &middot; {{fmtMoney .Item.UnitGrossPriceCents .Item.Currency}} / db{{if not .Product}} &middot; Már nem kapható{{end}}</div>
+                            <div class="small text-muted">Rendelve: {{formatDate .OrderedAt}} &middot; {{.OrderStatus}} &middot; <a href="/webshop/orders/{{.OrderID.Hex}}">Rendelés megnyitása</a></div>
+                        </div>
+                        {{if not (and .Item.IsDigital .Item.Guarantee.Period.IsZero)}}<div class="purchase-warranty">{{template "webshop/warranty" .Item.Guarantee}}</div>{{end}}
+                        {{template "webshop/digital-content" .Item}}
+                    </li>
+                    {{end}}
+                </ul>
+            </div>
+            {{else}}<div class="alert alert-info">Ilyen jótállású terméked nincs.</div>{{end}}
+            {{end}}
+            {{template "webshop/pager" dict "Pager" .Pager "Label" "Vásárolt termékek oldalai"}}
+            <p class="small text-muted mt-3 mb-0">A jótállás kezdete az a nap, amikor a rendelésed „Teljesítve” állapotba került, digitális tartalomnál pedig az, amikor megkaptad. Ha a terméket javították, vagy később, szakember helyezte üzembe, a jótállás az itt látható napnál később is lejárhat. Ilyenkor a jótállási jegy vagy a javítás bizonylata az irányadó.</p>
+            {{end}}
+        </main>
+    </div>
+</section>
+<script src="/static/js/webshop-digital.js?v={{assetVersion}}" defer></script>
+{{template "footer" .}}
+{{end}}

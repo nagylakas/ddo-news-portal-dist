@@ -15,14 +15,16 @@
                     <tbody>
                         {{range .CartItems}}
                         <tr>
-                            <td><a href="/webshop/product/{{.Product.Slug}}">{{.Product.Name}}</a><div class="small text-muted">SKU: {{.Product.SKU}}</div>{{with .Product.NoWithdrawalReason}}<div class="small text-warning-emphasis">Ennél a terméknél nincs elállási jog. {{.}}</div>{{end}}</td>
+                            <td><a href="/webshop/product/{{.Product.Slug}}">{{.Product.Name}}</a><div class="small text-muted">SKU: {{.Product.SKU}}</div>{{with .Product.KindLabel}}<div class="small text-muted"><i class="bi bi-cloud-arrow-down me-1" aria-hidden="true"></i>{{.}}</div>{{end}}{{with .Product.NoWithdrawalReason}}<div class="small text-warning-emphasis">Ennél a terméknél nincs elállási jog. {{.}}</div>{{end}}</td>
                             <td style="max-width:120px;">
+                                {{if eq .Product.Kind "download"}}{{.Quantity}}{{else}}
                                 <form method="POST" action="/webshop/cart" class="d-flex gap-2">
                                     <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
                                     <input type="hidden" name="product_id" value="{{.Product.ID.Hex}}">
-                                    <input type="number" class="form-control form-control-sm" name="qty" min="0" max="999" step="1" value="{{.Quantity}}">
+                                    <input type="number" class="form-control form-control-sm" style="min-width:4.5rem" name="qty" min="0" max="999" step="1" value="{{.Quantity}}">
                                     <button class="btn btn-sm btn-outline-primary" type="submit">OK</button>
                                 </form>
+                                {{end}}
                             </td>
                             <td>{{fmtMoney .NetCents .Currency}}</td>
                             <td><strong>{{fmtMoney .GrossCents .Currency}}</strong></td>
@@ -49,6 +51,12 @@
                     <form method="POST" action="/webshop/checkout" class="row g-3" data-checkout-form>
                         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
                         <div class="col-md-6">
+                            {{if .DigitalOnly}}
+                            <div class="form-label">Szállítási mód</div>
+                            <p class="mb-0"><i class="bi bi-cloud-arrow-down me-1" aria-hidden="true"></i>Digitális átadás a fiókodban, a fizetés után</p>
+                            <input type="hidden" name="shipping_method_id" value="digital" data-pickup="1" data-fee="nincs" data-total="{{fmtMoney .CartGrossCents .CartCurrency}}">
+                            <input type="hidden" name="quoted_total_digital" value="{{.CartGrossCents}}">
+                            {{else}}
                             <label class="form-label">Szállítási mód</label>
                             <select name="shipping_method_id" class="form-select" required>
                                 <option value="">Válassz...</option>
@@ -57,6 +65,7 @@
                                 {{end}}
                             </select>
                             {{range .Shipping}}<input type="hidden" name="quoted_total_{{.ID.Hex}}" value="{{.TotalCents}}">
+                            {{end}}
                             {{end}}
                         </div>
                         <div class="col-md-6">
@@ -68,6 +77,7 @@
                                 {{end}}
                             </select>
                         </div>
+                        {{if not .DigitalOnly}}
                         <div class="col-12" data-address-section="shipping_">
                             <h3 class="h6 border-top pt-3"><i class="bi bi-truck me-2"></i>Szállítási cím</h3>
                             <noscript><p class="small text-muted">Személyes átvételnél nem szükséges.</p></noscript>
@@ -79,6 +89,7 @@
                                 <label class="form-check-label" for="billing_same">A számlázási cím megegyezik a szállítási címmel</label>
                             </div>
                         </div>
+                        {{end}}
                         <div class="col-12" data-address-section="billing_">
                             <h3 class="h6 border-top pt-3"><i class="bi bi-receipt me-2"></i>Számlázási cím</h3>
                             {{template "webshop/checkout-address" dict "Prefix" "billing_" "Other" "shipping_" "Purpose" "billing" "Choice" .Checkout.BillingAddressID "Saved" .BillingAddresses "Address" .Checkout.Billing "Save" .Checkout.SaveBilling "Errors" .Checkout.Errors "Countries" .Countries "CopyLabel" "Másolás a szállítási címből"}}
@@ -88,10 +99,18 @@
                             <div>Szállítás: <span data-order-fee></span></div>
                             <div class="fs-5">Fizetendő: <strong data-order-sum></strong></div>
                         </div>
+                        {{if .HasDigital}}
+                        <div class="col-12 border-top pt-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="digital_consent" name="digital_consent" value="1" required{{if .Checkout.DigitalConsent}} checked{{end}}>
+                                <label class="form-check-label" for="digital_consent">{{.DigitalConsentText}}</label>
+                            </div>
+                        </div>
+                        {{end}}
                         {{with .Legal}}
                         <div class="col-12 border-top pt-3">
                             <input type="hidden" name="terms_version" value="{{.Version}}">
-                            <p class="small mb-2">Fogyasztóként a termék átvételétől számított {{.WithdrawalDays}} napon belül indoklás nélkül elállhatsz a vásárlástól. <a href="/webshop/terms#elallas" target="_blank" rel="noopener">Elállási tájékoztató</a></p>
+                            <p class="small mb-2">{{if not $.DigitalOnly}}Fogyasztóként a termék átvételétől számított {{.WithdrawalDays}} napon belül indoklás nélkül elállhatsz a vásárlástól. {{end}}<a href="/webshop/terms#elallas" target="_blank" rel="noopener">Elállási tájékoztató</a></p>
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="accept_terms" name="accept_terms" value="1" required{{if $.Checkout.AcceptTerms}} checked{{end}}>
                                 <label class="form-check-label" for="accept_terms">Elolvastam és elfogadom az <a href="/webshop/terms#aszf" target="_blank" rel="noopener">általános szerződési feltételeket</a>.</label>

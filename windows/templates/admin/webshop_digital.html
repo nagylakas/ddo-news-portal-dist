@@ -1,0 +1,107 @@
+{{define "admin/webshop_digital"}}
+{{template "admin-header" (adminPage . "webshop-inventory" .Product.Name)}}
+{{$product := .Product}}{{$base := $product.StockPath}}
+<div class="admin-page">
+    {{template "admin-page-header" dict "Title" (t .Lang "ws.dig_manage") "Subtitle" (print $product.Name " (" $product.SKU ")") "Actions" (list (dict "URL" (print "/admin/webshop/products/edit/" $product.ID.Hex) "Label" (t .Lang "ws.inv_edit_product") "Icon" "pencil"))}}
+    {{template "admin-flash" .}}
+
+    {{if not $product.IsDigital}}
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{{t .Lang "ws.dig_not_digital"}}</div></div>
+    {{else}}
+    {{if .Digital.NoMailer}}<div class="alert alert-warning"><i class="bi bi-envelope-exclamation" aria-hidden="true"></i><div>{{t .Lang "ws.dig_no_mailer"}}</div></div>{{end}}
+
+    <div class="d-grid gap-4">
+        <section class="card">
+            <div class="card-header"><h2>{{t .Lang "ws.dig_files"}}</h2></div>
+            {{if $product.Files}}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">{{t .Lang "ws.dig_file"}}</th><th scope="col" class="text-end">{{t .Lang "ws.dig_size"}}</th><th scope="col">{{t .Lang "ws.dig_added"}}</th><th scope="col"><span class="visually-hidden">{{t .Lang "common.actions"}}</span></th></tr></thead>
+                    <tbody>
+                        {{range $product.Files}}
+                        <tr>
+                            <td class="admin-col-name text-break">{{.Name}}</td>
+                            <td class="text-end text-nowrap">{{.SizeText}}</td>
+                            <td class="text-nowrap">{{adminDateTime .CreatedAt}}</td>
+                            <td><div class="admin-row-actions">
+                                <form method="POST" action="{{$base}}/file-delete" data-confirm="{{t $.Lang "ws.dig_confirm_file"}}">
+                                    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                                    <input type="hidden" name="file_id" value="{{.ID.Hex}}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="{{t $.Lang "common.delete"}}" aria-label="{{t $.Lang "common.delete"}}: {{.Name}}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                </form>
+                            </div></td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+            {{end}}
+            <div class="card-body">
+                {{if not $product.Files}}<p class="text-muted">{{t .Lang (print "ws.dig_no_files_" $product.Kind)}}</p>{{end}}
+                <form data-digital-upload="{{$base}}/file-upload" data-csrf="{{.CSRFToken}}" data-part-size="{{.Digital.PartSize}}" data-failed="{{t .Lang "ws.dig_upload_failed"}}" data-leave="{{t .Lang "ws.dig_upload_leave"}}">
+                    <label class="form-label" for="digital_files">{{t .Lang "ws.dig_upload"}}</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        <input class="form-control" style="max-width:32rem" type="file" id="digital_files" multiple required aria-describedby="digital_files_hint">
+                        <button class="btn btn-primary" type="submit" disabled><i class="bi bi-upload" aria-hidden="true"></i>{{t .Lang "ws.dig_upload_button"}}</button>
+                    </div>
+                    <div class="form-text" id="digital_files_hint">{{t .Lang "ws.dig_upload_hint"}} {{.Digital.MaxFile}}.</div>
+                    <div class="mt-3" data-upload-status role="status" hidden>
+                        <div class="d-flex justify-content-between gap-3 small"><span class="text-break" data-upload-name></span><span data-upload-percent></span></div>
+                        <progress class="w-100" max="100" value="0" data-upload-bar></progress>
+                    </div>
+                    <div class="text-danger mt-2" data-upload-error role="alert" hidden></div>
+                </form>
+            </div>
+        </section>
+
+        {{if eq $product.Kind "license"}}
+        <section class="card">
+            <div class="card-header"><h2>{{t .Lang "ws.dig_add_keys"}}</h2></div>
+            <div class="card-body">
+                <form method="POST" action="{{$base}}/license-add" data-unsaved-guard>
+                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                    <label class="form-label" for="license_keys">{{t .Lang "ws.dig_keys_label"}}</label>
+                    <textarea class="form-control font-monospace" id="license_keys" name="keys" rows="6" required spellcheck="false" autocomplete="off" aria-describedby="license_keys_hint"></textarea>
+                    <div class="form-text" id="license_keys_hint">{{t .Lang "ws.dig_keys_hint"}}</div>
+                    <button class="btn btn-primary mt-3" type="submit">{{t .Lang "ws.dig_add_keys"}}</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2"><h2>{{t .Lang "ws.dig_keys"}}</h2><span class="small text-muted">{{t .Lang "ws.dig_state_free"}}: <strong>{{or (index .Digital.Counts "free") 0}}</strong> · {{t .Lang "ws.dig_state_assigned"}}: {{or (index .Digital.Counts "assigned") 0}} · {{t .Lang "ws.dig_state_revoked"}}: {{or (index .Digital.Counts "revoked") 0}}</span></div>
+            {{if .Digital.Licenses}}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">{{t .Lang "ws.dig_key"}}</th><th scope="col">{{t .Lang "common.status"}}</th><th scope="col">{{t .Lang "ws.ord_one"}}</th><th scope="col">{{t .Lang "ws.dig_added"}}</th><th scope="col"><span class="visually-hidden">{{t .Lang "common.actions"}}</span></th></tr></thead>
+                    <tbody>
+                        {{range .Digital.Licenses}}
+                        <tr>
+                            <td class="text-nowrap font-monospace">{{.Masked}}</td>
+                            <td><span class="badge {{if eq .State "free"}}text-bg-success{{else if eq .State "assigned"}}text-bg-primary{{else}}text-bg-secondary{{end}}">{{t $.Lang (print "ws.dig_state_" .State)}}</span></td>
+                            <td>{{with .OrderID}}<a href="/admin/webshop/orders/{{.Hex}}">#{{.Hex}}</a>{{end}}</td>
+                            <td><span class="text-nowrap">{{adminDateTime .AddedAt}}</span>{{with .AddedBy}}<div class="admin-row-meta"><span>{{.}}</span></div>{{end}}</td>
+                            <td><div class="admin-row-actions">{{if eq .State "free"}}
+                                <form method="POST" action="{{$base}}/license-delete" data-confirm="{{t $.Lang "ws.dig_confirm_key"}}">
+                                    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                                    <input type="hidden" name="license_id" value="{{.ID.Hex}}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="{{t $.Lang "common.delete"}}" aria-label="{{t $.Lang "common.delete"}}: {{.Masked}}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                </form>
+                            {{end}}</div></td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                </table>
+            </div>
+            {{if or .HasPrev .HasNext}}<div class="card-footer admin-list-footer"><span>{{.TotalCount}}</span>{{template "admin-pager" dict "Lang" .Lang "Base" (print $base "?page=") "Page" .CurrentPage "Pages" .TotalPages}}</div>{{end}}
+            {{else}}
+            <p class="card-body text-muted mb-0">{{t .Lang "ws.dig_no_keys"}}</p>
+            {{end}}
+        </section>
+        {{end}}
+    </div>
+    {{end}}
+</div>
+<script src="/static/js/admin-webshop-digital.js?v={{assetVersion}}" defer></script>
+{{template "admin-footer" .}}
+{{end}}

@@ -1516,6 +1516,11 @@ Errors: `400` paragraph number out of range, `ads_txt` too long or not text.
 
 With `ADMIN_PERMISSIONS_ENFORCE=true`, REST endpoints called with a session follow the account's roles: a missing permission is `403`, the article list returns only what the account can see, and other people's drafts need a separate permission. `X-API-Key` keeps full access and is not affected.
 
+- The same limits apply to the `sync_source` list and to `GET /api/articles/{id}/stats`.
+- A `POST /api/articles` whose `sync_source` and `external_id` belong to an existing article changes that article, so it needs the update permission for it.
+- When a role is limited to categories, both `category_id` and `category` must be in its categories.
+- `PUT /api/homepage` is refused if it adds, removes, moves or re-dates the pin of an article the account may not manage.
+
 ### Web push subscription
 
 | Method | URL | Auth |

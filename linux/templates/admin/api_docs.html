@@ -1550,6 +1550,12 @@ done &lt; portals.txt</code></pre>
             <section id="session-limits">
                 <h3>Article endpoints called with an admin session</h3>
                 <p>With <code>ADMIN_PERMISSIONS_ENFORCE=true</code>, REST endpoints called with a session follow the account's roles: a missing permission is <code>403</code>, the article list returns only what the account can see, and other people's drafts need a separate permission. <code>X-API-Key</code> keeps full access and is not affected.</p>
+                <ul>
+                    <li>The same limits apply to the <code>sync_source</code> list and to <code>GET /api/articles/{id}/stats</code>.</li>
+                    <li>A <code>POST /api/articles</code> whose <code>sync_source</code> and <code>external_id</code> belong to an existing article changes that article, so it needs the update permission for it.</li>
+                    <li>When a role is limited to categories, both <code>category_id</code> and <code>category</code> must be in its categories.</li>
+                    <li><code>PUT /api/homepage</code> is refused if it adds, removes, moves or re-dates the pin of an article the account may not manage.</li>
+                </ul>
             </section>
 
             <section id="push-api">

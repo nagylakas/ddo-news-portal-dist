@@ -5,6 +5,7 @@
     <div class="row g-4">
         {{template "webshop/sidebar" .}}
         <main class="col-lg-9 col-xl-10">
+            {{template "webshop/account-nav" "addresses"}}
             {{if .FlashMessage}}<div class="alert alert-success" role="status">{{.FlashMessage}}</div>{{end}}
             {{if .ErrorMessage}}<div class="alert alert-danger" role="alert">{{.ErrorMessage}}</div>{{end}}
 
