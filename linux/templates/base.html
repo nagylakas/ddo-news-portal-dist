@@ -65,6 +65,7 @@
     <!-- SEO: canonical URL -->
     {{if .Article}}
     <link rel="canonical" href="{{siteURL}}/article/{{.Article.Slug}}">
+    <link rel="alternate" type="text/markdown" href="{{siteURL}}/article/{{.Article.Slug}}.md">
     {{else if .CanonicalURL}}
     <link rel="canonical" href="{{.CanonicalURL}}">
     {{end}}
@@ -98,7 +99,7 @@
     {{if .MetaDescription}}<meta name="twitter:description" content="{{.MetaDescription}}">{{end}}
     {{if socialImage .}}<meta name="twitter:image" content="{{absoluteURL (socialImage .)}}">{{else if seoDefaultShareImageURL}}<meta name="twitter:image" content="{{absoluteURL seoDefaultShareImageURL}}">{{end}}
     {{end}}
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsMediaOrganization","@id":"{{siteURL}}/#organization","name":{{js (publisherName)}},"url":{{if publisherAboutURL}}{{js (publisherAboutURL)}}{{else}}"{{siteURL}}/"{{end}}{{if publisherLogoURL}},"logo":{"@type":"ImageObject","url":"{{publisherLogoURL}}"}{{end}}{{if publisherDescription}},"description":{{js (publisherDescription)}}{{end}}{{if publisherEditorialPolicyURL}},"publishingPrinciples":{{js (publisherEditorialPolicyURL)}}{{end}}{{if publisherCorrectionsPolicyURL}},"correctionsPolicy":{{js (publisherCorrectionsPolicyURL)}}{{end}},"sameAs":[{{range $i,$url := publisherSameAs}}{{if $i}},{{end}}{{js $url}}{{end}}]{{if publisherTopics}},"knowsAbout":[{{range $i,$topic := publisherTopics}}{{if $i}},{{end}}{{js $topic}}{{end}}]{{end}}},{"@type":"WebSite","@id":"{{siteURL}}/#website","url":"{{siteURL}}/","name":{{js .SiteNameLong}},"publisher":{"@id":"{{siteURL}}/#organization"},"potentialAction":{"@type":"SearchAction","target":"{{siteURL}}/search?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsMediaOrganization","@id":"{{siteURL}}/#organization","name":{{js (publisherName)}},"url":{{if publisherAboutURL}}{{js (publisherAboutURL)}}{{else}}"{{siteURL}}/"{{end}}{{if publisherLogoURL}},"logo":{"@type":"ImageObject","url":"{{publisherLogoURL}}"}{{end}}{{if publisherDescription}},"description":{{js (publisherDescription)}}{{end}}{{if publisherEditorialPolicyURL}},"publishingPrinciples":{{js (publisherEditorialPolicyURL)}}{{end}}{{if publisherContactURL}},"contactPoint":{"@type":"ContactPoint","contactType":"editorial","url":{{js (publisherContactURL)}}}{{end}}{{if publisherCorrectionsPolicyURL}},"correctionsPolicy":{{js (publisherCorrectionsPolicyURL)}}{{end}},"sameAs":[{{range $i,$url := publisherSameAs}}{{if $i}},{{end}}{{js $url}}{{end}}]{{if publisherTopics}},"knowsAbout":[{{range $i,$topic := publisherTopics}}{{if $i}},{{end}}{{js $topic}}{{end}}]{{end}}},{"@type":"WebSite","@id":"{{siteURL}}/#website","url":"{{siteURL}}/","name":{{js .SiteNameLong}},"publisher":{"@id":"{{siteURL}}/#organization"},"potentialAction":{"@type":"SearchAction","target":"{{siteURL}}/search?q={search_term_string}","query-input":"required name=search_term_string"}}]}</script>
 </head>
 
 <body{{if .CurrentUser}} data-reader-sync="1"{{end}}>

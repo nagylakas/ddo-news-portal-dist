@@ -191,6 +191,13 @@
                 {{end}}
             </div>
         </section>
+        <section class="card">
+            <div class="card-header"><h2><label for="sources">{{t $lang "article.field_sources"}}</label></h2></div>
+            <div class="card-body">
+                <textarea class="form-control" id="sources" name="sources" rows="4" spellcheck="false" placeholder="{{t $lang "article.sources_ph"}}" aria-describedby="sources_help">{{with $article}}{{formatSources .Sources}}{{end}}</textarea>
+                <div class="form-text" id="sources_help">{{t $lang "article.sources_hint"}}</div>
+            </div>
+        </section>
         {{template "admin-google-news-checklist" .}}
         {{if $article}}{{if $article.HasSyncConnection}}
         {{/* Read-only: the connection is managed by the central publishing system. */}}

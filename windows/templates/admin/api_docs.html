@@ -947,6 +947,7 @@ done &lt; portals.txt</code></pre>
 							<tr><td><code>ai_image_disclosure</code></td><td>string</td><td>Yes, if image_url is set</td><td>AI declaration for the featured image: <code>unmodified</code>, <code>modified</code>, or <code>generated</code>. For backward compatibility only, an omitted value is stored as <code>unmodified</code> when <code>image_url</code> is set.</td></tr>
                             <tr><td><code>published</code></td><td>bool</td><td></td><td>Publish immediately (default: <code>false</code>).</td></tr>
                             <tr><td><code>publish_at</code></td><td>string (RFC3339)</td><td></td><td>Scheduled publish time. Null or omit to use the current time when <code>published=true</code>.</td></tr>
+                            <tr><td><code>sources</code></td><td>array</td><td></td><td>What the article is based on, shown under the text and in its structured data: at most 30 items with <code>title</code> (max. 200 characters), <code>url</code> (http or https), or both. On update an omitted field keeps the stored list, an empty list removes it. Invalid items: 400. Example: <code>[{"title": "Press release", "url": "https://example.com/pr"}]</code></td></tr>
                             <tr><td><code>sync_source</code></td><td>string</td><td></td><td>Identifies the central publishing system, e.g. <code>ivr</code>. Must be supplied together with <code>external_id</code> — see <a href="#art-sync">Central publishing sync</a>.</td></tr>
                             <tr><td><code>external_id</code></td><td>string</td><td></td><td>The central system's opaque identifier for this article. Together with <code>sync_source</code> forms a durable, unique external identity.</td></tr>
                         </tbody>
@@ -1418,6 +1419,8 @@ done &lt; portals.txt</code></pre>
                             <tr><td><code>name</code></td><td>string</td><td>Yes</td><td>Slug is auto-generated.</td></tr>
                             <tr><td><code>bio</code></td><td>string</td><td></td><td></td></tr>
                             <tr><td><code>avatar_url</code></td><td>string</td><td></td><td>URL to avatar image. If S3 is configured, external URLs are auto-imported to the media library.</td></tr>
+                            <tr><td><code>job_title</code></td><td>string</td><td></td><td>Position at the publication, at most 100 characters. Omitted on update: unchanged; empty: removed.</td></tr>
+                            <tr><td><code>profile_links</code></td><td>string[]</td><td></td><td>The author's own profiles elsewhere, at most 10 http(s) addresses. Omitted on update: unchanged; an empty list removes them. Invalid values: 400.</td></tr>
                         </tbody>
                     </table>
                 </div>

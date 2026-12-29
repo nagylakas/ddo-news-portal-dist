@@ -11,29 +11,7 @@
   ]
 }
 </script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "NewsArticle",
-  "@id": "{{.CanonicalURL}}#article",
-  "mainEntityOfPage": {"@type": "WebPage", "@id": "{{.CanonicalURL}}"},
-  "headline": {{js .Article.Title}},
-  "description": {{js (truncate .Article.EffectiveMetaDescription 160)}},
-  "url": "{{.CanonicalURL}}",
-  "inLanguage": "hu-HU",
-  "isAccessibleForFree": true,
-  {{if .Article.ImageURL}}"image": ["{{siteURL}}{{coverURL .Article}}"],{{end}}
-  "datePublished": "{{rfc3339 .Article.PublishedAt}}",
-  "dateModified": "{{rfc3339 .Article.UpdatedAt}}",
-  "author": {
-    "@type": "Person",
-    "name": {{js .Article.Author}},
-    "url": "{{siteURL}}/author/{{.AuthorSlug}}"
-  },
-  "publisher": {"@id": "{{siteURL}}/#organization"},
-  "articleSection": {{js .Article.Category}}
-}
-</script>
+{{with .StructuredData}}<script type="application/ld+json">{{.}}</script>{{end}}
 
 <!-- ===== ARTICLE HERO ===== -->
 <div class="art-hero" data-article-parallax>
@@ -114,6 +92,17 @@
         <div class="article-content">
             {{.ContentHTML}}
         </div>
+
+        <!-- Sources -->
+        {{with .Article.Sources}}
+        <section class="art-sources mt-4" aria-labelledby="art-sources-title">
+            <h2 class="art-sources-title" id="art-sources-title">Források</h2>
+            <ul>
+                {{range .}}<li>{{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener">{{.Label}}</a>{{else}}{{.Label}}{{end}}</li>
+                {{end}}
+            </ul>
+        </section>
+        {{end}}
 
         <!-- Tags -->
         {{if .Article.Tags}}

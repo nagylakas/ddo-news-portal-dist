@@ -48,6 +48,7 @@
                         <div><strong>Nettó ár:</strong> {{fmtMoney .Product.NetPriceCents .Product.CurrencyCode}}</div>
                         <div><strong>ÁFA:</strong> {{.Product.VATPercent}}%</div>
                         <div><strong>Egység:</strong> {{.Product.UnitQuantity}} {{.Product.UnitName}} ({{fmtMoney .Product.UnitPriceGrossCents .Product.CurrencyCode}} / egység)</div>
+                        {{if not .Product.IsDigital}}<div><strong>Állapot:</strong> {{.Product.ConditionLabel}}</div>{{end}}
                         {{if .Product.WeightGrams}}<div><strong>Súly:</strong> {{.Product.WeightGrams}} g</div>{{end}}
                         {{if and .Product.LengthCM .Product.WidthCM .Product.HeightCM}}<div><strong>Méret:</strong> {{.Product.LengthCM}} × {{.Product.WidthCM}} × {{.Product.HeightCM}} cm</div>{{end}}
                         {{if not .Product.Warranty.IsZero}}<div><strong>Jótállás:</strong> {{.Product.Warranty.Label}} {{if .Product.IsDigital}}a kiadástól{{else}}az átvételtől{{end}}</div>{{end}}
@@ -72,7 +73,17 @@
                     <div class="alert alert-info">
                         <div class="fw-semibold"><i class="bi bi-cloud-arrow-down me-1" aria-hidden="true"></i>{{.Product.KindLabel}}</div>
                         {{with .Product.Files}}<div>{{len .}} fájl{{with $.Product.FileTypes}} ({{.}}){{end}}, összesen {{$.Product.FilesSize}}</div>{{end}}
-                        <div class="small">Nem küldünk csomagot: {{if eq .Product.Kind "license"}}a licenckulcsot{{else}}a letöltést{{end}} a fizetés után a fiókodban találod, és később is eléred.</div>
+                        <div class="small">Nem küldünk csomagot: {{if eq .Product.Kind "license"}}a licenckulcsot{{else}}a letöltést{{end}} a fizetés után a fiókodban találod, és később is eléred. A kiadás után nem állhatsz el a vásárlástól, ezt a pénztárban külön is jóvá kell hagynod.</div>
+                    </div>
+                    {{end}}
+                    {{if or .Delivery.Options .Delivery.ReturnDays}}
+                    <div class="mb-3">
+                        <h2 class="h6">Szállítás és elállás</h2>
+                        {{with .Delivery.Options}}<ul class="list-unstyled mb-1">
+                            {{range .}}<li>{{.Name}}{{if .IsPickup}} (személyes átvétel){{end}}: {{if .FeeCents}}{{fmtMoney .FeeCents .FeeCurrency}}{{with .FreeFromCents}}, {{fmtMoney . $.Product.CurrencyCode}} értéktől ingyenes{{end}}{{else}}ingyenes{{end}}{{with .DeliveryTime}}, {{.}}{{end}}</li>
+                            {{end}}
+                        </ul>{{end}}
+                        {{with .Delivery.ReturnDays}}<div class="small">Fogyasztóként az átvételtől számított {{.}} napon belül indoklás nélkül elállhatsz a vásárlástól. <a href="/webshop/terms#elallas">Elállási tájékoztató</a></div>{{end}}
                     </div>
                     {{end}}
                     {{with .Product.NoWithdrawalReason}}<div class="alert alert-warning small">Ennél a terméknél nincs elállási jog. {{.}}</div>{{end}}

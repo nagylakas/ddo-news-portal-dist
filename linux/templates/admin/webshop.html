@@ -66,6 +66,36 @@
             </section>
         </div>
     </div>
+
+    {{with .Feed.URL}}
+    <section class="card mt-4">
+        <div class="card-header"><h2>{{t $.Lang "ws.feed_title"}}</h2></div>
+        <div class="card-body">
+            <p>{{t $.Lang "ws.feed_text"}}</p>
+            <p><a class="text-break" href="{{.}}" target="_blank" rel="noopener">{{.}}</a></p>
+            {{if not $.Feed.Built.IsZero}}<p class="form-text mb-0">{{t $.Lang "ws.feed_last"}} {{adminDateTime $.Feed.Built}}. {{t $.Lang "ws.feed_listed"}}: {{$.Feed.Listed}}, {{t $.Lang "ws.feed_skipped"}}: {{$.Feed.Skipped}}.</p>{{end}}
+            <p class="mt-3">{{t $.Lang "ws.feed_openai"}}</p>
+            <p class="mb-0"><a class="text-break" href="{{$.Feed.OpenAIURL}}" target="_blank" rel="noopener">{{$.Feed.OpenAIURL}}</a></p>
+            {{if not $.Feed.Built.IsZero}}<p class="form-text mb-0">{{t $.Lang "ws.feed_listed"}}: {{$.Feed.OpenAIListed}}.</p>{{end}}
+        </div>
+    </section>
+    {{end}}
+
+    {{if .Feed.URL}}
+    <section class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center gap-3"><h2>{{t .Lang "ws.ucp_title"}}</h2><span class="badge {{if or .UCP.URL .UCP.ACPURL}}text-bg-success{{else}}text-bg-secondary{{end}}">{{if or .UCP.URL .UCP.ACPURL}}{{t .Lang "plugins.on"}}{{else}}{{t .Lang "plugins.off"}}{{end}}</span></div>
+        <div class="card-body">
+            <p>{{t .Lang "ws.ucp_text"}}</p>
+            <ul class="mb-0">
+                <li>UCP: {{if .UCP.URL}}<a class="text-break" href="{{.UCP.URL}}" target="_blank" rel="noopener">{{.UCP.URL}}</a>{{else}}<a href="/admin/plugins">{{t .Lang "ws.ucp_enable"}}</a>{{end}}</li>
+                <li>ACP: {{if .UCP.ACPURL}}<a class="text-break" href="{{.UCP.ACPURL}}" target="_blank" rel="noopener">{{.UCP.ACPURL}}</a>{{else}}{{t .Lang "ws.acp_enable"}}{{end}}</li>
+            </ul>
+            {{if or .UCP.URL .UCP.ACPURL}}
+            {{if not .UCP.CountsUnknown}}<p class="form-text mt-3 mb-0">{{t .Lang "ws.ucp_carts"}}: {{.UCP.Carts}}, {{t .Lang "ws.ucp_taken"}}: {{.UCP.Taken}}.</p>{{end}}
+            {{end}}
+        </div>
+    </section>
+    {{end}}
 </div>
 {{template "admin-footer" .}}
 {{end}}

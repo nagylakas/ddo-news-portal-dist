@@ -61,6 +61,19 @@
                         {{end}}
                     </div>
                     {{end}}
+                    {{if eq .ID "webshop"}}
+                    <div class="border-top pt-3 d-flex flex-wrap flex-sm-nowrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <strong>{{t $.Lang "ws.ucp_title"}}</strong> <span class="badge {{if .UCPEnabled}}text-bg-success{{else}}text-bg-secondary{{end}}">{{if .UCPEnabled}}{{t $.Lang "plugins.on"}}{{else}}{{t $.Lang "plugins.off"}}{{end}}</span>
+                            <div class="form-text">{{t $.Lang "ws.ucp_text"}}{{if not .Enabled}} {{t $.Lang "plugins.ucp_needs"}}{{end}}</div>
+                        </div>
+                        <form method="POST" action="/admin/plugins">
+                            <input type="hidden" name="plugin_id" value="webshop_ucp">
+                            <input type="hidden" name="enabled" value="{{if .UCPEnabled}}false{{else}}true{{end}}">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap" aria-label="{{t $.Lang "ws.ucp_title"}}: {{if .UCPEnabled}}{{t $.Lang "plugins.turn_off"}}{{else}}{{t $.Lang "plugins.turn_on"}}{{end}}">{{if .UCPEnabled}}{{t $.Lang "plugins.turn_off"}}{{else}}{{t $.Lang "plugins.turn_on"}}{{end}}</button>
+                        </form>
+                    </div>
+                    {{end}}
                 </div>
             </div>
         </div>

@@ -51,6 +51,14 @@
                         <div class="form-text" id="kind_hint">{{t .Lang "ws.prod_kind_hint"}}</div>
                     </div>
                     <div class="col-12">
+                        <label class="form-label" for="condition">{{t .Lang "ws.prod_condition"}}</label>
+                        {{$condition := ""}}{{with .Product}}{{$condition = .Condition}}{{end}}
+                        <select class="form-select" id="condition" name="condition" style="max-width:20rem" aria-describedby="condition_hint">
+                            {{range list "" "refurbished" "used"}}<option value="{{.}}"{{if eq . $condition}} selected{{end}}>{{t $.Lang (print "ws.condition_" (or . "new"))}}</option>{{end}}
+                        </select>
+                        <div class="form-text" id="condition_hint">{{t .Lang "ws.prod_condition_hint"}}</div>
+                    </div>
+                    <div class="col-12">
                         <label class="form-label" for="warranty_length">{{t .Lang "ws.prod_warranty"}}</label>
                         {{$unit := "month"}}{{with .Product}}{{with .Warranty.Unit}}{{$unit = .}}{{end}}{{end}}
                         <div class="input-group" style="max-width:20rem">

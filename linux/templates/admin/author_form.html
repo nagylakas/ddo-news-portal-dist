@@ -13,6 +13,15 @@
             <label for="bio" class="form-label">{{t .Lang "author.field_bio"}}</label>
             <textarea class="form-control" id="bio" name="bio" rows="4" placeholder="{{t .Lang "author.bio_ph"}}">{{if .Author}}{{.Author.Bio}}{{end}}</textarea>
         </div>
+        <div class="mb-3">
+            <label for="job_title" class="form-label">{{t .Lang "author.field_job"}}</label>
+            <input type="text" class="form-control" id="job_title" name="job_title" maxlength="100" value="{{with .Author}}{{.JobTitle}}{{end}}" placeholder="{{t .Lang "author.job_ph"}}">
+        </div>
+        <div class="mb-3">
+            <label for="profile_links" class="form-label">{{t .Lang "author.field_links"}}</label>
+            <textarea class="form-control" id="profile_links" name="profile_links" rows="3" spellcheck="false" placeholder="https://" aria-describedby="profile_links_help">{{with .Author}}{{join .ProfileLinks "\n"}}{{end}}</textarea>
+            <div class="form-text" id="profile_links_help">{{t .Lang "author.links_hint"}}</div>
+        </div>
         <div>
             <label for="author_avatar_url" class="form-label">{{t .Lang "author.field_avatar"}}</label>
             <div class="d-flex gap-3 align-items-start">

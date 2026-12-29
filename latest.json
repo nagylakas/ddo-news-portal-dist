@@ -1,14 +1,14 @@
 {
-  "version": "0.8.03",
-  "source_commit": "3055de4",
-  "build_time_utc": "2026-12-28T05:06:04Z",
+  "version": "0.8.07",
+  "source_commit": "864ed90",
+  "build_time_utc": "2026-12-29T05:55:50Z",
   "linux_archive": "linux.tar.gz",
   "artifacts": [
     {
       "name": "linux-amd64",
       "url": "linux.tar.gz",
-      "sha256": "1275dceaf3c04bad9d021605a9d403babb642796f0579ed10708f1682ec3bcfb"
+      "sha256": "d80d99d8435a99f0934b15a4f48cf5c5f1a82a83e8e3840f290b0011078f5a90"
     }
   ],
-  "signature": "smXK0Z957X9jxzSPhZYURNevWfHfFEvCpuLDTCp6RvRdhipCvXRZ0rFAtQ70lttlNFl8izGfAIBvFEd1tnwBCA=="
+  "signature": "NLS/tYX5q2hhqeQoB+OrpsBEa7z0ICxBRX+PV4LQhq90HcfUSkIPThs8YVY2K3xamGmqHK2db0RHBJn+08N4Cw=="
 }

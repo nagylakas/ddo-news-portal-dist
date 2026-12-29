@@ -974,6 +974,7 @@ curl -H "X-API-Key: {{if .APIKey}}{{.APIKey}}{{else}}YOUR_KEY{{end}}" \
 | `published` | bool | | Publish immediately (default: `false`). |
 | `publish_at` | string (RFC3339) | | Scheduled publish time. Null or omit to use the current time when `published=true`. |
 | `publish_intents` | object | | What to send when the article is public: `{"push": true, "social": ["facebook", "x"]}`. Sent once, a scheduled article at its publish time. Omitted: the earlier request stays. Channels that are off are ignored; an unknown network is a `400`. Results: `push_sent_at`, `social_posts`. |
+| `sources` | array | | What the article is based on, shown under the text and in its structured data: at most 30 items with `title` (max. 200 characters), `url` (http or https), or both. On update an omitted field keeps the stored list, an empty list removes it. Invalid items: 400. Example: `[{"title": "Press release", "url": "https://example.com/pr"}]` |
 | `sync_source` | string | | Identifies the central publishing system, e.g. `ivr`. Must be supplied together with `external_id` — see [Central publishing sync](#central-publishing-sync). |
 | `external_id` | string | | The central system's opaque identifier for this article. Together with `sync_source` forms a durable, unique external identity. |
 
@@ -1387,6 +1388,8 @@ curl -X DELETE -H "X-API-Key: {{if .APIKey}}{{.APIKey}}{{else}}YOUR_KEY{{end}}" 
 | `name` | string | Yes | Slug is auto-generated. |
 | `bio` | string | | |
 | `avatar_url` | string | | URL to avatar image. If S3 is configured, external URLs are auto-imported to the media library. |
+| `job_title` | string | | Position at the publication, at most 100 characters. Omitted on update: unchanged; empty: removed. |
+| `profile_links` | string[] | | The author's own profiles elsewhere, at most 10 http(s) addresses. Omitted on update: unchanged; an empty list removes them. Invalid values: 400. |
 
 ```bash
 curl -X POST -H "X-API-Key: {{if .APIKey}}{{.APIKey}}{{else}}YOUR_KEY{{end}}" -H "Content-Type: application/json" \

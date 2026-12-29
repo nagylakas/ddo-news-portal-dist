@@ -151,6 +151,17 @@
                 <div class="form-text">{{t .Lang "ws.met_fee_hint"}}</div>
             </div>
         </section>
+        <section class="card mb-4">
+            <div class="card-header"><h2>{{t .Lang "ws.met_time"}}</h2></div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6 col-md-4"><label class="form-label" for="handling_days">{{t .Lang "ws.met_time_handling"}}</label><input class="form-control" id="handling_days" name="handling_days" type="number" min="0" max="90" step="1" value="{{.ShippingMethod.HandlingDaysText}}"></div>
+                    <div class="col-6 col-md-4"><label class="form-label" for="transit_days_min">{{t .Lang "ws.met_time_min"}}</label><input class="form-control" id="transit_days_min" name="transit_days_min" type="number" min="0" max="90" step="1" value="{{.ShippingMethod.TransitDaysMinText}}"></div>
+                    <div class="col-6 col-md-4"><label class="form-label" for="transit_days_max">{{t .Lang "ws.met_time_max"}}</label><input class="form-control" id="transit_days_max" name="transit_days_max" type="number" min="0" max="90" step="1" value="{{.ShippingMethod.TransitDaysMaxText}}"></div>
+                </div>
+                <div class="form-text">{{t .Lang "ws.met_time_hint"}}</div>
+            </div>
+        </section>
         <section class="card">
             <div class="card-header"><h2>{{t .Lang "ws.met_limits_title"}}</h2></div>
             <div class="card-body">

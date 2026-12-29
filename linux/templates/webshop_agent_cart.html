@@ -1,0 +1,48 @@
+{{define "webshop_agent_cart"}}
+{{template "header" .}}
+{{template "module/hero" dict "Title" "Összeállított kosár" "Description" "" "Crumb" "WEBSHOP"}}
+<section class="module-page container-fluid px-4 px-lg-5 py-4">
+    <div class="row g-4">
+        {{template "webshop/sidebar" .}}
+        <main class="col-lg-9 col-xl-10">
+            {{if .ErrorMessage}}<div class="alert alert-danger" role="alert">{{.ErrorMessage}}</div>{{end}}
+            {{if .AgentCart.Missing}}
+            <p>Ez a kosár nem található vagy lejárt. Kérd meg az asszisztensedet, hogy állítsa össze újra, vagy válogass a <a href="/webshop">webshopban</a>.</p>
+            {{else if not .CartItems}}
+            <p>A kosár termékei már nem kaphatók. Válogass a <a href="/webshop">webshopban</a>.</p>
+            {{else}}
+            <p>Ezt a kosarat egy AI-asszisztens állította össze. Nézd át, mielőtt átveszed. Rendelés és fizetés csak akkor történik, ha a kosaradból te magad megrendeled.</p>
+            {{range .AgentCart.Notes}}<div class="alert alert-warning">{{.}}</div>{{end}}
+            <div class="table-responsive mb-3">
+                <table class="table align-middle">
+                    <thead><tr><th scope="col">Termék</th><th scope="col">Darab</th><th scope="col">Bruttó</th></tr></thead>
+                    <tbody>
+                        {{range .CartItems}}
+                        <tr>
+                            <td><a href="/webshop/product/{{.Product.Slug}}">{{.Product.Name}}</a>{{with .Product.VariantOptionValue}}<div class="small text-muted">{{.}}</div>{{end}}{{with .Product.KindLabel}}<div class="small text-muted"><i class="bi bi-cloud-arrow-down me-1" aria-hidden="true"></i>{{.}}</div>{{end}}{{with .Product.NoWithdrawalReason}}<div class="small text-warning-emphasis">Ennél a terméknél nincs elállási jog. {{.}}</div>{{end}}</td>
+                            <td>{{.Quantity}}</td>
+                            <td class="text-nowrap"><strong>{{fmtMoney .GrossCents .Currency}}</strong></td>
+                        </tr>
+                        {{end}}
+                    </tbody>
+                    <tfoot><tr><th scope="row" colspan="2">Összesen, szállítás nélkül</th><td class="text-nowrap"><strong>{{fmtMoney .CartGrossCents .CartCurrency}}</strong></td></tr></tfoot>
+                </table>
+            </div>
+            {{if .CurrentUser}}
+            <form method="POST" action="{{.AgentCart.Path}}">
+                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                {{if .AgentCart.OwnItems}}<p class="text-muted">A kosaradban már vannak termékek.</p>{{end}}
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="submit" name="mode" value="add"><i class="bi bi-cart-plus me-1" aria-hidden="true"></i>{{if .AgentCart.OwnItems}}Hozzáadás a kosaramhoz{{else}}Átveszem a kosarat{{end}}</button>
+                    {{if .AgentCart.OwnItems}}<button class="btn btn-outline-secondary" type="submit" name="mode" value="replace">A saját kosaram lecserélése</button>{{end}}
+                </div>
+            </form>
+            {{else if .OIDCEnabled}}
+            <a class="btn btn-primary" href="/auth/login?force=1&amp;return={{.AgentCart.Path}}"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Bejelentkezés és átvétel</a>
+            {{end}}
+            {{end}}
+        </main>
+    </div>
+</section>
+{{template "footer" .}}
+{{end}}
